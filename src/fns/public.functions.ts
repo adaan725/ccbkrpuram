@@ -44,7 +44,7 @@ export const getFestData = createServerFn({ method: "GET" }).handler(async () =>
     sb.from("events").select("*").order("sort_order"),
   ]);
   if (s.error || e.error) throw new Error("Could not load fest data");
-  return { settings: s.data, events: e.data };
+  return { settings: s.data, events: e.data.map(({ google_sheet_id: _sheet, ...ev }) => ev) };
 });
 
 export const createRegistration = createServerFn({ method: "POST" })
@@ -93,7 +93,7 @@ export const createRegistration = createServerFn({ method: "POST" })
         amount,
         access_token_hash: await sha256Hex(token),
       })
-      .select("id")
+      .select("id, status, created_at")
       .single();
     if (error) {
       if (error.code === "23505") throw new Error("This USN is already registered for this event");
