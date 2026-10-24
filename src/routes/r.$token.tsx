@@ -8,7 +8,7 @@ import { PublicLayout, FestMark } from "@/components/site-chrome";
 import { StatusBadge } from "@/components/status-badge";
 import { QrImage } from "@/components/qr-image";
 import { formatINR } from "@/lib/fees";
-import { ALLOWED_PROOF_TYPES, MAX_PROOF_BYTES, utrSchema } from "@/lib/registration-schema";
+import { ALLOWED_PROOF_TYPES, MAX_PROOF_BYTES, utrSchema, validateStudentId } from "@/lib/registration-schema";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -69,6 +69,7 @@ function Portal() {
           </div>
         )}
 
+        <StudentIdForm uploaded={d.student_id_uploaded} token={token} />
         {r.status === "APPROVED" && d.ticket ? (
           <TicketView d={d} />
         ) : (
@@ -115,6 +116,37 @@ function Portal() {
       </div>
     </PublicLayout>
   );
+}
+
+function StudentIdForm({ uploaded, token }: { uploaded: boolean; token: string }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const qc = useQueryClient();
+  async function save(e: React.FormEvent) {
+    e.preventDefault(); setError("");
+    if (!file) return setError("Choose a student ID JPG");
+    const invalid = validateStudentId(new Uint8Array(await file.arrayBuffer()), file.size, file.type);
+    if (invalid) return setError(invalid);
+    setBusy(true);
+    try {
+      const fd = new FormData(); fd.set("token", token); fd.set("file", file);
+      const response = await fetch("/api/public/student-id", { method: "POST", body: fd });
+      const body = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(body.error ?? "Upload failed");
+      setFile(null); toast.success("Student ID uploaded");
+      await qc.invalidateQueries({ queryKey: ["reg", token] });
+    } catch (err) { setError(err instanceof Error ? err.message : "Upload failed"); }
+    finally { setBusy(false); }
+  }
+  return <form onSubmit={save} className="no-print space-y-3 border-b border-border pb-5">
+    <h2 className="text-xl font-bold">Student ID</h2>
+    {uploaded && <p className="text-sm text-success">Student ID uploaded</p>}
+    <Label htmlFor="portal-student-id">Student ID (JPG, max 5 MB)</Label>
+    <Input id="portal-student-id" type="file" accept="image/jpeg,.jpg,.jpeg" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+    {error && <p className="text-sm text-destructive">{error}</p>}
+    <Button type="submit" disabled={busy || !file} variant="outline">{busy ? <Loader2 className="animate-spin" /> : <Upload />}{uploaded ? "Replace student ID" : "Upload student ID"}</Button>
+  </form>;
 }
 
 function Row({ k, v }: { k: string; v: string }) {
