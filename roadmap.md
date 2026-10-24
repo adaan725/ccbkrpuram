@@ -4,3 +4,4 @@
 - [x] Build live per-event Google Sheets sync — sheet ID per event, admin create/link/unlink/backfill controls, server-side append on registration, non-blocking on sync failure; verified end-to-end on Solo Dance
 - [x] Create and link sheets for the remaining 16 events — verified all 17 event sheet links persist after reloading Admin Events.
 - [x] Payment screenshot screening — OCR via AI vision (Tesseract.js can't run on this server runtime), UTR/amount/duplicate checks, SCREENING_PASSED vs REVIEW_REQUIRED, admin retry, TransactionIndex + AuditLog sheet tabs; decision rules unit-tested, live OCR verified
+- [x] Payment verification completion — Registrations tab (17 columns, upsert per registration), TransactionIndex recheck-before-write (idempotent), "Confirm payment" with bank-checked attestation + note, "Request fix" correction flow, all decisions audited and mirrored to sheets

@@ -186,3 +186,43 @@ export async function appendToTab(spreadsheetId: string, tab: string, values: (s
     { method: "POST", body: { values: [values.map(safeCell)] } },
   );
 }
+
+export const REGISTRATIONS_TAB_HEADERS = [
+  "registration_id", "student_name", "email", "event_id", "team_name", "expected_amount",
+  "submitted_txn_id", "screenshot_file_id", "ocr_amount", "ocr_txn_id", "duplicate_flag",
+  "verification_status", "verification_reason", "ticket_id", "ticket_status", "created_at", "updated_at",
+];
+TAB_HEADERS["Registrations"] = REGISTRATIONS_TAB_HEADERS;
+
+/** Creates the tab with its header row if missing. Existing tabs and data are left untouched. */
+export async function ensureTab(spreadsheetId: string, tab: string) {
+  const meta = (await call(`/spreadsheets/${spreadsheetId}?fields=sheets.properties.title`)) as {
+    sheets: { properties: { title: string } }[];
+  };
+  if (meta.sheets.some((s) => s.properties.title === tab)) return;
+  await call(`/spreadsheets/${spreadsheetId}:batchUpdate`, {
+    method: "POST",
+    body: { requests: [{ addSheet: { properties: { title: tab } } }] },
+  });
+  const headers = TAB_HEADERS[tab];
+  if (headers) {
+    await call(`/spreadsheets/${spreadsheetId}/values/${a1(tab, "A1:Z1")}?valueInputOption=RAW`, {
+      method: "PUT",
+      body: { values: [headers] },
+    });
+  }
+}
+
+/** Reads columns A:B of a tab (row 2 onward). */
+export async function readKeyColumns(spreadsheetId: string, tab: string): Promise<string[][]> {
+  const res = (await call(`/spreadsheets/${spreadsheetId}/values/${a1(tab, "A2:B")}`)) as { values?: string[][] };
+  return res.values ?? [];
+}
+
+/** Updates row `rowNumber` (1-based) in place with sanitized values. */
+export async function updateTabRow(spreadsheetId: string, tab: string, rowNumber: number, values: (string | number)[]) {
+  await call(`/spreadsheets/${spreadsheetId}/values/${a1(tab, `A${rowNumber}:Z${rowNumber}`)}?valueInputOption=RAW`, {
+    method: "PUT",
+    body: { values: [values.map(safeCell)] },
+  });
+}
