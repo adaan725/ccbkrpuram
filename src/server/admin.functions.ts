@@ -1,0 +1,244 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+type Role = "admin" | "volunteer";
+
+async function requireRole(supabase: SupabaseClient, userId: string, roles: Role[]) {
+  for (const r of roles) {
+    const { data } = await supabase.rpc("has_role", { _user_id: userId, _role: r });
+    if (data) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      return supabaseAdmin;
+    }
+  }
+  throw new Error("Forbidden: you do not have permission for this action");
+}
+
+export const getMyRoles = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data } = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId);
+    return { roles: (data ?? []).map((r) => r.role as Role), email: (context.claims as { email?: string }).email ?? "" };
+  });
+
+export const getDashboard = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const [regs, events, tickets, checkins, approvedSubs] = await Promise.all([
+      sb.from("registrations").select("status, event_id"),
+      sb.from("events").select("id, name, category").order("sort_order"),
+      sb.from("tickets").select("id", { count: "exact", head: true }),
+      sb.from("check_ins").select("id", { count: "exact", head: true }),
+      sb.from("payment_submissions").select("amount").eq("status", "APPROVED"),
+    ]);
+    const rows = regs.data ?? [];
+    const by = (s: string) => rows.filter((r) => r.status === s).length;
+    return {
+      total: rows.length,
+      pending: by("PAYMENT_PENDING"),
+      approved: by("APPROVED"),
+      rejected: by("PAYMENT_REJECTED"),
+      awaitingPayment: by("PAYMENT_DUE"),
+      collection: (approvedSubs.data ?? []).reduce((a, b) => a + b.amount, 0),
+      tickets: tickets.count ?? 0,
+      checkedIn: checkins.count ?? 0,
+      byEvent: (events.data ?? []).map((e) => ({
+        name: e.name,
+        category: e.category,
+        count: rows.filter((r) => r.event_id === e.id).length,
+        approved: rows.filter((r) => r.event_id === e.id && r.status === "APPROVED").length,
+      })),
+    };
+  });
+
+export const listPayments = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { status: "SUBMITTED" | "APPROVED" | "REJECTED" }) =>
+    z.object({ status: z.enum(["SUBMITTED", "APPROVED", "REJECTED"]) }).parse(i),
+  )
+  .handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const { data: rows, error } = await sb
+      .from("payment_submissions")
+      .select("id, utr, amount, status, created_at, reviewed_at, rejection_reason, screenshot_path, registrations(ref, leader_name, team_name, college, mobile, amount, participant_count, events(name))")
+      .eq("status", data.status)
+      .order("created_at", { ascending: data.status === "SUBMITTED" })
+      .limit(200);
+    if (error) throw new Error("Could not load payments");
+    const paths = (rows ?? []).map((r) => r.screenshot_path);
+    const signed = paths.length
+      ? await sb.storage.from("payment-proofs").createSignedUrls(paths, 300)
+      : { data: [] };
+    const urlMap = new Map((signed.data ?? []).map((s) => [s.path, s.signedUrl]));
+    return (rows ?? []).map(({ screenshot_path, ...r }) => ({ ...r, screenshot_url: urlMap.get(screenshot_path) ?? null }));
+  });
+
+export const approvePayment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { id: string }) => z.object({ id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const { data: res, error } = await sb.rpc("approve_payment", { _submission_id: data.id, _admin: context.userId });
+    if (error) throw new Error("Approval failed");
+    const r = res as { ok: boolean; error?: string; ticket_code?: string };
+    if (!r.ok) throw new Error(r.error);
+    return r;
+  });
+
+export const rejectPayment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { id: string; reason: string }) =>
+    z.object({ id: z.string().uuid(), reason: z.string().trim().min(3, "Give a reason").max(300) }).parse(i),
+  )
+  .handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const { data: res, error } = await sb.rpc("reject_payment", {
+      _submission_id: data.id,
+      _admin: context.userId,
+      _reason: data.reason,
+    });
+    if (error) throw new Error("Rejection failed");
+    const r = res as { ok: boolean; error?: string };
+    if (!r.ok) throw new Error(r.error);
+    return r;
+  });
+
+export const listRegistrations = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const { data } = await sb
+      .from("registrations")
+      .select("ref, leader_name, college, usn, email, mobile, team_name, participant_count, amount, status, created_at, events(name)")
+      .order("created_at", { ascending: false })
+      .limit(1000);
+    return data ?? [];
+  });
+
+const eventUpdate = z.object({
+  id: z.string().uuid(),
+  name: z.string().trim().min(2).max(80),
+  description: z.string().trim().max(500),
+  instructions: z.string().trim().max(1000),
+  min_participants: z.number().int().min(1).max(50),
+  max_participants: z.number().int().min(1).max(50),
+  fee_amount: z.number().int().min(0).max(100000),
+  fee_unit: z.enum(["PER_PERSON", "PER_TEAM"]),
+  registration_open: z.boolean(),
+  requires_gender: z.boolean(),
+  needs_confirmation: z.boolean(),
+  capacity: z.number().int().min(1).max(10000).nullable(),
+});
+
+export const updateEvent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: z.infer<typeof eventUpdate>) =>
+    eventUpdate.refine((v) => v.max_participants >= v.min_participants, "Max must be ≥ min").parse(i),
+  )
+  .handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const { id, ...rest } = data;
+    const { error } = await sb
+      .from("events")
+      .update({ ...rest, is_team: rest.max_participants > 1, updated_at: new Date().toISOString() })
+      .eq("id", id);
+    if (error) throw new Error("Could not save event");
+    await sb.from("audit_logs").insert({ actor: context.userId, action: "EVENT_UPDATED", entity: "event", entity_id: id, details: rest });
+    return { ok: true };
+  });
+
+const settingsSchema = z.object({
+  fest_name: z.string().trim().min(1).max(80),
+  tagline: z.string().trim().max(160),
+  college_name: z.string().trim().max(160),
+  logo_url: z.string().trim().url().max(500).nullable().or(z.literal("").transform(() => null)),
+  event_dates: z.string().trim().max(120),
+  venue: z.string().trim().max(200),
+  upi_id: z.string().trim().max(100),
+  upi_payee_name: z.string().trim().max(100),
+  payment_qr_url: z.string().trim().url().max(500).nullable().or(z.literal("").transform(() => null)),
+  contact_email: z.string().trim().max(200),
+  contact_phone: z.string().trim().max(100),
+  organizer: z.string().trim().max(200),
+  rules: z.string().trim().max(4000),
+});
+
+export const updateSettings = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: z.input<typeof settingsSchema>) => settingsSchema.parse(i))
+  .handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const { error } = await sb.from("fest_settings").update({ ...data, updated_at: new Date().toISOString() }).eq("id", 1);
+    if (error) throw new Error("Could not save settings");
+    await sb.from("audit_logs").insert({ actor: context.userId, action: "SETTINGS_UPDATED", entity: "fest_settings", entity_id: "1", details: data });
+    return { ok: true };
+  });
+
+export const listStaff = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const { data: roles } = await sb.from("user_roles").select("user_id, role, created_at");
+    const { data: users } = await sb.auth.admin.listUsers({ perPage: 1000 });
+    const emails = new Map((users?.users ?? []).map((u) => [u.id, u.email ?? ""]));
+    return (roles ?? []).map((r) => ({ ...r, email: emails.get(r.user_id) ?? "(unknown)" }));
+  });
+
+export const setStaffRole = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { email: string; role: Role; grant: boolean }) =>
+    z.object({ email: z.string().trim().toLowerCase().email(), role: z.enum(["admin", "volunteer"]), grant: z.boolean() }).parse(i),
+  )
+  .handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const { data: users } = await sb.auth.admin.listUsers({ perPage: 1000 });
+    const u = users?.users.find((x) => x.email?.toLowerCase() === data.email);
+    if (!u) throw new Error("No staff account with that email. Ask them to sign up on the staff login page first.");
+    if (!data.grant && u.id === context.userId && data.role === "admin") throw new Error("You cannot remove your own admin role");
+    if (data.grant) await sb.from("user_roles").upsert({ user_id: u.id, role: data.role }, { onConflict: "user_id,role" });
+    else await sb.from("user_roles").delete().eq("user_id", u.id).eq("role", data.role);
+    await sb.from("audit_logs").insert({ actor: context.userId, action: data.grant ? "ROLE_GRANTED" : "ROLE_REVOKED", entity: "user", entity_id: u.id, details: { role: data.role } });
+    return { ok: true };
+  });
+
+export const checkInTicket = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { token: string; eventId: string | null }) =>
+    z.object({ token: z.string().trim().min(6).max(80), eventId: z.string().uuid().nullable() }).parse(i),
+  )
+  .handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin", "volunteer"]);
+    const { data: ok } = await sb.rpc("hit_rate_limit", { _key: `scan:${context.userId}`, _max: 120, _window_seconds: 60 });
+    if (!ok) throw new Error("Too many scans. Slow down for a moment.");
+    const { data: res, error } = await sb.rpc("check_in_ticket", {
+      _token: data.token,
+      _volunteer: context.userId,
+      _event_id: data.eventId as string,
+    });
+    if (error) throw new Error("Validation failed");
+    return res as {
+      status: "VALID" | "ALREADY_USED" | "PENDING" | "REJECTED" | "INVALID" | "WRONG_EVENT";
+      name?: string;
+      team_name?: string | null;
+      event?: string;
+      ref?: string;
+      ticket_code?: string;
+      participants?: number;
+      checked_in_at?: string;
+    };
+  });
+
+export const recentCheckIns = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin", "volunteer"]);
+    const { data } = await sb
+      .from("check_ins")
+      .select("checked_in_at, tickets(ticket_code, registrations(leader_name, team_name, events(name)))")
+      .order("checked_in_at", { ascending: false })
+      .limit(20);
+    return data ?? [];
+  });

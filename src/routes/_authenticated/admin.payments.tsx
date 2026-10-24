@@ -1,0 +1,147 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Check, Loader2, X, Inbox } from "lucide-react";
+import { StaffShell } from "@/components/staff-shell";
+import { approvePayment, listPayments, rejectPayment } from "@/server/admin.functions";
+import { formatINR } from "@/lib/fees";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/_authenticated/admin/payments")({
+  head: () => ({ meta: [{ title: "Payment verification — Admin" }, { name: "robots", content: "noindex" }] }),
+  component: () => (
+    <StaffShell need={["admin"]}>
+      <Payments />
+    </StaffShell>
+  ),
+});
+
+type Status = "SUBMITTED" | "APPROVED" | "REJECTED";
+
+function Payments() {
+  const [status, setStatus] = useState<Status>("SUBMITTED");
+  const list = useServerFn(listPayments);
+  const approve = useServerFn(approvePayment);
+  const reject = useServerFn(rejectPayment);
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ["payments", status], queryFn: () => list({ data: { status } }), refetchInterval: 20_000 });
+  const [busy, setBusy] = useState<string | null>(null);
+  const [rejecting, setRejecting] = useState<string | null>(null);
+  const [reason, setReason] = useState("");
+  const [preview, setPreview] = useState<string | null>(null);
+
+  async function doApprove(id: string) {
+    if (!confirm("Approve this payment and issue a ticket? Confirm the amount and UTR match your bank statement.")) return;
+    setBusy(id);
+    try {
+      const r = await approve({ data: { id } });
+      toast.success(`Approved · ticket ${r.ticket_code}`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setBusy(null);
+      qc.invalidateQueries({ queryKey: ["payments"] });
+      qc.invalidateQueries({ queryKey: ["dashboard"] });
+    }
+  }
+  async function doReject() {
+    if (!rejecting) return;
+    if (reason.trim().length < 3) return toast.error("Enter a rejection reason");
+    setBusy(rejecting);
+    try {
+      await reject({ data: { id: rejecting, reason } });
+      toast.success("Payment rejected");
+      setRejecting(null);
+      setReason("");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setBusy(null);
+      qc.invalidateQueries({ queryKey: ["payments"] });
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-bold">Payment verification</h1>
+        <div className="flex gap-1 rounded-lg bg-secondary p-1 text-sm">
+          {(["SUBMITTED", "APPROVED", "REJECTED"] as Status[]).map((s) => (
+            <button key={s} onClick={() => setStatus(s)} className={cn("rounded-md px-3 py-1.5", status === s ? "bg-background text-foreground" : "text-muted-foreground")}>
+              {s === "SUBMITTED" ? "Pending" : s === "APPROVED" ? "Approved" : "Rejected"}
+            </button>
+          ))}
+        </div>
+      </div>
+      {q.isLoading ? (
+        <Loader2 className="mx-auto mt-16 h-8 w-8 animate-spin text-primary" />
+      ) : q.error ? (
+        <p className="text-destructive">{(q.error as Error).message}</p>
+      ) : q.data!.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border p-12 text-center text-muted-foreground"><Inbox className="mx-auto mb-3 h-8 w-8" />Nothing here.</div>
+      ) : (
+        <div className="overflow-x-auto rounded-2xl border border-border">
+          <table className="w-full min-w-[900px] text-sm">
+            <thead className="bg-secondary text-left text-xs text-muted-foreground">
+              <tr>{["Reg ID", "Student", "Event", "Team", "Expected", "UTR", "Proof", "Submitted", ""].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr>
+            </thead>
+            <tbody>
+              {q.data!.map((p) => {
+                const r = p.registrations as unknown as { ref: string; leader_name: string; team_name: string | null; college: string; mobile: string; amount: number; participant_count: number; events: { name: string } };
+                const mismatch = p.amount !== r.amount;
+                return (
+                  <tr key={p.id} className="border-t border-border align-top">
+                    <td className="px-3 py-3 font-mono text-xs">{r.ref}</td>
+                    <td className="px-3 py-3"><p className="font-medium">{r.leader_name}</p><p className="text-xs text-muted-foreground">{r.college} · {r.mobile}</p></td>
+                    <td className="px-3 py-3">{r.events.name}</td>
+                    <td className="px-3 py-3">{r.team_name ?? "—"}{r.participant_count > 1 && <span className="text-xs text-muted-foreground"> ({r.participant_count})</span>}</td>
+                    <td className={cn("px-3 py-3 font-semibold", mismatch && "text-destructive")}>{formatINR(r.amount)}</td>
+                    <td className="px-3 py-3 font-mono text-xs">{p.utr}</td>
+                    <td className="px-3 py-3">
+                      {p.screenshot_url ? (
+                        <button onClick={() => setPreview(p.screenshot_url)}><img src={p.screenshot_url} alt="Payment proof" className="h-14 w-10 rounded object-cover ring-1 ring-border" /></button>
+                      ) : "—"}
+                    </td>
+                    <td className="px-3 py-3 text-xs text-muted-foreground">{new Date(p.created_at).toLocaleString()}{p.rejection_reason && <p className="mt-1 text-destructive">{p.rejection_reason}</p>}</td>
+                    <td className="px-3 py-3">
+                      {p.status === "SUBMITTED" && (
+                        <div className="flex gap-2">
+                          <Button size="sm" variant="success" disabled={busy === p.id} onClick={() => doApprove(p.id)}>{busy === p.id ? <Loader2 className="animate-spin" /> : <Check />}Approve</Button>
+                          <Button size="sm" variant="outline" disabled={busy === p.id} onClick={() => setRejecting(p.id)}><X />Reject</Button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <Dialog open={!!preview} onOpenChange={(o) => !o && setPreview(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader><DialogTitle>Payment screenshot</DialogTitle></DialogHeader>
+          {preview && <img src={preview} alt="Payment proof" className="max-h-[75vh] w-full object-contain" />}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!rejecting} onOpenChange={(o) => !o && setRejecting(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Reject payment</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">The student sees this reason and can resubmit.</p>
+          <Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Amount paid is ₹200, expected ₹300" maxLength={300} />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRejecting(null)}>Cancel</Button>
+            <Button variant="destructive" onClick={doReject} disabled={busy === rejecting}>Reject</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
