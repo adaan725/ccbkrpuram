@@ -100,6 +100,11 @@ function Portal() {
             {r.status === "PAYMENT_PENDING" && (
               <Notice icon={Clock} tone="warning" title="Payment awaiting organiser verification">
                 We received your payment proof. Organisers will verify it manually — your ticket appears here once approved. You do not need to submit again.
+                {d.submissions[0]?.screening_status === "REVIEW_REQUIRED" && (
+                  <span className="mt-1 block text-xs">
+                    Automatic check: {d.submissions[0].screening_reason ?? "needs a closer look"} — the organisers will review it.
+                  </span>
+                )}
               </Notice>
             )}
             {r.status === "PAYMENT_REJECTED" && (
