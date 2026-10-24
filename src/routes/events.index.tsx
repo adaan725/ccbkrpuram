@@ -12,7 +12,7 @@ export const Route = createFileRoute("/events/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(festQuery),
   head: () => ({
     meta: [
-      { title: "Events — College Fest" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
+      { title: "Events — INARA" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Browse cultural, art, management, technical and sports events with fees and team sizes." },
       { property: "og:title", content: "All fest events" },
       { property: "og:description", content: "Fees, team sizes and rules for every event." },

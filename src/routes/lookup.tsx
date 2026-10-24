@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/lookup")({
   head: () => ({
     meta: [
-      { title: "Find my registration — College Fest" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
+      { title: "Find my registration — INARA" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Recover your private registration link to check payment status and download your ticket." },
       { property: "og:title", content: "Find my fest registration" },
       { property: "og:description", content: "Check payment status and download your QR ticket." },

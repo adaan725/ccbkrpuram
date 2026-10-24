@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/scan")({
-  head: () => ({ meta: [{ title: "Entry scanner — College Fest" }, { name: "description", content: "Entry scanner — College Fest management and review." }, { property: "og:title", content: "Entry scanner — College Fest" }, { property: "og:description", content: "Entry scanner — College Fest management and review." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Entry scanner — INARA" }, { name: "description", content: "Entry scanner — INARA management and review." }, { property: "og:title", content: "Entry scanner — INARA" }, { property: "og:description", content: "Entry scanner — INARA management and review." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
   component: () => (
     <StaffShell need={["admin", "volunteer"]}>
       <Scanner />
