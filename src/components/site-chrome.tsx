@@ -78,8 +78,8 @@ export function SiteFooter() {
             Organisers
           </h3>
           <ul className="mt-3 space-y-2 text-sm">
-            <li><Link to="/admin" className="flex items-center gap-2 rounded-lg bg-background/70 px-3 py-2 font-medium text-foreground ring-1 ring-primary/25 transition hover:bg-background hover:ring-primary/60">Admin dashboard</Link></li>
-            <li><Link to="/scan" className="flex items-center gap-2 rounded-lg bg-background/70 px-3 py-2 font-medium text-foreground ring-1 ring-primary/25 transition hover:bg-background hover:ring-primary/60">Entry scanner</Link></li>
+         <li><Link to="/admin-login" className="flex items-center gap-2 rounded-lg bg-background/70 px-3 py-2 font-medium text-foreground ring-1 ring-primary/25 transition hover:bg-background hover:ring-primary/60">Admin login</Link></li>
+         <li><Link to="/auth" className="flex items-center gap-2 rounded-lg bg-background/70 px-3 py-2 font-medium text-foreground ring-1 ring-primary/25 transition hover:bg-background hover:ring-primary/60">Staff login</Link></li>
           </ul>
           <p className="mt-3 text-xs text-foreground/70">Staff sign-in required.</p>
         </div>
