@@ -26,14 +26,17 @@ export const Route = createFileRoute("/_authenticated/admin/events")({
 
 function EventsAdmin() {
   const q = useQuery(festQuery);
+  const sheetsQ = useQuery({ queryKey: ["event-sheets"], queryFn: getEventSheets });
   const [edit, setEdit] = useState<FestEvent | null>(null);
+  const [linkFor, setLinkFor] = useState<FestEvent | null>(null);
+  const sheetMap = new Map((sheetsQ.data ?? []).map((s) => [s.id, (s.google_sheet_id as string | null) ?? null]));
   if (q.isLoading) return <Loader2 className="mx-auto mt-16 h-8 w-8 animate-spin text-primary" />;
   return (
     <div className="space-y-4">
       <h1 className="text-3xl font-bold">Events</h1>
       <div className="overflow-x-auto rounded-2xl border border-border">
         <table className="w-full min-w-[760px] text-sm">
-          <thead className="bg-secondary text-left text-xs text-muted-foreground"><tr>{["Event", "Category", "Fee", "Team size", "Capacity", "Status", ""].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr></thead>
+          <thead className="bg-secondary text-left text-xs text-muted-foreground"><tr>{["Event", "Category", "Fee", "Team size", "Capacity", "Status", "Google Sheet", ""].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr></thead>
           <tbody>
             {q.data!.events.map((e) => (
               <tr key={e.id} className="border-t border-border">
@@ -43,6 +46,7 @@ function EventsAdmin() {
                 <td className="px-3 py-2">{participantLabel(e)}</td>
                 <td className="px-3 py-2">{e.capacity ?? "∞"}</td>
                 <td className="px-3 py-2">{e.registration_open ? <span className="text-success">Open</span> : <span className="text-destructive">Closed</span>}</td>
+                <td className="px-3 py-2"><SheetCell ev={e} sheetId={sheetMap.get(e.id) ?? null} onLink={setLinkFor} /></td>
                 <td className="px-3 py-2"><Button size="sm" variant="ghost" onClick={() => setEdit(e)}><Pencil />Edit</Button></td>
               </tr>
             ))}
@@ -50,6 +54,7 @@ function EventsAdmin() {
         </table>
       </div>
       {edit && <EditDialog ev={edit} onClose={() => setEdit(null)} />}
+      {linkFor && <LinkSheetDialog ev={linkFor} onClose={() => setLinkFor(null)} />}
     </div>
   );
 }
@@ -107,6 +112,72 @@ function EditDialog({ ev, onClose }: { ev: FestEvent; onClose: () => void }) {
           ))}
         </div>
         <DialogFooter><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={go} disabled={busy}>{busy && <Loader2 className="animate-spin" />}Save</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function SheetCell({ ev, sheetId, onLink }: { ev: FestEvent; sheetId: string | null; onLink: (ev: FestEvent) => void }) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  async function run(fn: () => Promise<unknown>, done: string) {
+    setBusy(true);
+    try {
+      await fn();
+      toast.success(done);
+      qc.invalidateQueries({ queryKey: ["event-sheets"] });
+      qc.invalidateQueries({ queryKey: ["fest"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Action failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (busy) return <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />;
+  if (sheetId) {
+    return (
+      <div className="flex items-center gap-1">
+        <a href={`https://docs.google.com/spreadsheets/d/${sheetId}/edit`} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-xs text-primary underline"><ExternalLink className="h-3.5 w-3.5" />Open</a>
+        <Button size="sm" variant="ghost" title="Copy existing registrations into the sheet" onClick={() => run(() => backfillEventSheet({ data: { id: ev.id } }), "Existing registrations added to the sheet")}><RefreshCcw className="h-3.5 w-3.5" />Backfill</Button>
+        <Button size="sm" variant="ghost" onClick={() => run(() => unlinkEventSheet({ data: { id: ev.id } }), "Sheet unlinked")}><Unlink className="h-3.5 w-3.5" />Unlink</Button>
+      </div>
+    );
+  }
+  return (
+    <div className="flex items-center gap-1">
+      <Button size="sm" variant="ghost" onClick={() => run(() => createEventSheet({ data: { id: ev.id } }), "Google Sheet created and linked")}><Plus className="h-3.5 w-3.5" />Create sheet</Button>
+      <Button size="sm" variant="ghost" onClick={() => onLink(ev)}><Link2 className="h-3.5 w-3.5" />Link</Button>
+    </div>
+  );
+}
+
+function LinkSheetDialog({ ev, onClose }: { ev: FestEvent; onClose: () => void }) {
+  const qc = useQueryClient();
+  const [url, setUrl] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function go() {
+    setBusy(true);
+    try {
+      const r = await linkEventSheet({ data: { id: ev.id, url } });
+      toast.success(`Sheet linked — tab "${r.tab}"`);
+      qc.invalidateQueries({ queryKey: ["event-sheets"] });
+      onClose();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not link the sheet");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent>
+        <DialogHeader><DialogTitle>Link a Google Sheet — {ev.name}</DialogTitle></DialogHeader>
+        <div className="space-y-2">
+          <Label className="text-xs">Sheet link or spreadsheet ID</Label>
+          <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://docs.google.com/spreadsheets/d/…" />
+          <p className="text-xs text-muted-foreground">Share the sheet with the connected Google account as Editor. Headers are added to the first tab automatically.</p>
+        </div>
+        <DialogFooter><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={go} disabled={busy || url.trim().length < 20}>{busy && <Loader2 className="animate-spin" />}Link sheet</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );
