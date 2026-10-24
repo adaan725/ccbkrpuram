@@ -242,7 +242,7 @@ const settingsSchema = z.object({
   contact_phone: z.string().trim().max(100),
   organizer: z.string().trim().max(200),
   rules: z.string().trim().max(4000),
-  auto_confirm_payments: z.boolean().optional(),
+  auto_confirm_payments: z.boolean().default(true),
 });
 
 export const updateSettings = createServerFn({ method: "POST" })
