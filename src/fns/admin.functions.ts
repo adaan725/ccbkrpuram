@@ -106,6 +106,33 @@ export const rejectPayment = createServerFn({ method: "POST" })
     return r;
   });
 
+/** Re-run automated OCR screening on one payment submission (admin only). */
+export const retryScreening = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { id: string }) => z.object({ id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    await sb
+      .from("payment_submissions")
+      .update({ screening_status: "PENDING", screened_at: null })
+      .eq("id", data.id)
+      .eq("status", "SUBMITTED");
+    const { screenPaymentSubmission } = await import("@/lib/screening.server");
+    await screenPaymentSubmission(sb, data.id);
+    await sb.from("audit_logs").insert({
+      actor: context.userId,
+      action: "SCREENING_RETRIED",
+      entity: "payment_submission",
+      entity_id: data.id,
+    });
+    const { data: row } = await sb
+      .from("payment_submissions")
+      .select("screening_status, screening_reason, ocr_txn_id, ocr_amount, duplicate_flag")
+      .eq("id", data.id)
+      .single();
+    return row;
+  });
+
 export const listRegistrations = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
