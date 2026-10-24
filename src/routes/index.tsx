@@ -11,7 +11,7 @@ export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(festQuery),
   head: () => ({
     meta: [
-      { title: "College Fest — Register for events & get your QR ticket" },
+      { title: "College Fest — Register for events & get your QR ticket" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Cultural, art, management, technical and sports events. Register online, pay by UPI and get a QR entry ticket." },
       { property: "og:title", content: "College Fest — Register now" },
       { property: "og:description", content: "Register for 17 events, pay via UPI and receive a verified QR ticket." },

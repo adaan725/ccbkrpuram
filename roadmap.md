@@ -1,0 +1,3 @@
+- [x] Add separate event registration sheets and Excel export; worksheet isolation tests pass.
+- [x] Add payment screenshot and student ID JPG uploads to registration forms, with private admin viewing; real uploads persisted through reload.
+- [ ] Verify signed-in admin sheets, Excel download, and student ID viewing. Blocked: no staff account exists; user must create/sign in to their staff account.

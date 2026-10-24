@@ -126,7 +126,7 @@ export const getRegistrationByToken = createServerFn({ method: "POST" })
     const sb = await admin();
     const { data: reg } = await sb
       .from("registrations")
-      .select("id, ref, leader_name, college, usn, email, mobile, gender, team_name, participant_count, amount, status, rejection_reason, created_at, events(*)")
+      .select("id, student_id_path, ref, leader_name, college, usn, email, mobile, gender, team_name, participant_count, amount, status, rejection_reason, created_at, events(*)")
       .eq("access_token_hash", await sha256Hex(data.token))
       .maybeSingle();
     if (!reg) return null;
@@ -144,9 +144,10 @@ export const getRegistrationByToken = createServerFn({ method: "POST" })
       const ci = (t as { check_ins: { checked_in_at: string } | { checked_in_at: string }[] | null } | null)?.check_ins;
       checkedInAt = Array.isArray(ci) ? ci[0]?.checked_in_at ?? null : ci?.checked_in_at ?? null;
     }
-    const { id: _id, ...safe } = reg;
+    const { id: _id, student_id_path, ...safe } = reg;
     return {
       registration: safe,
+      student_id_uploaded: Boolean(student_id_path),
       members: members.data ?? [],
       submissions: subs.data ?? [],
       ticket: ticket.data ? { ...ticket.data, checked_in_at: checkedInAt } : null,

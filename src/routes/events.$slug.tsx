@@ -7,7 +7,8 @@ import { ArrowLeft, Loader2, Users, Info, Minus, Plus } from "lucide-react";
 import { festQuery, CATEGORY_LABEL } from "@/lib/queries";
 import { PublicLayout } from "@/components/site-chrome";
 import { calculateFee, feeLabel, formatINR, participantLabel } from "@/lib/fees";
-import { registrationSchema } from "@/lib/registration-schema";
+import { registrationSchema, utrSchema, ALLOWED_PROOF_TYPES, MAX_PROOF_BYTES, validateStudentId } from "@/lib/registration-schema";
+import { RegistrationUploads } from "@/components/registration-uploads";
 import { createRegistration } from "@/fns/public.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,8 +29,10 @@ export const Route = createFileRoute("/events/$slug")({
           { name: "description", content: loaderData.description },
           { property: "og:title", content: `${loaderData.name} — College Fest` },
           { property: "og:description", content: loaderData.description },
+          { property: "og:type", content: "website" },
+          { name: "twitter:card", content: "summary_large_image" },
         ]
-      : [{ title: "Event unavailable" }, { name: "robots", content: "noindex" }],
+      : [{ title: "Event unavailable" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }],
   }),
   component: EventPage,
 });
@@ -39,7 +42,12 @@ type Member = { name: string; usn: string; mobile: string; gender?: "MALE" | "FE
 function EventPage() {
   const { slug } = Route.useParams();
   const { data } = useSuspenseQuery(festQuery);
-  const ev = data.events.find((e) => e.slug === slug)!;
+  const ev = data.events.find((e) => e.slug === slug);
+  if (!ev) throw notFound();
+  return <EventRegistration ev={ev} slug={slug} />;
+}
+
+function EventRegistration({ ev, slug }: { ev: Awaited<ReturnType<typeof import("@/fns/public.functions").getFestData>>["events"][number]; slug: string }) {
   const navigate = useNavigate();
   const submit = useServerFn(createRegistration);
 
@@ -49,6 +57,9 @@ function EventPage() {
   const [agree, setAgree] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [studentId, setStudentId] = useState<File | null>(null);
+  const [payment, setPayment] = useState<File | null>(null);
+  const [utr, setUtr] = useState("");
 
   const setCountSafe = (n: number) => {
     const c = Math.max(ev.min_participants, Math.min(ev.max_participants, n));
@@ -70,16 +81,33 @@ function EventPage() {
     if (!parsed.success) for (const i of parsed.error.issues) errs[i.path.join(".")] ??= i.message;
     if (isTeam && !f.team_name.trim()) errs["team_name"] = "Team name is required";
     if (ev.requires_gender && !f.gender) errs["gender"] = "Select a division";
+    if (studentId) {
+      const invalid = validateStudentId(new Uint8Array(await studentId.arrayBuffer()), studentId.size, studentId.type);
+      if (invalid) errs["uploads"] = invalid;
+    }
+    if (payment && (!(ALLOWED_PROOF_TYPES as readonly string[]).includes(payment.type) || payment.size > MAX_PROOF_BYTES)) errs["uploads"] = "Payment screenshot must be JPG, PNG or WebP, max 5 MB";
+    if (payment && !utrSchema.safeParse(utr).success) errs["uploads"] = "Enter a valid UTR with your payment screenshot";
+    if (utr.trim() && !payment) errs["uploads"] = "Attach your payment screenshot with the UTR";
     setErrors(errs);
-    if (Object.keys(errs).length) {
+    if (!parsed.success || Object.keys(errs).length) {
       toast.error("Please fix the highlighted fields");
       return;
     }
     setBusy(true);
     try {
-      const res = await submit({ data: parsed.data! });
+      const res = await submit({ data: parsed.data });
       try { localStorage.setItem(`fest-reg-${res.ref}`, res.token); } catch { /* ignore */ }
-      navigate({ to: "/r/$token", params: { token: res.token }, search: { new: 1 } });
+      try {
+        for (const upload of [{ file: studentId, url: "/api/public/student-id" }, { file: payment, url: "/api/public/payment-proof" }]) {
+          if (!upload.file) continue;
+          const fd = new FormData(); fd.set("token", res.token); fd.set("file", upload.file);
+          if (upload.url.endsWith("payment-proof")) fd.set("utr", utr.trim());
+          const response = await fetch(upload.url, { method: "POST", body: fd });
+          const body = await response.json() as { error?: string };
+          if (!response.ok) throw new Error(body.error ?? "Upload failed");
+        }
+      } catch (error) { toast.error(`Registration saved. ${error instanceof Error ? error.message : "Upload failed"}. Retry on your registration page.`); }
+      await navigate({ to: "/r/$token", params: { token: res.token }, search: { new: 1 } });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Registration failed");
     } finally {
@@ -175,6 +203,8 @@ function EventPage() {
                 </fieldset>
               ))}
 
+              <RegistrationUploads studentId={studentId} onStudentId={setStudentId} payment={payment} onPayment={setPayment} utr={utr} onUtr={setUtr} />
+              {errors["uploads"] && <p className="text-sm text-destructive">{errors["uploads"]}</p>}
               <label className="flex items-start gap-3 text-sm">
                 <Checkbox checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
                 <span>I agree to the <Link to="/help" className="text-primary underline">event rules</Link> and understand that my registration is confirmed only after organisers verify my UPI payment. Fees are non-refundable.</span>
@@ -186,8 +216,8 @@ function EventPage() {
                   <p className="text-xs text-muted-foreground">Total payable</p>
                   <p className="font-display text-2xl font-bold text-spotlight">{formatINR(total)}</p>
                 </div>
-                <Button type="submit" variant="hero" size="lg" disabled={busy}>
-                  {busy && <Loader2 className="animate-spin" />}Continue to payment
+                <Button type="submit" variant="hero" size="lg" className="whitespace-normal" disabled={busy}>
+                  {busy && <Loader2 className="animate-spin" />}{payment ? "Submit registration & payment" : "Continue to payment"}
                 </Button>
               </div>
             </form>

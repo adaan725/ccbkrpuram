@@ -110,12 +110,28 @@ export const listRegistrations = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const sb = await requireRole(context.supabase, context.userId, ["admin"]);
-    const { data } = await sb
-      .from("registrations")
-      .select("ref, leader_name, college, usn, email, mobile, team_name, participant_count, amount, status, created_at, events(name)")
-      .order("created_at", { ascending: false })
-      .limit(1000);
-    return data ?? [];
+    const rows = [];
+    for (let offset = 0; ; offset += 1000) {
+      const { data, error } = await sb.from("registrations")
+        .select("event_id, ref, leader_name, college, usn, email, mobile, team_name, participant_count, amount, status, created_at, student_id_path, events(name), team_members(name, usn)")
+        .order("created_at", { ascending: false }).order("id").range(offset, offset + 999);
+      if (error) throw new Error("Could not load registrations");
+      rows.push(...(data ?? []));
+      if (!data || data.length < 1000) break;
+    }
+    return rows.map(({ student_id_path, ...row }) => ({ ...row, student_id_uploaded: Boolean(student_id_path) }));
+  });
+
+export const getStudentId = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { ref: string }) => z.object({ ref: z.string().max(30) }).parse(i))
+  .handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const { data: reg } = await sb.from("registrations").select("student_id_path").eq("ref", data.ref).maybeSingle();
+    if (!reg?.student_id_path) throw new Error("No student ID uploaded");
+    const { data: signed, error } = await sb.storage.from("student-ids").createSignedUrl(reg.student_id_path, 300);
+    if (error || !signed) throw new Error("Could not open student ID");
+    return signed.signedUrl;
   });
 
 const eventUpdate = z.object({

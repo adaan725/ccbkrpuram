@@ -8,7 +8,7 @@ import { formatINR } from "@/lib/fees";
 import { CATEGORY_LABEL } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
-  head: () => ({ meta: [{ title: "Admin dashboard — College Fest" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Admin dashboard — College Fest" }, { name: "description", content: "Admin dashboard — College Fest management and review." }, { property: "og:title", content: "Admin dashboard — College Fest" }, { property: "og:description", content: "Admin dashboard — College Fest management and review." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
   component: () => (
     <StaffShell need={["admin"]}>
       <Dashboard />
