@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Sparkles, Mail, Phone, MapPin } from "lucide-react";
+import { Sparkles, Mail, Phone, MapPin, ShieldCheck } from "lucide-react";
 import { festQuery } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 
@@ -72,12 +72,16 @@ export function SiteFooter() {
             <li><Link to="/help" className="hover:text-foreground">Rules & FAQs</Link></li>
           </ul>
         </div>
-        <div>
-          <h3 className="text-sm font-semibold">Organisers</h3>
-          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-            <li><Link to="/admin" className="hover:text-foreground">Admin dashboard</Link></li>
-            <li><Link to="/scan" className="hover:text-foreground">Entry scanner</Link></li>
+        <div className="rounded-2xl border border-primary/45 bg-primary/10 p-5 shadow-glow">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-primary">
+            <ShieldCheck className="h-4 w-4" />
+            Organisers
+          </h3>
+          <ul className="mt-3 space-y-2 text-sm">
+            <li><Link to="/admin" className="flex items-center gap-2 rounded-lg bg-background/70 px-3 py-2 font-medium text-foreground ring-1 ring-primary/25 transition hover:bg-background hover:ring-primary/60">Admin dashboard</Link></li>
+            <li><Link to="/scan" className="flex items-center gap-2 rounded-lg bg-background/70 px-3 py-2 font-medium text-foreground ring-1 ring-primary/25 transition hover:bg-background hover:ring-primary/60">Entry scanner</Link></li>
           </ul>
+          <p className="mt-3 text-xs text-foreground/70">Staff sign-in required.</p>
         </div>
       </div>
       <p className="border-t border-border py-5 text-center text-xs text-muted-foreground">
