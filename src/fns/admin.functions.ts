@@ -76,33 +76,68 @@ export const listPayments = createServerFn({ method: "POST" })
     return (rows ?? []).map(({ screenshot_path, ...r }) => ({ ...r, screenshot_url: urlMap.get(screenshot_path) ?? null }));
   });
 
+/**
+ * Record independent payment confirmation. Requires the admin to attest they
+ * checked the receiving bank/UPI account; screening results alone never suffice.
+ */
 export const approvePayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((i: { id: string }) => z.object({ id: z.string().uuid() }).parse(i))
+  .validator((i: { id: string; bankChecked: boolean; note: string }) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        bankChecked: z.literal(true, { errorMap: () => ({ message: "Confirm you checked the receiving account" }) }),
+        note: z.string().trim().min(3, "Add a note, e.g. where you verified the credit").max(300),
+      })
+      .parse(i),
+  )
   .handler(async ({ data, context }) => {
     const sb = await requireRole(context.supabase, context.userId, ["admin"]);
     const { data: res, error } = await sb.rpc("approve_payment", { _submission_id: data.id, _admin: context.userId });
     if (error) throw new Error("Approval failed");
     const r = res as { ok: boolean; error?: string; ticket_code?: string };
     if (!r.ok) throw new Error(r.error);
+    await sb.from("audit_logs").insert({
+      actor: context.userId,
+      action: "PAYMENT_CONFIRMED",
+      entity: "payment_submission",
+      entity_id: data.id,
+      details: { bank_checked: true, note: data.note, ticket_code: r.ticket_code },
+    });
+    const { syncPaymentToSheet } = await import("@/lib/payment-sheet-sync.server");
+    await syncPaymentToSheet(sb, data.id, "PAYMENT_CONFIRMED", data.note, context.userId);
     return r;
   });
 
+/** Reject a payment, or request corrected details (student can resubmit either way). */
 export const rejectPayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((i: { id: string; reason: string }) =>
-    z.object({ id: z.string().uuid(), reason: z.string().trim().min(3, "Give a reason").max(300) }).parse(i),
+  .validator((i: { id: string; reason: string; kind?: "REJECT" | "CORRECTION" }) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        reason: z.string().trim().min(3, "Give a reason").max(280),
+        kind: z.enum(["REJECT", "CORRECTION"]).default("REJECT"),
+      })
+      .parse(i),
   )
   .handler(async ({ data, context }) => {
     const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const reason = data.kind === "CORRECTION" ? `Correction requested: ${data.reason}` : data.reason;
     const { data: res, error } = await sb.rpc("reject_payment", {
       _submission_id: data.id,
       _admin: context.userId,
-      _reason: data.reason,
+      _reason: reason,
     });
     if (error) throw new Error("Rejection failed");
     const r = res as { ok: boolean; error?: string };
     if (!r.ok) throw new Error(r.error);
+    const action = data.kind === "CORRECTION" ? "CORRECTION_REQUESTED" : "PAYMENT_REJECTED";
+    if (data.kind === "CORRECTION") {
+      await sb.from("audit_logs").insert({ actor: context.userId, action, entity: "payment_submission", entity_id: data.id, details: { reason } });
+    }
+    const { syncPaymentToSheet } = await import("@/lib/payment-sheet-sync.server");
+    await syncPaymentToSheet(sb, data.id, action, reason, context.userId);
     return r;
   });
 

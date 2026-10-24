@@ -217,33 +217,7 @@ export async function screenPaymentSubmission(sb: SupabaseClient, submissionId: 
     details: { status: decision.status, reason: decision.reason, ocr_txn_id: ocr.txn_id, ocr_amount: ocr.amount, duplicate },
   });
 
-  // Mirror to the event's Google Sheet (TransactionIndex + AuditLog tabs). Non-blocking.
-  try {
-    const { data: reg } = await sb
-      .from("registrations")
-      .select("ref, events(google_sheet_id)")
-      .eq("id", sub.registration_id)
-      .maybeSingle();
-    const sheetId = (reg?.events as { google_sheet_id?: string | null } | null)?.google_sheet_id;
-    if (sheetId && reg) {
-      const sheets = await import("@/lib/google-sheets.server");
-      const now = new Date().toISOString();
-      await sheets.appendToTab(sheetId, "TransactionIndex", [
-        normalizeTxnId(sub.utr),
-        reg.ref,
-        now,
-        duplicate ? "DUPLICATE" : "",
-      ]);
-      await sheets.appendToTab(sheetId, "AuditLog", [
-        now,
-        reg.ref,
-        "PAYMENT_SCREENED",
-        `${decision.status}: ${decision.reason}`,
-        "system",
-        sub.id,
-      ]);
-    }
-  } catch (err) {
-    console.error("Sheet screening mirror failed for submission", sub.id, err);
-  }
+  // Mirror to the event's Google Sheet (Registrations + TransactionIndex + AuditLog). Never throws.
+  const { syncPaymentToSheet } = await import("@/lib/payment-sheet-sync.server");
+  await syncPaymentToSheet(sb, sub.id, "PAYMENT_SCREENED", "", "system");
 }
