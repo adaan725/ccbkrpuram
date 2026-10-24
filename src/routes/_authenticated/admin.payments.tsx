@@ -69,6 +69,18 @@ function Payments() {
       qc.invalidateQueries({ queryKey: ["payments"] });
     }
   }
+  async function doRetry(id: string) {
+    setBusy(id);
+    try {
+      const r = await retry({ data: { id } });
+      toast.success(`Screening: ${r?.screening_status ?? "done"}`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setBusy(null);
+      qc.invalidateQueries({ queryKey: ["payments"] });
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -92,7 +104,7 @@ function Payments() {
         <div className="overflow-x-auto rounded-2xl border border-border">
           <table className="w-full min-w-[900px] text-sm">
             <thead className="bg-secondary text-left text-xs text-muted-foreground">
-              <tr>{["Reg ID", "Student", "Event", "Team", "Expected", "UTR", "Proof", "Submitted", ""].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr>
+              <tr>{["Reg ID", "Student", "Event", "Team", "Expected", "UTR", "Screening", "Proof", "Submitted", ""].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr>
             </thead>
             <tbody>
               {q.data!.map((p) => {
