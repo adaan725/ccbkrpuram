@@ -79,35 +79,57 @@ function SettingsForm() {
 function Staff() {
   const list = useServerFn(listStaff);
   const setRole = useServerFn(setStaffRole);
+  const addStaff = useServerFn(createStaff);
   const q = useQuery({ queryKey: ["staff"], queryFn: () => list() });
-  const [email, setEmail] = useState("");
+  const [staffId, setStaffId] = useState("");
+  const [password, setPassword] = useState("");
   const [role, setR] = useState<"admin" | "volunteer">("volunteer");
-  async function change(em: string, r: "admin" | "volunteer", grant: boolean) {
+  const [busy, setBusy] = useState(false);
+  async function add() {
+    setBusy(true);
     try {
-      await setRole({ data: { email: em, role: r, grant } });
-      toast.success(grant ? "Role granted" : "Role removed");
+      const r = await addStaff({ data: { staffId, password, role } });
+      toast.success(`Staff account "${r.staffId}" created — share the ID and password with them`);
+      setStaffId("");
+      setPassword("");
       q.refetch();
-      setEmail("");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function remove(em: string, r: "admin" | "volunteer") {
+    try {
+      await setRole({ data: { email: em, role: r, grant: false } });
+      toast.success("Role removed");
+      q.refetch();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed");
     }
   }
+  const label = (em: string) => (em.endsWith("@inara.local") ? em.replace("@inara.local", "") : em);
   return (
     <div className="space-y-4 rounded-2xl border border-border bg-card p-6">
       <h2 className="text-2xl font-bold">Staff access</h2>
-      <p className="text-sm text-muted-foreground">Staff sign up on the staff login page, then you grant them a role here. Volunteers can only use the entry scanner.</p>
-      <div className="flex gap-2">
-        <Input placeholder="staff@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <select className="rounded-md border border-input bg-transparent px-2 text-sm" value={role} onChange={(e) => setR(e.target.value as "admin" | "volunteer")}>
-          <option value="volunteer">Volunteer</option><option value="admin">Admin</option>
-        </select>
-        <Button onClick={() => change(email, role, true)} disabled={!email}>Grant</Button>
+      <p className="text-sm text-muted-foreground">Create each staff account here with a staff ID and password, then share those details with the person. Staff can only sign in — there is no public sign-up. Volunteers can only use the entry scanner.</p>
+      <div className="space-y-2">
+        <div className="flex gap-2">
+          <Input placeholder="Staff ID (e.g. volunteer1)" value={staffId} onChange={(e) => setStaffId(e.target.value)} />
+          <select className="rounded-md border border-input bg-transparent px-2 text-sm" value={role} onChange={(e) => setR(e.target.value as "admin" | "volunteer")}>
+            <option value="volunteer">Volunteer</option><option value="admin">Admin</option>
+          </select>
+        </div>
+        <div className="flex gap-2">
+          <Input placeholder="Password (min 8 characters)" type="text" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Button onClick={add} disabled={!staffId || password.length < 8 || busy}>{busy && <Loader2 className="animate-spin" />}Create</Button>
+        </div>
       </div>
       <ul className="divide-y divide-border text-sm">
         {(q.data ?? []).map((s) => (
           <li key={s.user_id + s.role} className="flex items-center justify-between py-2">
-            <span>{s.email} <span className="ml-1 rounded bg-secondary px-1.5 py-0.5 text-xs">{s.role}</span></span>
-            <Button size="sm" variant="ghost" onClick={() => change(s.email, s.role as "admin" | "volunteer", false)}>Remove</Button>
+            <span>{label(s.email)} <span className="ml-1 rounded bg-secondary px-1.5 py-0.5 text-xs">{s.role}</span></span>
+            <Button size="sm" variant="ghost" onClick={() => remove(s.email, s.role as "admin" | "volunteer")}>Remove</Button>
           </li>
         ))}
       </ul>
