@@ -9,11 +9,10 @@ class Rollback extends Error {}
 
 describe.skipIf(!hasDb)("approval, ticket issuance and check-in (database)", () => {
   it("approves once, issues one ticket, and blocks duplicate check-in", async () => {
-    const sql = process.env["PGHOST"] ? postgres({ max: 1 }) : postgres(process.env["SUPABASE_DB_URL"]!, { max: 1 });
+    const sql = process.env["SUPABASE_DB_URL"] ? postgres(process.env["SUPABASE_DB_URL"], { max: 1 }) : postgres({ max: 1 });
     const results: Record<string, unknown> = {};
     try {
       await sql.begin(async (tx) => {
-        await tx`set local role service_role`;
         const admin = "00000000-0000-0000-0000-0000000000aa";
         const [ev] = await tx`select id from public.events where slug = 'group-singing'`;
         const [reg] = await tx`
@@ -68,11 +67,10 @@ describe.skipIf(!hasDb)("approval, ticket issuance and check-in (database)", () 
   }, 30_000);
 
   it("rejection requires a reason and lets the student resubmit", async () => {
-    const sql = process.env["PGHOST"] ? postgres({ max: 1 }) : postgres(process.env["SUPABASE_DB_URL"]!, { max: 1 });
+    const sql = process.env["SUPABASE_DB_URL"] ? postgres(process.env["SUPABASE_DB_URL"], { max: 1 }) : postgres({ max: 1 });
     const out: Record<string, unknown> = {};
     try {
       await sql.begin(async (tx) => {
-        await tx`set local role service_role`;
         const admin = "00000000-0000-0000-0000-0000000000aa";
         const [ev] = await tx`select id from public.events where slug = 'chess'`;
         const [reg] = await tx`
