@@ -83,7 +83,17 @@ function Scanner() {
     try { await scannerRef.current?.stop(); scannerRef.current?.clear(); } catch { /* ignore */ }
     setCamOn(false);
   }
-  useEffect(() => () => { scannerRef.current?.stop().catch(() => {}); }, []);
+  useEffect(() => () => {
+    const s = scannerRef.current;
+    scannerRef.current = null;
+    if (!s) return;
+    try {
+      const p = s.stop();
+      void p?.catch?.(() => {});
+    } catch {
+      /* scanner was never started or already stopped */
+    }
+  }, []);
 
   const st = result ? STYLE[result.status] : null;
   return (
