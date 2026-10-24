@@ -13,6 +13,7 @@ describe.skipIf(!hasDb)("approval, ticket issuance and check-in (database)", () 
     const results: Record<string, unknown> = {};
     try {
       await sql.begin(async (tx) => {
+        await tx`set local role service_role`;
         const admin = "00000000-0000-0000-0000-0000000000aa";
         const [ev] = await tx`select id from public.events where slug = 'group-singing'`;
         const [reg] = await tx`
@@ -71,6 +72,7 @@ describe.skipIf(!hasDb)("approval, ticket issuance and check-in (database)", () 
     const out: Record<string, unknown> = {};
     try {
       await sql.begin(async (tx) => {
+        await tx`set local role service_role`;
         const admin = "00000000-0000-0000-0000-0000000000aa";
         const [ev] = await tx`select id from public.events where slug = 'chess'`;
         const [reg] = await tx`
