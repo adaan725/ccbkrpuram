@@ -50,12 +50,28 @@ export const Route = createFileRoute("/api/public/payment-proof")({
         if (up.error) return json({ error: "Upload failed. Please try again." }, 500);
 
         const utr = utrParse.data.toUpperCase();
-        const { error } = await sb.from("payment_submissions").insert({
-          registration_id: reg.id,
-          utr,
-          screenshot_path: path,
-          amount: reg.amount,
-        });
+        // Duplicate pre-check: same UTR already claimed by another registration.
+        // The unique index still guards the concurrent race; this flags the
+        // submission for admin review instead of silently overwriting.
+        const { data: prior } = await sb
+          .from("payment_submissions")
+          .select("id, registrations!inner(id)")
+          .ilike("utr", utr)
+          .neq("registration_id", reg.id)
+          .limit(1);
+        const duplicate = (prior ?? []).length > 0;
+
+        const { data: inserted, error } = await sb
+          .from("payment_submissions")
+          .insert({
+            registration_id: reg.id,
+            utr,
+            screenshot_path: path,
+            amount: reg.amount,
+            duplicate_flag: duplicate,
+          })
+          .select("id")
+          .single();
         if (error) {
           await sb.storage.from("payment-proofs").remove([path]);
           if (error.code === "23505")
@@ -72,8 +88,13 @@ export const Route = createFileRoute("/api/public/payment-proof")({
           action: "PAYMENT_SUBMITTED",
           entity: "registration",
           entity_id: reg.id,
-          details: { ref: reg.ref, utr },
+          details: { ref: reg.ref, utr, duplicate },
         });
+        // Automated screenshot screening (OCR + amount/UTR/duplicate checks).
+        // Never throws; failures are recorded as REVIEW_REQUIRED. This is only
+        // a pre-check — an admin still verifies and approves manually.
+        const { screenPaymentSubmission } = await import("@/lib/screening.server");
+        await screenPaymentSubmission(sb, inserted.id);
         return json({ ok: true });
       },
     },

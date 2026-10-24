@@ -3,9 +3,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Check, Loader2, X, Inbox } from "lucide-react";
+import { Check, Loader2, X, Inbox, RefreshCw, AlertTriangle } from "lucide-react";
 import { StaffShell } from "@/components/staff-shell";
-import { approvePayment, listPayments, rejectPayment } from "@/fns/admin.functions";
+import { approvePayment, listPayments, rejectPayment, retryScreening } from "@/fns/admin.functions";
 import { formatINR } from "@/lib/fees";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,6 +28,7 @@ function Payments() {
   const list = useServerFn(listPayments);
   const approve = useServerFn(approvePayment);
   const reject = useServerFn(rejectPayment);
+  const retry = useServerFn(retryScreening);
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["payments", status], queryFn: () => list({ data: { status } }), refetchInterval: 20_000 });
   const [busy, setBusy] = useState<string | null>(null);
@@ -68,6 +69,18 @@ function Payments() {
       qc.invalidateQueries({ queryKey: ["payments"] });
     }
   }
+  async function doRetry(id: string) {
+    setBusy(id);
+    try {
+      const r = await retry({ data: { id } });
+      toast.success(`Screening: ${r?.screening_status ?? "done"}`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setBusy(null);
+      qc.invalidateQueries({ queryKey: ["payments"] });
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -91,7 +104,7 @@ function Payments() {
         <div className="overflow-x-auto rounded-2xl border border-border">
           <table className="w-full min-w-[900px] text-sm">
             <thead className="bg-secondary text-left text-xs text-muted-foreground">
-              <tr>{["Reg ID", "Student", "Event", "Team", "Expected", "UTR", "Proof", "Submitted", ""].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr>
+              <tr>{["Reg ID", "Student", "Event", "Team", "Expected", "UTR", "Screening", "Proof", "Submitted", ""].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr>
             </thead>
             <tbody>
               {q.data!.map((p) => {
@@ -104,7 +117,19 @@ function Payments() {
                     <td className="px-3 py-3">{r.events.name}</td>
                     <td className="px-3 py-3">{r.team_name ?? "—"}{r.participant_count > 1 && <span className="text-xs text-muted-foreground"> ({r.participant_count})</span>}</td>
                     <td className={cn("px-3 py-3 font-semibold", mismatch && "text-destructive")}>{formatINR(r.amount)}</td>
-                    <td className="px-3 py-3 font-mono text-xs">{p.utr}</td>
+                    <td className="px-3 py-3 font-mono text-xs">{p.utr}{p.duplicate_flag && <p className="mt-1 flex items-center gap-1 text-destructive"><AlertTriangle className="h-3 w-3" />Duplicate</p>}</td>
+                    <td className="px-3 py-3 text-xs">
+                      {p.screening_status === "SCREENING_PASSED" ? (
+                        <span className="font-medium text-success">Screening passed</span>
+                      ) : p.screening_status === "REVIEW_REQUIRED" ? (
+                        <span className="font-medium text-destructive">Review required</span>
+                      ) : (
+                        <span className="text-muted-foreground">{p.screening_status === "PROCESSING" ? "Processing…" : "Pending"}</span>
+                      )}
+                      {p.ocr_txn_id && <p className="mt-1 font-mono text-muted-foreground">OCR: {p.ocr_txn_id}</p>}
+                      {p.ocr_amount != null && <p className={cn("font-mono", p.ocr_amount !== r.amount ? "text-destructive" : "text-muted-foreground")}>OCR ₹{p.ocr_amount}</p>}
+                      {p.screening_reason && p.screening_status !== "SCREENING_PASSED" && <p className="mt-1 max-w-[220px] text-muted-foreground">{p.screening_reason}</p>}
+                    </td>
                     <td className="px-3 py-3">
                       {p.screenshot_url ? (
                         <button onClick={() => setPreview(p.screenshot_url)}><img src={p.screenshot_url} alt="Payment proof" className="h-14 w-10 rounded object-cover ring-1 ring-border" /></button>
@@ -116,6 +141,7 @@ function Payments() {
                         <div className="flex gap-2">
                           <Button size="sm" variant="success" disabled={busy === p.id} onClick={() => doApprove(p.id)}>{busy === p.id ? <Loader2 className="animate-spin" /> : <Check />}Approve</Button>
                           <Button size="sm" variant="outline" disabled={busy === p.id} onClick={() => setRejecting(p.id)}><X />Reject</Button>
+                          <Button size="sm" variant="ghost" title="Retry OCR screening" disabled={busy === p.id} onClick={() => doRetry(p.id)}><RefreshCw /></Button>
                         </div>
                       )}
                     </td>

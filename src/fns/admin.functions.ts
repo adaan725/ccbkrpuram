@@ -63,7 +63,7 @@ export const listPayments = createServerFn({ method: "POST" })
     const sb = await requireRole(context.supabase, context.userId, ["admin"]);
     const { data: rows, error } = await sb
       .from("payment_submissions")
-      .select("id, utr, amount, status, created_at, reviewed_at, rejection_reason, screenshot_path, registrations(ref, leader_name, team_name, college, mobile, amount, participant_count, events(name))")
+      .select("id, utr, amount, status, created_at, reviewed_at, rejection_reason, screenshot_path, ocr_txn_id, ocr_amount, screening_status, screening_reason, duplicate_flag, screened_at, registrations(ref, leader_name, team_name, college, mobile, amount, participant_count, events(name))")
       .eq("status", data.status)
       .order("created_at", { ascending: data.status === "SUBMITTED" })
       .limit(200);
@@ -104,6 +104,33 @@ export const rejectPayment = createServerFn({ method: "POST" })
     const r = res as { ok: boolean; error?: string };
     if (!r.ok) throw new Error(r.error);
     return r;
+  });
+
+/** Re-run automated OCR screening on one payment submission (admin only). */
+export const retryScreening = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { id: string }) => z.object({ id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    await sb
+      .from("payment_submissions")
+      .update({ screening_status: "PENDING", screened_at: null })
+      .eq("id", data.id)
+      .eq("status", "SUBMITTED");
+    const { screenPaymentSubmission } = await import("@/lib/screening.server");
+    await screenPaymentSubmission(sb, data.id);
+    await sb.from("audit_logs").insert({
+      actor: context.userId,
+      action: "SCREENING_RETRIED",
+      entity: "payment_submission",
+      entity_id: data.id,
+    });
+    const { data: row } = await sb
+      .from("payment_submissions")
+      .select("screening_status, screening_reason, ocr_txn_id, ocr_amount, duplicate_flag")
+      .eq("id", data.id)
+      .single();
+    return row;
   });
 
 export const listRegistrations = createServerFn({ method: "GET" })
