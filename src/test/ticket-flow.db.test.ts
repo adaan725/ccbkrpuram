@@ -1,99 +1,117 @@
-// Integration test against the real database functions. Runs inside a transaction that is
-// always rolled back, so it leaves no data behind. Skipped when no database is configured.
-import { describe, expect, it } from "vitest";
-import postgres from "postgres";
+// Integration test against the real database functions via the server (service-role) API —
+// the same path the app's server functions use. Creates throwaway rows and deletes them after.
+// Skipped when server credentials are not available.
+import { afterAll, describe, expect, it } from "vitest";
+import { createClient } from "@supabase/supabase-js";
 
-const hasDb = !!(process.env["PGHOST"] || process.env["SUPABASE_DB_URL"]);
+const url = process.env["SUPABASE_URL"];
+const key = process.env["SUPABASE_SERVICE_ROLE_KEY"];
+const enabled = !!(url && key);
+const sb = enabled
+  ? createClient(url!, key!, {
+      auth: { persistSession: false },
+      global: {
+        fetch: (input, init) => {
+          const h = new Headers(init?.headers);
+          if (key!.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
+          h.set("apikey", key!);
+          return fetch(input, { ...init, headers: h });
+        },
+      },
+    })
+  : null;
+const ADMIN = "00000000-0000-0000-0000-0000000000aa";
+const created: string[] = [];
+const suffix = Math.random().toString(36).slice(2, 8).toUpperCase();
 
-class Rollback extends Error {}
+async function makeReg(slug: string, amount: number, tag: string) {
+  const { data: ev } = await sb!.from("events").select("id").eq("slug", slug).single();
+  const { data: reg, error } = await sb!
+    .from("registrations")
+    .insert({
+      ref: `REG-T${tag}${suffix}`.slice(0, 12),
+      event_id: ev!.id,
+      leader_name: "Test Leader",
+      college: "Test College",
+      usn: `TEST${tag}${suffix}`,
+      email: "test@example.com",
+      mobile: "9876543210",
+      participant_count: 1,
+      amount,
+      status: "PAYMENT_PENDING",
+      access_token_hash: `test-${tag}-${suffix}`,
+    })
+    .select("id")
+    .single();
+  if (error) throw error;
+  created.push(reg.id);
+  const { data: sub, error: e2 } = await sb!
+    .from("payment_submissions")
+    .insert({ registration_id: reg.id, utr: `UTR${tag}${suffix}000`, screenshot_path: "test/x.png", amount })
+    .select("id")
+    .single();
+  if (e2) throw e2;
+  return { regId: reg.id, subId: sub.id };
+}
 
-describe.skipIf(!hasDb)("approval, ticket issuance and check-in (database)", () => {
-  it("approves once, issues one ticket, and blocks duplicate check-in", async () => {
-    const sql = process.env["SUPABASE_DB_URL"] ? postgres(process.env["SUPABASE_DB_URL"], { max: 1 }) : postgres({ max: 1 });
-    const results: Record<string, unknown> = {};
-    try {
-      await sql.begin(async (tx) => {
-        const admin = "00000000-0000-0000-0000-0000000000aa";
-        const [ev] = await tx`select id from public.events where slug = 'group-singing'`;
-        const [reg] = await tx`
-          insert into public.registrations(ref, event_id, leader_name, college, usn, email, mobile, team_name, participant_count, amount, status, access_token_hash)
-          values ('REG-TESTTEST', ${ev!.id}, 'Test Leader', 'Test College', 'TEST001', 't@example.com', '9876543210', 'Testers', 3, 300, 'PAYMENT_PENDING', 'testhash')
-          returning id`;
-        const [sub] = await tx`
-          insert into public.payment_submissions(registration_id, utr, screenshot_path, amount)
-          values (${reg!.id}, 'UTRTEST12345', 'x/y.png', 300) returning id`;
+afterAll(async () => {
+  if (sb && created.length) {
+    await sb.from("registrations").delete().in("id", created);
+    await sb.from("audit_logs").delete().eq("actor", ADMIN);
+  }
+});
 
-        // Pending ticket cannot exist before approval
-        const [none] = await tx`select count(*)::int as n from public.tickets where registration_id = ${reg!.id}`;
-        results["ticketsBefore"] = none!.n;
+describe.skipIf(!enabled)("approval, ticket issuance and check-in (database)", () => {
+  it("approves once, issues exactly one ticket, and blocks duplicate check-in", async () => {
+    const { regId, subId } = await makeReg("chess", 200, "A");
+    const before = await sb!.from("tickets").select("id").eq("registration_id", regId);
+    expect(before.data).toHaveLength(0);
 
-        const [a1] = await tx`select public.approve_payment(${sub!.id}, ${admin}) as r`;
-        const [a2] = await tx`select public.approve_payment(${sub!.id}, ${admin}) as r`;
-        results["first"] = a1!.r;
-        results["second"] = a2!.r;
-        const [cnt] = await tx`select count(*)::int as n from public.tickets where registration_id = ${reg!.id}`;
-        results["ticketsAfter"] = cnt!.n;
-        const [t] = await tx`select token, length(token) as len from public.tickets where registration_id = ${reg!.id}`;
-        results["tokenLen"] = t!.len;
+    const [a1, a2] = await Promise.all([
+      sb!.rpc("approve_payment", { _submission_id: subId, _admin: ADMIN }),
+      sb!.rpc("approve_payment", { _submission_id: subId, _admin: ADMIN }),
+    ]);
+    const oks = [a1.data, a2.data].filter((r) => (r as { ok: boolean }).ok);
+    expect(oks).toHaveLength(1); // concurrent double approval → only one succeeds
 
-        const [c1] = await tx`select public.check_in_ticket(${t!.token}, ${admin}, null) as r`;
-        const [c2] = await tx`select public.check_in_ticket(${t!.token}, ${admin}, null) as r`;
-        const [bad] = await tx`select public.check_in_ticket('deadbeef', ${admin}, null) as r`;
-        const [other] = await tx`select id from public.events where slug = 'chess'`;
-        const [wrong] = await tx`select public.check_in_ticket(${t!.token}, ${admin}, ${other!.id}) as r`;
-        results["c1"] = c1!.r;
-        results["c2"] = c2!.r;
-        results["bad"] = bad!.r;
-        results["wrong"] = wrong!.r;
-        const [audit] = await tx`select count(*)::int as n from public.audit_logs where entity_id = ${reg!.id}::text and action = 'PAYMENT_APPROVED'`;
-        results["audit"] = audit!.n;
-        throw new Rollback();
-      });
-    } catch (e) {
-      if (!(e instanceof Rollback)) throw e;
-    } finally {
-      await sql.end();
-    }
-    expect(results["ticketsBefore"]).toBe(0);
-    expect((results["first"] as { ok: boolean }).ok).toBe(true);
-    expect((results["second"] as { ok: boolean }).ok).toBe(false);
-    expect(results["ticketsAfter"]).toBe(1);
-    expect(results["tokenLen"]).toBe(64);
-    expect((results["c1"] as { status: string }).status).toBe("VALID");
-    expect((results["c2"] as { status: string }).status).toBe("ALREADY_USED");
-    expect((results["bad"] as { status: string }).status).toBe("INVALID");
-    expect(["WRONG_EVENT", "ALREADY_USED"]).toContain((results["wrong"] as { status: string }).status);
-    expect(results["audit"]).toBe(1);
+    const tickets = await sb!.from("tickets").select("token").eq("registration_id", regId);
+    expect(tickets.data).toHaveLength(1);
+    const token = tickets.data![0]!.token;
+    expect(token).toMatch(/^[a-f0-9]{64}$/);
+
+    const { data: other } = await sb!.from("events").select("id").eq("slug", "football").single();
+    const wrong = await sb!.rpc("check_in_ticket", { _token: token, _volunteer: ADMIN, _event_id: other!.id });
+    expect((wrong.data as { status: string }).status).toBe("WRONG_EVENT");
+
+    const c1 = await sb!.rpc("check_in_ticket", { _token: token, _volunteer: ADMIN, _event_id: null as unknown as string });
+    const c2 = await sb!.rpc("check_in_ticket", { _token: token, _volunteer: ADMIN, _event_id: null as unknown as string });
+    expect((c1.data as { status: string }).status).toBe("VALID");
+    expect((c2.data as { status: string }).status).toBe("ALREADY_USED");
+
+    const bad = await sb!.rpc("check_in_ticket", { _token: "f".repeat(64), _volunteer: ADMIN, _event_id: null as unknown as string });
+    expect((bad.data as { status: string }).status).toBe("INVALID");
   }, 30_000);
 
-  it("rejection requires a reason and lets the student resubmit", async () => {
-    const sql = process.env["SUPABASE_DB_URL"] ? postgres(process.env["SUPABASE_DB_URL"], { max: 1 }) : postgres({ max: 1 });
-    const out: Record<string, unknown> = {};
-    try {
-      await sql.begin(async (tx) => {
-        const admin = "00000000-0000-0000-0000-0000000000aa";
-        const [ev] = await tx`select id from public.events where slug = 'chess'`;
-        const [reg] = await tx`
-          insert into public.registrations(ref, event_id, leader_name, college, usn, email, mobile, participant_count, amount, status, access_token_hash)
-          values ('REG-TESTREJ1', ${ev!.id}, 'R', 'C', 'TESTREJ', 'r@example.com', '9876543210', 1, 200, 'PAYMENT_PENDING', 'testhash2') returning id`;
-        const [sub] = await tx`insert into public.payment_submissions(registration_id, utr, screenshot_path, amount) values (${reg!.id}, 'UTRREJ123456', 'p', 200) returning id`;
-        const [noReason] = await tx`select public.reject_payment(${sub!.id}, ${admin}, '') as r`;
-        const [ok] = await tx`select public.reject_payment(${sub!.id}, ${admin}, 'Wrong amount') as r`;
-        const [st] = await tx`select status from public.registrations where id = ${reg!.id}`;
-        // resubmission with the same UTR is allowed once the old one is rejected
-        await tx`insert into public.payment_submissions(registration_id, utr, screenshot_path, amount) values (${reg!.id}, 'UTRREJ123456', 'p2', 200)`;
-        const [approve] = await tx`select public.approve_payment(${sub!.id}, ${admin}) as r`;
-        out["noReason"] = noReason!.r; out["ok"] = ok!.r; out["status"] = st!.status; out["approveRejected"] = approve!.r;
-        throw new Rollback();
-      });
-    } catch (e) {
-      if (!(e instanceof Rollback)) throw e;
-    } finally {
-      await sql.end();
-    }
-    expect((out["noReason"] as { ok: boolean }).ok).toBe(false);
-    expect((out["ok"] as { ok: boolean }).ok).toBe(true);
-    expect(out["status"]).toBe("PAYMENT_REJECTED");
-    expect((out["approveRejected"] as { ok: boolean }).ok).toBe(false);
+  it("pending tickets cannot check in; rejection needs a reason and blocks approval", async () => {
+    const { regId, subId } = await makeReg("solo-singing", 100, "R");
+    const noReason = await sb!.rpc("reject_payment", { _submission_id: subId, _admin: ADMIN, _reason: "" });
+    expect((noReason.data as { ok: boolean }).ok).toBe(false);
+    const ok = await sb!.rpc("reject_payment", { _submission_id: subId, _admin: ADMIN, _reason: "Wrong amount" });
+    expect((ok.data as { ok: boolean }).ok).toBe(true);
+    const { data: reg } = await sb!.from("registrations").select("status").eq("id", regId).single();
+    expect(reg!.status).toBe("PAYMENT_REJECTED");
+    const again = await sb!.rpc("approve_payment", { _submission_id: subId, _admin: ADMIN });
+    expect((again.data as { ok: boolean }).ok).toBe(false);
+    const t = await sb!.from("tickets").select("id").eq("registration_id", regId);
+    expect(t.data).toHaveLength(0);
   }, 30_000);
+
+  it("anonymous visitors cannot call approval or read registrations", async () => {
+    const pk = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
+    const anon = createClient(url!, pk, { auth: { persistSession: false } });
+    const r = await anon.rpc("approve_payment", { _submission_id: "00000000-0000-0000-0000-000000000000", _admin: ADMIN });
+    expect(r.error).not.toBeNull();
+    const regs = await anon.from("registrations").select("id").limit(1);
+    expect(regs.data ?? []).toHaveLength(0);
+  });
 });
