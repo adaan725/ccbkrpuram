@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Loader2, Lock, Eye, EyeOff, ScanLine } from "lucide-react";
+import { normalizeStaffId, isValidStaffId } from "@/lib/staff-id";
 import { supabase } from "@/integrations/supabase/client";
 import { PublicLayout } from "@/components/site-chrome";
 import { Button } from "@/components/ui/button";
@@ -35,8 +36,8 @@ function Auth() {
     e.preventDefault();
     setBusy(true);
     try {
-      const id = staffId.trim().toLowerCase();
-      if (!/^[a-z][a-z0-9]{2,19}$/.test(id)) throw new Error("Enter the staff ID given by your organiser");
+      const id = normalizeStaffId(staffId);
+      if (!isValidStaffId(id)) throw new Error("Enter the staff ID given by your organiser");
       const { error } = await supabase.auth.signInWithPassword({ email: `${id}@inara.local`, password });
       if (error) throw new Error("Incorrect staff ID or password");
       const { data: { user } } = await supabase.auth.getUser();

@@ -1,3 +1,4 @@
+import { normalizeStaffId, isValidStaffId, staffEmail } from "@/lib/staff-id";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -268,22 +269,28 @@ export const listStaff = createServerFn({ method: "GET" })
 
 const staffIdSchema = z
   .string()
-  .trim()
-  .toLowerCase()
-  .regex(/^[a-z][a-z0-9]{2,19}$/, "Staff ID must be 3–20 letters/numbers, starting with a letter");
+  .transform(normalizeStaffId)
+  .refine(isValidStaffId, "ID must be 2–30 characters (letters, numbers, . _ -)");
 
 /** Admin creates a staff account with a staff ID + password. Public sign-up is disabled. */
 export const createStaff = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((i: { staffId: string; password: string; role: Role }) =>
-    z.object({ staffId: staffIdSchema, password: z.string().min(8, "Password must be at least 8 characters").max(72), role: z.enum(["admin", "volunteer"]) }).parse(i),
+    (() => {
+      const r = z.object({ staffId: staffIdSchema, password: z.string().min(8, "Password must be at least 8 characters").max(72), role: z.enum(["admin", "volunteer"]) }).safeParse(i);
+      if (!r.success) throw new Error(r.error.issues[0]?.message ?? "Invalid details");
+      return r.data;
+    })(),
   )
   .handler(async ({ data, context }) => {
     const sb = await requireRole(context.supabase, context.userId, ["admin"]);
-    const email = `${data.staffId}@inara.local`;
+    const email = staffEmail(data.staffId);
     const { data: created, error } = await sb.auth.admin.createUser({ email, password: data.password, email_confirm: true });
     if (error || !created.user) {
-      throw new Error(error?.message?.toLowerCase().includes("already") ? "That staff ID is already taken" : "Could not create the staff account");
+      const m = error?.message ?? "";
+      if (/already/i.test(m)) throw new Error("That ID is already taken");
+      if (/pwned|weak|leaked|password/i.test(m)) throw new Error("That password is too common or weak — pick a more unique one (mix letters, numbers, symbols)");
+      throw new Error(m || "Could not create the account");
     }
     const u = created.user;
     const { error: roleErr } = await sb.from("user_roles").insert({ user_id: u.id, role: data.role });
