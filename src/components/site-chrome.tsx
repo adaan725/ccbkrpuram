@@ -5,15 +5,18 @@ import { festQuery } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 
 export function FestMark({ name, logo }: { name: string; logo?: string | null }) {
+  if (logo) {
+    return (
+      <span className="flex items-center">
+        <img src={logo} alt={name} className="h-11 w-auto object-contain" />
+      </span>
+    );
+  }
   return (
     <span className="flex items-center gap-2">
-      {logo ? (
-        <img src={logo} alt="" className="h-8 w-8 rounded-full object-cover" />
-      ) : (
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-spotlight text-primary-foreground">
-          <Sparkles className="h-4 w-4" />
-        </span>
-      )}
+      <span className="grid h-8 w-8 place-items-center rounded-full bg-spotlight text-primary-foreground">
+        <Sparkles className="h-4 w-4" />
+      </span>
       <span className="max-w-[9rem] truncate font-display text-lg font-bold sm:max-w-none">{name}</span>
     </span>
   );
