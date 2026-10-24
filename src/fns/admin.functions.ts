@@ -266,6 +266,35 @@ export const listStaff = createServerFn({ method: "GET" })
     return (roles ?? []).map((r) => ({ ...r, email: emails.get(r.user_id) ?? "(unknown)" }));
   });
 
+const staffIdSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^[a-z][a-z0-9]{2,19}$/, "Staff ID must be 3–20 letters/numbers, starting with a letter");
+
+/** Admin creates a staff account with a staff ID + password. Public sign-up is disabled. */
+export const createStaff = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((i: { staffId: string; password: string; role: Role }) =>
+    z.object({ staffId: staffIdSchema, password: z.string().min(8, "Password must be at least 8 characters").max(72), role: z.enum(["admin", "volunteer"]) }).parse(i),
+  )
+  .handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const email = `${data.staffId}@inara.local`;
+    const { data: created, error } = await sb.auth.admin.createUser({ email, password: data.password, email_confirm: true });
+    if (error || !created.user) {
+      throw new Error(error?.message?.toLowerCase().includes("already") ? "That staff ID is already taken" : "Could not create the staff account");
+    }
+    const u = created.user;
+    const { error: roleErr } = await sb.from("user_roles").insert({ user_id: u.id, role: data.role });
+    if (roleErr) {
+      await sb.auth.admin.deleteUser(u.id);
+      throw new Error("Could not assign the role");
+    }
+    await sb.from("audit_logs").insert({ actor: context.userId, action: "STAFF_CREATED", entity: "user", entity_id: u.id, details: { staff_id: data.staffId, role: data.role } });
+    return { ok: true, staffId: data.staffId };
+  });
+
 export const setStaffRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((i: { email: string; role: Role; grant: boolean }) =>

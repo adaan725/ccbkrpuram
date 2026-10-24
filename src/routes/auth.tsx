@@ -26,8 +26,7 @@ export const Route = createFileRoute("/auth")({
 function Auth() {
   const nav = useNavigate();
   const { redirect } = Route.useSearch();
-  const [mode, setMode] = useState<"in" | "up">("in");
-  const [email, setEmail] = useState("");
+  const [staffId, setStaffId] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -36,16 +35,11 @@ function Auth() {
     e.preventDefault();
     setBusy(true);
     try {
-      if (mode === "in") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        nav({ to: redirect ?? "/admin", replace: true });
-      } else {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/auth` } });
-        if (error) throw error;
-        if (data.session) nav({ to: "/admin", replace: true });
-        else toast.success("Check your email to confirm your account, then sign in.");
-      }
+      const id = staffId.trim().toLowerCase();
+      if (!/^[a-z][a-z0-9]{2,19}$/.test(id)) throw new Error("Enter the staff ID given by your organiser");
+      const { error } = await supabase.auth.signInWithPassword({ email: `${id}@inara.local`, password });
+      if (error) throw new Error("Incorrect staff ID or password");
+      nav({ to: redirect ?? "/admin", replace: true });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Authentication failed");
     } finally {
@@ -57,25 +51,25 @@ function Auth() {
     <PublicLayout>
       <div className="mx-auto max-w-sm px-4 py-16">
         <Lock className="h-9 w-9 text-primary" />
-        <h1 className="mt-4 text-3xl font-bold">Staff {mode === "in" ? "sign in" : "sign up"}</h1>
+        <h1 className="mt-4 text-3xl font-bold">Staff sign in</h1>
         <p className="mt-2 text-sm text-muted-foreground">For organisers and gate volunteers. Students don't need an account.</p>
         <form onSubmit={go} className="mt-8 space-y-4 rounded-2xl border border-border bg-card p-6">
-          <div className="space-y-1.5"><Label htmlFor="email">Email</Label><Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+          <div className="space-y-1.5">
+            <Label htmlFor="staffId">Staff ID</Label>
+            <Input id="staffId" type="text" required autoComplete="username" placeholder="e.g. volunteer1" value={staffId} onChange={(e) => setStaffId(e.target.value)} />
+          </div>
           <div className="space-y-1.5">
             <Label htmlFor="pw">Password</Label>
             <div className="relative">
-              <Input id="pw" type={showPw ? "text" : "password"} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className="pr-10" />
+              <Input id="pw" type={showPw ? "text" : "password"} required minLength={8} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="pr-10" />
               <button type="button" onClick={() => setShowPw((v) => !v)} aria-label={showPw ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                 {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
           </div>
-          <Button type="submit" className="w-full" disabled={busy}>{busy && <Loader2 className="animate-spin" />}{mode === "in" ? "Sign in" : "Create account"}</Button>
-          <button type="button" className="w-full text-center text-sm text-muted-foreground hover:text-foreground" onClick={() => setMode(mode === "in" ? "up" : "in")}>
-            {mode === "in" ? "New staff member? Create an account" : "Have an account? Sign in"}
-          </button>
+          <Button type="submit" className="w-full" disabled={busy}>{busy && <Loader2 className="animate-spin" />}Sign in</Button>
         </form>
-        {mode === "up" && <p className="mt-4 text-xs text-muted-foreground">New accounts have no access until an admin grants a role. (The very first account created becomes the admin.)</p>}
+        <p className="mt-4 text-xs text-muted-foreground">Staff accounts are created by the organiser. If you don't have a staff ID and password, ask your organiser.</p>
       </div>
     </PublicLayout>
   );

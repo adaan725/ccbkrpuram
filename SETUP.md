@@ -5,10 +5,10 @@ TanStack Start (React 19 + TypeScript, SSR) · Tailwind v4 · Lovable Cloud (Pos
 > The brief suggested Next.js; this project's platform uses TanStack Start, which provides the same server-function / API-route model.
 
 ## Before going live (required)
-1. Create the first staff account at `/auth` → **the first account ever created becomes admin**. Do this yourself before sharing the site.
+1. The first admin account already exists. Public sign-up is disabled — only an admin can create staff accounts.
 2. Admin → Settings: replace every `[placeholder]` — fest name, logo URL, dates, venue, **official UPI ID + payee name**, optional payment QR image URL (otherwise a UPI QR with the exact amount is generated), contact details, rules.
 3. Admin → Events: confirm fees, team sizes, capacity, open/closed, "subject to confirmation" flags.
-4. Admin → Settings → Staff access: ask volunteers to sign up at `/auth`, then grant them the **volunteer** role (scanner only).
+4. Admin → Settings → Staff access: create each staff account with a **staff ID + password** and a role — **volunteer** (scanner only) or **admin** — then share the ID and password with the person. Staff sign in at `/auth` with that ID; there is no public sign-up.
 
 ## Flow
 Register (`/events/:slug`) → private link `/r/:token` → pay by UPI + upload screenshot/UTR (status `PAYMENT_PENDING`) → admin approves at `/admin/payments` (atomic DB function issues a ticket with a random 256-bit token) → student's private link shows QR ticket (print / save as PDF) → volunteer scans at `/scan` (atomic single check-in).
