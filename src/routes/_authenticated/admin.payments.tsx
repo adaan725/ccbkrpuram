@@ -136,6 +136,8 @@ function Payments() {
                       ) : (
                         <span className="text-muted-foreground">{p.screening_status === "PROCESSING" ? "Processing…" : "Pending"}</span>
                       )}
+                      {p.auto_confirmed && <p className="mt-1 font-medium text-success">Auto-verified</p>}
+                      {p.authenticity_score != null && <p className="text-muted-foreground">Genuine: {Math.round(Number(p.authenticity_score) * 100)}%</p>}
                       {p.ocr_txn_id && <p className="mt-1 font-mono text-muted-foreground">OCR: {p.ocr_txn_id}</p>}
                       {p.ocr_amount != null && <p className={cn("font-mono", p.ocr_amount !== r.amount ? "text-destructive" : "text-muted-foreground")}>OCR ₹{p.ocr_amount}</p>}
                       {p.screening_reason && p.screening_status !== "SCREENING_PASSED" && <p className="mt-1 max-w-[220px] text-muted-foreground">{p.screening_reason}</p>}
