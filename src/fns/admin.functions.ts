@@ -258,3 +258,83 @@ export const recentCheckIns = createServerFn({ method: "GET" })
       .limit(20);
     return data ?? [];
   });
+
+// ============= Per-event Google Sheets sync =============
+
+export const getEventSheets = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const { data, error } = await sb.from("events").select("id, google_sheet_id").order("sort_order");
+    if (error) throw new Error("Could not load event sheets");
+    return data ?? [];
+  });
+
+export const createEventSheet = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { id: string }) => z.object({ id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const { data: ev } = await sb.from("events").select("id, name, google_sheet_id").eq("id", data.id).maybeSingle();
+    if (!ev) throw new Error("Event not found");
+    if (ev.google_sheet_id) throw new Error("This event already has a sheet linked");
+    const sheets = await import("@/lib/google-sheets.server");
+    const sheetId = await sheets.createEventSpreadsheet(ev.name);
+    await sb.from("events").update({ google_sheet_id: sheetId }).eq("id", ev.id);
+    await sb.from("audit_logs").insert({ actor: context.userId, action: "SHEET_CREATED", entity: "event", entity_id: ev.id, details: { spreadsheet_id: sheetId } });
+    return { sheetId };
+  });
+
+export const linkEventSheet = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { id: string; url: string }) => z.object({ id: z.string().uuid(), url: z.string().trim().min(20).max(600) }).parse(i))
+  .handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const sheets = await import("@/lib/google-sheets.server");
+    const sheetId = sheets.extractSheetId(data.url);
+    if (!sheetId) throw new Error("Paste the full sheet link or the spreadsheet ID");
+    const tab = await sheets.firstSheetTitle(sheetId); // verifies the connection can open it
+    await sheets.ensureHeaders(sheetId, tab);
+    await sb.from("events").update({ google_sheet_id: sheetId }).eq("id", data.id);
+    await sb.from("audit_logs").insert({ actor: context.userId, action: "SHEET_LINKED", entity: "event", entity_id: data.id, details: { spreadsheet_id: sheetId } });
+    return { sheetId, tab };
+  });
+
+export const unlinkEventSheet = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { id: string }) => z.object({ id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const { error } = await sb.from("events").update({ google_sheet_id: null }).eq("id", data.id);
+    if (error) throw new Error("Could not unlink the sheet");
+    await sb.from("audit_logs").insert({ actor: context.userId, action: "SHEET_UNLINKED", entity: "event", entity_id: data.id });
+    return { ok: true };
+  });
+
+export const backfillEventSheet = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { id: string }) => z.object({ id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const { data: ev } = await sb.from("events").select("id, name, google_sheet_id").eq("id", data.id).maybeSingle();
+    if (!ev) throw new Error("Event not found");
+    if (!ev.google_sheet_id) throw new Error("Create or link a sheet for this event first");
+    const sheets = await import("@/lib/google-sheets.server");
+    const tab = await sheets.firstSheetTitle(ev.google_sheet_id);
+    await sheets.ensureHeaders(ev.google_sheet_id, tab);
+    const { data: regs, error } = await sb
+      .from("registrations")
+      .select("ref, leader_name, college, usn, email, mobile, team_name, participant_count, amount, status, created_at, team_members(name, usn)")
+      .eq("event_id", ev.id)
+      .order("created_at");
+    if (error) throw new Error("Could not load registrations");
+    const have = await sheets.existingRefs(ev.google_sheet_id, tab);
+    let added = 0;
+    for (const r of regs ?? []) {
+      if (have.has(r.ref)) continue;
+      await sheets.appendRegistrationRow(ev.google_sheet_id, tab, r, (r.team_members ?? []).map((m) => `${m.name}${m.usn ? ` (${m.usn})` : ""}`));
+      added += 1;
+    }
+    await sb.from("audit_logs").insert({ actor: context.userId, action: "SHEET_BACKFILLED", entity: "event", entity_id: ev.id, details: { added } });
+    return { added };
+  });

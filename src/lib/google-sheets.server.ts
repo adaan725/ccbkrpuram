@@ -142,3 +142,12 @@ export async function existingRefs(spreadsheetId: string, sheetTitle: string): P
   };
   return new Set((res.values ?? []).map((r) => r[0]).filter(Boolean));
 }
+
+/** Writes the header row only when the sheet is still empty. */
+export async function ensureHeaders(spreadsheetId: string, sheetTitle: string) {
+  const res = (await call(`/spreadsheets/${spreadsheetId}/values/${a1(sheetTitle, "A1:M1")}`)) as {
+    values?: string[][];
+  };
+  const first = res.values?.[0]?.[0];
+  if (!first) await writeHeaders(spreadsheetId, sheetTitle);
+}
