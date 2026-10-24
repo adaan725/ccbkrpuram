@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Loader2, ShieldCheck, Eye, EyeOff } from "lucide-react";
+import { normalizeStaffId, isValidStaffId } from "@/lib/staff-id";
 import { supabase } from "@/integrations/supabase/client";
 import { PublicLayout } from "@/components/site-chrome";
 import { Button } from "@/components/ui/button";
@@ -35,8 +36,8 @@ function AdminLogin() {
     e.preventDefault();
     setBusy(true);
     try {
-      const id = adminId.trim().toLowerCase();
-      if (!/^[a-z][a-z0-9]{2,19}$/.test(id)) throw new Error("Enter your admin ID");
+      const id = normalizeStaffId(adminId);
+      if (!isValidStaffId(id)) throw new Error("Enter your admin ID");
       const { error } = await supabase.auth.signInWithPassword({ email: `${id}@inara.local`, password });
       if (error) throw new Error("Incorrect admin ID or password");
       const { data: { user } } = await supabase.auth.getUser();
