@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/r/$token")({
-  validateSearch: (s: Record<string, unknown>): { new?: number } => ({ new: s["new"] ? 1 : undefined }),
+  validateSearch: (s: Record<string, unknown>): { new?: number | undefined } => ({ new: s["new"] ? 1 : undefined }),
   head: () => ({
     meta: [
       { title: "My registration — College Fest" },

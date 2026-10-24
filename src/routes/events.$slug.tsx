@@ -68,8 +68,8 @@ function EventPage() {
     const parsed = registrationSchema.safeParse(payload);
     const errs: Record<string, string> = {};
     if (!parsed.success) for (const i of parsed.error.issues) errs[i.path.join(".")] ??= i.message;
-    if (isTeam && !f.team_name.trim()) errs.team_name = "Team name is required";
-    if (ev.requires_gender && !f.gender) errs.gender = "Select a division";
+    if (isTeam && !f.team_name.trim()) errs["team_name"] = "Team name is required";
+    if (ev.requires_gender && !f.gender) errs["gender"] = "Select a division";
     setErrors(errs);
     if (Object.keys(errs).length) {
       toast.error("Please fix the highlighted fields");
