@@ -44,7 +44,7 @@ export const getFestData = createServerFn({ method: "GET" }).handler(async () =>
     sb.from("events").select("*").order("sort_order"),
   ]);
   if (s.error || e.error) throw new Error("Could not load fest data");
-  return { settings: s.data, events: e.data };
+  return { settings: s.data, events: e.data.map(({ google_sheet_id: _sheet, ...ev }) => ev) };
 });
 
 export const createRegistration = createServerFn({ method: "POST" })
@@ -93,7 +93,7 @@ export const createRegistration = createServerFn({ method: "POST" })
         amount,
         access_token_hash: await sha256Hex(token),
       })
-      .select("id")
+      .select("id, status, created_at")
       .single();
     if (error) {
       if (error.code === "23505") throw new Error("This USN is already registered for this event");
@@ -113,6 +113,38 @@ export const createRegistration = createServerFn({ method: "POST" })
       if (mErr) {
         await sb.from("registrations").delete().eq("id", reg.id);
         throw new Error("Could not save team members. Please try again.");
+      }
+    }
+    if (ev.google_sheet_id) {
+      try {
+        const sheets = await import("@/lib/google-sheets.server");
+        await sheets.appendRegistrationRow(
+          ev.google_sheet_id,
+          ev.name,
+          {
+            ref,
+            leader_name: data.leader_name,
+            college: data.college,
+            usn: data.usn.toUpperCase(),
+            email: data.email.toLowerCase(),
+            mobile: data.mobile,
+            team_name: count > 1 ? data.team_name || null : null,
+            participant_count: count,
+            amount,
+            status: reg.status,
+            created_at: reg.created_at,
+          },
+          data.members.map((m) => `${m.name}${m.usn ? ` (${m.usn.toUpperCase()})` : ""}`),
+        );
+      } catch (err) {
+        console.error("Google Sheet sync failed for", ref, err);
+        await sb
+          .from("audit_logs")
+          .insert({ action: "SHEET_SYNC_FAILED", entity: "registration", entity_id: reg.id, details: { error: String((err as Error)?.message ?? err).slice(0, 400) } })
+          .then(
+            () => undefined,
+            () => undefined,
+          );
       }
     }
     return { ref, token, amount };
