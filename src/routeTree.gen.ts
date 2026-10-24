@@ -14,12 +14,15 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as LookupRouteImport } from './routes/lookup'
+import { Route as AuthenticatedScanRouteImport } from './routes/_authenticated/scan'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as EventsSlugRouteImport } from './routes/events.$slug'
 import { Route as RTokenRouteImport } from './routes/r.$token'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminEventsRouteImport } from './routes/_authenticated/admin.events'
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated/admin.payments'
 import { Route as AuthenticatedAdminRegistrationsRouteImport } from './routes/_authenticated/admin.registrations'
+import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
 import { Route as ApiPublicPaymentProofRouteImport } from './routes/api/public/payment-proof'
 
 const IndexRoute = IndexRouteImport.update({
@@ -46,6 +49,11 @@ const LookupRoute = LookupRouteImport.update({
   path: '/lookup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedScanRoute = AuthenticatedScanRouteImport.update({
+  id: '/scan',
+  path: '/scan',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const EventsIndexRoute = EventsIndexRouteImport.update({
   id: '/events/',
   path: '/events/',
@@ -66,6 +74,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/admin/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminEventsRoute =
+  AuthenticatedAdminEventsRouteImport.update({
+    id: '/admin/events',
+    path: '/admin/events',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminPaymentsRoute =
   AuthenticatedAdminPaymentsRouteImport.update({
     id: '/admin/payments',
@@ -76,6 +90,12 @@ const AuthenticatedAdminRegistrationsRoute =
   AuthenticatedAdminRegistrationsRouteImport.update({
     id: '/admin/registrations',
     path: '/admin/registrations',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminSettingsRoute =
+  AuthenticatedAdminSettingsRouteImport.update({
+    id: '/admin/settings',
+    path: '/admin/settings',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const ApiPublicPaymentProofRoute = ApiPublicPaymentProofRouteImport.update({
@@ -89,11 +109,14 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/help': typeof HelpRoute
   '/lookup': typeof LookupRoute
+  '/scan': typeof AuthenticatedScanRoute
   '/events/$slug': typeof EventsSlugRoute
   '/r/$token': typeof RTokenRoute
   '/events/': typeof EventsIndexRoute
+  '/admin/events': typeof AuthenticatedAdminEventsRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
+  '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/api/public/payment-proof': typeof ApiPublicPaymentProofRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
@@ -102,11 +125,14 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/help': typeof HelpRoute
   '/lookup': typeof LookupRoute
+  '/scan': typeof AuthenticatedScanRoute
   '/events/$slug': typeof EventsSlugRoute
   '/r/$token': typeof RTokenRoute
   '/events': typeof EventsIndexRoute
+  '/admin/events': typeof AuthenticatedAdminEventsRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
+  '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/api/public/payment-proof': typeof ApiPublicPaymentProofRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
@@ -117,11 +143,14 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/help': typeof HelpRoute
   '/lookup': typeof LookupRoute
+  '/_authenticated/scan': typeof AuthenticatedScanRoute
   '/events/$slug': typeof EventsSlugRoute
   '/r/$token': typeof RTokenRoute
   '/events/': typeof EventsIndexRoute
+  '/_authenticated/admin/events': typeof AuthenticatedAdminEventsRoute
   '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/_authenticated/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
+  '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/api/public/payment-proof': typeof ApiPublicPaymentProofRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
@@ -132,11 +161,14 @@ export interface FileRouteTypes {
     | '/auth'
     | '/help'
     | '/lookup'
+    | '/scan'
     | '/events/$slug'
     | '/r/$token'
     | '/events/'
+    | '/admin/events'
     | '/admin/payments'
     | '/admin/registrations'
+    | '/admin/settings'
     | '/api/public/payment-proof'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
@@ -145,11 +177,14 @@ export interface FileRouteTypes {
     | '/auth'
     | '/help'
     | '/lookup'
+    | '/scan'
     | '/events/$slug'
     | '/r/$token'
     | '/events'
+    | '/admin/events'
     | '/admin/payments'
     | '/admin/registrations'
+    | '/admin/settings'
     | '/api/public/payment-proof'
     | '/admin'
   id:
@@ -159,11 +194,14 @@ export interface FileRouteTypes {
     | '/auth'
     | '/help'
     | '/lookup'
+    | '/_authenticated/scan'
     | '/events/$slug'
     | '/r/$token'
     | '/events/'
+    | '/_authenticated/admin/events'
     | '/_authenticated/admin/payments'
     | '/_authenticated/admin/registrations'
+    | '/_authenticated/admin/settings'
     | '/api/public/payment-proof'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
@@ -217,6 +255,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LookupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/scan': {
+      id: '/_authenticated/scan'
+      path: '/scan'
+      fullPath: '/scan'
+      preLoaderRoute: typeof AuthenticatedScanRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/events/': {
       id: '/events/'
       path: '/events'
@@ -245,6 +290,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/events': {
+      id: '/_authenticated/admin/events'
+      path: '/admin/events'
+      fullPath: '/admin/events'
+      preLoaderRoute: typeof AuthenticatedAdminEventsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/payments': {
       id: '/_authenticated/admin/payments'
       path: '/admin/payments'
@@ -259,6 +311,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRegistrationsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/settings': {
+      id: '/_authenticated/admin/settings'
+      path: '/admin/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AuthenticatedAdminSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/payment-proof': {
       id: '/api/public/payment-proof'
       path: '/api/public/payment-proof'
@@ -270,14 +329,20 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedScanRoute: typeof AuthenticatedScanRoute
+  AuthenticatedAdminEventsRoute: typeof AuthenticatedAdminEventsRoute
   AuthenticatedAdminPaymentsRoute: typeof AuthenticatedAdminPaymentsRoute
   AuthenticatedAdminRegistrationsRoute: typeof AuthenticatedAdminRegistrationsRoute
+  AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedScanRoute: AuthenticatedScanRoute,
+  AuthenticatedAdminEventsRoute: AuthenticatedAdminEventsRoute,
   AuthenticatedAdminPaymentsRoute: AuthenticatedAdminPaymentsRoute,
   AuthenticatedAdminRegistrationsRoute: AuthenticatedAdminRegistrationsRoute,
+  AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
 
