@@ -53,7 +53,7 @@ async function call(path: string, init: { method?: string; body?: unknown } = {}
 
 export function extractSheetId(input: string): string | null {
   const m = input.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
-  if (m) return m[1];
+  if (m) return m[1] ?? null;
   const trimmed = input.trim();
   return /^[a-zA-Z0-9_-]{25,}$/.test(trimmed) ? trimmed : null;
 }
@@ -140,7 +140,7 @@ export async function existingRefs(spreadsheetId: string, sheetTitle: string): P
   const res = (await call(`/spreadsheets/${spreadsheetId}/values/${a1(sheetTitle, "A2:A")}`)) as {
     values?: string[][];
   };
-  return new Set((res.values ?? []).map((r) => r[0]).filter(Boolean));
+  return new Set((res.values ?? []).map((r) => r[0]).filter((v): v is string => Boolean(v)));
 }
 
 /** Writes the header row only when the sheet is still empty. */
