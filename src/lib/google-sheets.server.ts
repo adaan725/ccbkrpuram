@@ -37,15 +37,16 @@ async function call(path: string, init: { method?: string; body?: unknown } = {}
   const key = process.env["LOVABLE_API_KEY"];
   const conn = process.env["GOOGLE_SHEETS_API_KEY"];
   if (!key || !conn) throw new Error("Google Sheets connection is not linked to this project");
-  const res = await fetch(`${GATEWAY_URL}${path}`, {
+  const req: RequestInit = {
     method: init.method ?? "GET",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${key}`,
       "X-Connection-Api-Key": conn,
     },
-    body: init.body === undefined ? undefined : JSON.stringify(init.body),
-  });
+  };
+  if (init.body !== undefined) req.body = JSON.stringify(init.body);
+  const res = await fetch(`${GATEWAY_URL}${path}`, req);
   const text = await res.text();
   if (!res.ok) throw new Error(`Google Sheets request failed [${res.status}]: ${text.slice(0, 400)}`);
   return text ? JSON.parse(text) : null;
