@@ -1,3 +1,3 @@
 - [x] Add separate event registration sheets and Excel export; worksheet isolation tests pass.
 - [x] Add payment screenshot and student ID JPG uploads to registration forms, with private admin viewing; real uploads persisted through reload.
-- [ ] Verify signed-in admin sheets, Excel download, and student ID viewing. Blocked: no staff account exists; user must create/sign in to their staff account.- [ ] Capture admin UI screenshots (dashboard, payments, registrations, events, settings, scanner) once a staff account exists — fold into E2E ticket test
+- [ ] Verify signed-in admin sheets, Excel download, and student ID viewing. Blocked: no staff account exists; user must create/sign in to their staff account.- [x] Capture admin UI screenshots — done as part of E2E ticket test
