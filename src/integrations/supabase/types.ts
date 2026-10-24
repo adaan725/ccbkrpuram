@@ -14,16 +14,453 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      audit_logs: {
+        Row: {
+          action: string
+          actor: string | null
+          created_at: string
+          details: Json
+          entity: string
+          entity_id: string | null
+          id: number
+        }
+        Insert: {
+          action: string
+          actor?: string | null
+          created_at?: string
+          details?: Json
+          entity: string
+          entity_id?: string | null
+          id?: never
+        }
+        Update: {
+          action?: string
+          actor?: string | null
+          created_at?: string
+          details?: Json
+          entity?: string
+          entity_id?: string | null
+          id?: never
+        }
+        Relationships: []
+      }
+      check_ins: {
+        Row: {
+          checked_in_at: string
+          checked_in_by: string
+          id: string
+          ticket_id: string
+        }
+        Insert: {
+          checked_in_at?: string
+          checked_in_by: string
+          id?: string
+          ticket_id: string
+        }
+        Update: {
+          checked_in_at?: string
+          checked_in_by?: string
+          id?: string
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "check_ins_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: true
+            referencedRelation: "tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      events: {
+        Row: {
+          allow_duplicate: boolean
+          capacity: number | null
+          category: Database["public"]["Enums"]["event_category"]
+          description: string
+          fee_amount: number
+          fee_unit: Database["public"]["Enums"]["fee_unit"]
+          id: string
+          instructions: string
+          is_team: boolean
+          max_participants: number
+          min_participants: number
+          name: string
+          needs_confirmation: boolean
+          registration_open: boolean
+          requires_gender: boolean
+          slug: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          allow_duplicate?: boolean
+          capacity?: number | null
+          category: Database["public"]["Enums"]["event_category"]
+          description?: string
+          fee_amount: number
+          fee_unit: Database["public"]["Enums"]["fee_unit"]
+          id?: string
+          instructions?: string
+          is_team?: boolean
+          max_participants: number
+          min_participants: number
+          name: string
+          needs_confirmation?: boolean
+          registration_open?: boolean
+          requires_gender?: boolean
+          slug: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          allow_duplicate?: boolean
+          capacity?: number | null
+          category?: Database["public"]["Enums"]["event_category"]
+          description?: string
+          fee_amount?: number
+          fee_unit?: Database["public"]["Enums"]["fee_unit"]
+          id?: string
+          instructions?: string
+          is_team?: boolean
+          max_participants?: number
+          min_participants?: number
+          name?: string
+          needs_confirmation?: boolean
+          registration_open?: boolean
+          requires_gender?: boolean
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      fest_settings: {
+        Row: {
+          college_name: string
+          contact_email: string
+          contact_phone: string
+          event_dates: string
+          fest_name: string
+          id: number
+          logo_url: string | null
+          organizer: string
+          payment_qr_url: string | null
+          rules: string
+          tagline: string
+          updated_at: string
+          upi_id: string
+          upi_payee_name: string
+          venue: string
+        }
+        Insert: {
+          college_name?: string
+          contact_email?: string
+          contact_phone?: string
+          event_dates?: string
+          fest_name?: string
+          id?: number
+          logo_url?: string | null
+          organizer?: string
+          payment_qr_url?: string | null
+          rules?: string
+          tagline?: string
+          updated_at?: string
+          upi_id?: string
+          upi_payee_name?: string
+          venue?: string
+        }
+        Update: {
+          college_name?: string
+          contact_email?: string
+          contact_phone?: string
+          event_dates?: string
+          fest_name?: string
+          id?: number
+          logo_url?: string | null
+          organizer?: string
+          payment_qr_url?: string | null
+          rules?: string
+          tagline?: string
+          updated_at?: string
+          upi_id?: string
+          upi_payee_name?: string
+          venue?: string
+        }
+        Relationships: []
+      }
+      payment_submissions: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          registration_id: string
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          screenshot_path: string
+          status: Database["public"]["Enums"]["payment_status"]
+          utr: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          registration_id: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          screenshot_path: string
+          status?: Database["public"]["Enums"]["payment_status"]
+          utr: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          registration_id?: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          screenshot_path?: string
+          status?: Database["public"]["Enums"]["payment_status"]
+          utr?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_submissions_registration_id_fkey"
+            columns: ["registration_id"]
+            isOneToOne: false
+            referencedRelation: "registrations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rate_limits: {
+        Row: {
+          hits: number
+          key: string
+          window_start: string
+        }
+        Insert: {
+          hits?: number
+          key: string
+          window_start?: string
+        }
+        Update: {
+          hits?: number
+          key?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
+      registrations: {
+        Row: {
+          access_token_hash: string
+          amount: number
+          college: string
+          created_at: string
+          email: string
+          event_id: string
+          gender: string | null
+          id: string
+          leader_name: string
+          mobile: string
+          participant_count: number
+          ref: string
+          rejection_reason: string | null
+          status: Database["public"]["Enums"]["registration_status"]
+          team_name: string | null
+          updated_at: string
+          usn: string
+        }
+        Insert: {
+          access_token_hash: string
+          amount: number
+          college: string
+          created_at?: string
+          email: string
+          event_id: string
+          gender?: string | null
+          id?: string
+          leader_name: string
+          mobile: string
+          participant_count: number
+          ref: string
+          rejection_reason?: string | null
+          status?: Database["public"]["Enums"]["registration_status"]
+          team_name?: string | null
+          updated_at?: string
+          usn: string
+        }
+        Update: {
+          access_token_hash?: string
+          amount?: number
+          college?: string
+          created_at?: string
+          email?: string
+          event_id?: string
+          gender?: string | null
+          id?: string
+          leader_name?: string
+          mobile?: string
+          participant_count?: number
+          ref?: string
+          rejection_reason?: string | null
+          status?: Database["public"]["Enums"]["registration_status"]
+          team_name?: string | null
+          updated_at?: string
+          usn?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "registrations_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_members: {
+        Row: {
+          gender: string | null
+          id: string
+          mobile: string | null
+          name: string
+          position: number
+          registration_id: string
+          usn: string | null
+        }
+        Insert: {
+          gender?: string | null
+          id?: string
+          mobile?: string | null
+          name: string
+          position: number
+          registration_id: string
+          usn?: string | null
+        }
+        Update: {
+          gender?: string | null
+          id?: string
+          mobile?: string | null
+          name?: string
+          position?: number
+          registration_id?: string
+          usn?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_members_registration_id_fkey"
+            columns: ["registration_id"]
+            isOneToOne: false
+            referencedRelation: "registrations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tickets: {
+        Row: {
+          id: string
+          issued_at: string
+          issued_by: string
+          registration_id: string
+          status: Database["public"]["Enums"]["ticket_status"]
+          ticket_code: string
+          token: string
+        }
+        Insert: {
+          id?: string
+          issued_at?: string
+          issued_by: string
+          registration_id: string
+          status?: Database["public"]["Enums"]["ticket_status"]
+          ticket_code: string
+          token: string
+        }
+        Update: {
+          id?: string
+          issued_at?: string
+          issued_by?: string
+          registration_id?: string
+          status?: Database["public"]["Enums"]["ticket_status"]
+          ticket_code?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tickets_registration_id_fkey"
+            columns: ["registration_id"]
+            isOneToOne: true
+            referencedRelation: "registrations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      approve_payment: {
+        Args: { _admin: string; _submission_id: string }
+        Returns: Json
+      }
+      check_in_ticket: {
+        Args: { _event_id: string; _token: string; _volunteer: string }
+        Returns: Json
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      hit_rate_limit: {
+        Args: { _key: string; _max: number; _window_seconds: number }
+        Returns: boolean
+      }
+      reject_payment: {
+        Args: { _admin: string; _reason: string; _submission_id: string }
+        Returns: Json
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "volunteer"
+      event_category: "CULTURAL" | "ART" | "MANAGEMENT" | "TECHNICAL" | "SPORTS"
+      fee_unit: "PER_PERSON" | "PER_TEAM"
+      payment_status: "SUBMITTED" | "APPROVED" | "REJECTED"
+      registration_status:
+        | "PAYMENT_DUE"
+        | "PAYMENT_PENDING"
+        | "APPROVED"
+        | "PAYMENT_REJECTED"
+        | "CANCELLED"
+      ticket_status: "ACTIVE" | "REVOKED"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +587,19 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "volunteer"],
+      event_category: ["CULTURAL", "ART", "MANAGEMENT", "TECHNICAL", "SPORTS"],
+      fee_unit: ["PER_PERSON", "PER_TEAM"],
+      payment_status: ["SUBMITTED", "APPROVED", "REJECTED"],
+      registration_status: [
+        "PAYMENT_DUE",
+        "PAYMENT_PENDING",
+        "APPROVED",
+        "PAYMENT_REJECTED",
+        "CANCELLED",
+      ],
+      ticket_status: ["ACTIVE", "REVOKED"],
+    },
   },
 } as const
