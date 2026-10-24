@@ -15,7 +15,7 @@ export const Route = createFileRoute("/auth")({
   },
   head: () => ({
     meta: [
-      { title: "Staff login — College Fest" }, { property: "og:title", content: "Staff login — College Fest" }, { property: "og:description", content: "Sign in for organisers and volunteers." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
+      { title: "Staff login — INARA" }, { property: "og:title", content: "Staff login — INARA" }, { property: "og:description", content: "Sign in for organisers and volunteers." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Sign in for organisers and volunteers." },
       { name: "robots", content: "noindex" },
     ],

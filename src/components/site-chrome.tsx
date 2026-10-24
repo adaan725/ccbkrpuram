@@ -26,7 +26,7 @@ export function SiteHeader() {
     <header className="no-print sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4">
         <Link to="/" className="min-w-0 [&>span>span:last-child]:min-w-0">
-          <FestMark name={s?.fest_name ?? "Fest"} logo={s?.logo_url} />
+          <FestMark name={s?.fest_name ?? "INARA"} logo={s?.logo_url} />
         </Link>
         <nav className="flex shrink-0 items-center gap-1 text-sm">
           <Link to="/events" className="hidden rounded-md px-3 py-2 text-muted-foreground hover:text-foreground sm:block" activeProps={{ className: "text-foreground" }}>
@@ -51,7 +51,7 @@ export function SiteFooter() {
     <footer className="no-print mt-24 border-t border-border bg-card/40">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-4">
         <div className="md:col-span-2">
-          <FestMark name={s?.fest_name ?? "Fest"} logo={s?.logo_url} />
+          <FestMark name={s?.fest_name ?? "INARA"} logo={s?.logo_url} />
           <p className="mt-3 max-w-sm text-sm text-muted-foreground">
             Organised by {s?.organizer}, {s?.college_name}.
           </p>
