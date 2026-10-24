@@ -164,7 +164,7 @@ export const getRegistrationByToken = createServerFn({ method: "POST" })
     if (!reg) return null;
     const [members, subs, ticket, settings] = await Promise.all([
       sb.from("team_members").select("position, name, usn, gender").eq("registration_id", reg.id).order("position"),
-      sb.from("payment_submissions").select("utr, status, created_at, rejection_reason").eq("registration_id", reg.id).order("created_at", { ascending: false }),
+      sb.from("payment_submissions").select("utr, status, created_at, rejection_reason, screening_status, screening_reason").eq("registration_id", reg.id).order("created_at", { ascending: false }),
       reg.status === "APPROVED"
         ? sb.from("tickets").select("ticket_code, token, status, issued_at").eq("registration_id", reg.id).eq("status", "ACTIVE").maybeSingle()
         : Promise.resolve({ data: null }),
