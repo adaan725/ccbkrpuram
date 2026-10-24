@@ -63,7 +63,7 @@ export const listPayments = createServerFn({ method: "POST" })
     const sb = await requireRole(context.supabase, context.userId, ["admin"]);
     const { data: rows, error } = await sb
       .from("payment_submissions")
-      .select("id, utr, amount, status, created_at, reviewed_at, rejection_reason, screenshot_path, registrations(ref, leader_name, team_name, college, mobile, amount, participant_count, events(name))")
+      .select("id, utr, amount, status, created_at, reviewed_at, rejection_reason, screenshot_path, ocr_txn_id, ocr_amount, screening_status, screening_reason, duplicate_flag, screened_at, registrations(ref, leader_name, team_name, college, mobile, amount, participant_count, events(name))")
       .eq("status", data.status)
       .order("created_at", { ascending: data.status === "SUBMITTED" })
       .limit(200);
