@@ -8,7 +8,7 @@ import { festQuery, CATEGORY_LABEL } from "@/lib/queries";
 import { PublicLayout } from "@/components/site-chrome";
 import { calculateFee, feeLabel, formatINR, participantLabel } from "@/lib/fees";
 import { registrationSchema } from "@/lib/registration-schema";
-import { createRegistration } from "@/server/public.functions";
+import { createRegistration } from "@/fns/public.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

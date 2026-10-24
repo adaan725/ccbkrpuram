@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Copy, Loader2, Upload, Clock, XCircle, CheckCircle2, Printer, AlertTriangle, Bookmark } from "lucide-react";
-import { getRegistrationByToken } from "@/server/public.functions";
+import { getRegistrationByToken } from "@/fns/public.functions";
 import { PublicLayout, FestMark } from "@/components/site-chrome";
 import { StatusBadge } from "@/components/status-badge";
 import { QrImage } from "@/components/qr-image";

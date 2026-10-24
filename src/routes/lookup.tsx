@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { Loader2, SearchCheck } from "lucide-react";
-import { lookupRegistration } from "@/server/public.functions";
+import { lookupRegistration } from "@/fns/public.functions";
 import { PublicLayout } from "@/components/site-chrome";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

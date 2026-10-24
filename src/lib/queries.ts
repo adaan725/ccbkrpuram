@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { getFestData } from "@/server/public.functions";
+import { getFestData } from "@/fns/public.functions";
 
 export const festQuery = queryOptions({
   queryKey: ["fest"],

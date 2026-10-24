@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2 } from "lucide-react";
 import { StaffShell } from "@/components/staff-shell";
-import { getDashboard } from "@/server/admin.functions";
+import { getDashboard } from "@/fns/admin.functions";
 import { formatINR } from "@/lib/fees";
 import { CATEGORY_LABEL } from "@/lib/queries";
 

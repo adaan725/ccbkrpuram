@@ -5,7 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Check, Loader2, X, Inbox } from "lucide-react";
 import { StaffShell } from "@/components/staff-shell";
-import { approvePayment, listPayments, rejectPayment } from "@/server/admin.functions";
+import { approvePayment, listPayments, rejectPayment } from "@/fns/admin.functions";
 import { formatINR } from "@/lib/fees";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
