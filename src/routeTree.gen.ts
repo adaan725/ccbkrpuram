@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as ApiPublicPaymentProofRouteImport } from './routes/api/public/payment-proof'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsIndexRoute = EventsIndexRouteImport.update({
+  id: '/events/',
+  path: '/events/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicPaymentProofRoute = ApiPublicPaymentProofRouteImport.update({
@@ -25,27 +31,31 @@ const ApiPublicPaymentProofRoute = ApiPublicPaymentProofRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/events/': typeof EventsIndexRoute
   '/api/public/payment-proof': typeof ApiPublicPaymentProofRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/events': typeof EventsIndexRoute
   '/api/public/payment-proof': typeof ApiPublicPaymentProofRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/events/': typeof EventsIndexRoute
   '/api/public/payment-proof': typeof ApiPublicPaymentProofRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/public/payment-proof'
+  fullPaths: '/' | '/events/' | '/api/public/payment-proof'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/public/payment-proof'
-  id: '__root__' | '/' | '/api/public/payment-proof'
+  to: '/' | '/events' | '/api/public/payment-proof'
+  id: '__root__' | '/' | '/events/' | '/api/public/payment-proof'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  EventsIndexRoute: typeof EventsIndexRoute
   ApiPublicPaymentProofRoute: typeof ApiPublicPaymentProofRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events/': {
+      id: '/events/'
+      path: '/events'
+      fullPath: '/events/'
+      preLoaderRoute: typeof EventsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/payment-proof': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  EventsIndexRoute: EventsIndexRoute,
   ApiPublicPaymentProofRoute: ApiPublicPaymentProofRoute,
 }
 export const routeTree = rootRouteImport

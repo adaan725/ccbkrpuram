@@ -1,0 +1,199 @@
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { toast } from "sonner";
+import { ArrowLeft, Loader2, Users, Info, Minus, Plus } from "lucide-react";
+import { festQuery, CATEGORY_LABEL } from "@/lib/queries";
+import { PublicLayout } from "@/components/site-chrome";
+import { calculateFee, feeLabel, formatINR, participantLabel } from "@/lib/fees";
+import { registrationSchema } from "@/lib/registration-schema";
+import { createRegistration } from "@/server/public.functions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+
+export const Route = createFileRoute("/events/$slug")({
+  loader: async ({ context, params }) => {
+    const d = await context.queryClient.ensureQueryData(festQuery);
+    const ev = d.events.find((e) => e.slug === params.slug);
+    if (!ev) throw notFound();
+    return { name: ev.name, description: ev.description };
+  },
+  head: ({ loaderData }) => ({
+    meta: loaderData
+      ? [
+          { title: `${loaderData.name} — Register | College Fest` },
+          { name: "description", content: loaderData.description },
+          { property: "og:title", content: `${loaderData.name} — College Fest` },
+          { property: "og:description", content: loaderData.description },
+        ]
+      : [{ title: "Event unavailable" }, { name: "robots", content: "noindex" }],
+  }),
+  component: EventPage,
+});
+
+type Member = { name: string; usn: string; mobile: string; gender?: "MALE" | "FEMALE" };
+
+function EventPage() {
+  const { slug } = Route.useParams();
+  const { data } = useSuspenseQuery(festQuery);
+  const ev = data.events.find((e) => e.slug === slug)!;
+  const navigate = useNavigate();
+  const submit = useServerFn(createRegistration);
+
+  const [count, setCount] = useState(ev.min_participants);
+  const [f, setF] = useState({ leader_name: "", college: "", usn: "", email: "", mobile: "", team_name: "", gender: undefined as "MALE" | "FEMALE" | undefined });
+  const [members, setMembers] = useState<Member[]>(Array.from({ length: ev.min_participants - 1 }, () => ({ name: "", usn: "", mobile: "" })));
+  const [agree, setAgree] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+
+  const setCountSafe = (n: number) => {
+    const c = Math.max(ev.min_participants, Math.min(ev.max_participants, n));
+    setCount(c);
+    setMembers((m) => {
+      const next = m.slice(0, c - 1);
+      while (next.length < c - 1) next.push({ name: "", usn: "", mobile: "" });
+      return next;
+    });
+  };
+  const total = calculateFee(ev, count);
+  const isTeam = count > 1;
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const payload = { event_slug: slug, ...f, team_name: isTeam ? f.team_name : "", members, agree };
+    const parsed = registrationSchema.safeParse(payload);
+    const errs: Record<string, string> = {};
+    if (!parsed.success) for (const i of parsed.error.issues) errs[i.path.join(".")] ??= i.message;
+    if (isTeam && !f.team_name.trim()) errs.team_name = "Team name is required";
+    if (ev.requires_gender && !f.gender) errs.gender = "Select a division";
+    setErrors(errs);
+    if (Object.keys(errs).length) {
+      toast.error("Please fix the highlighted fields");
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await submit({ data: parsed.data! });
+      try { localStorage.setItem(`fest-reg-${res.ref}`, res.token); } catch { /* ignore */ }
+      navigate({ to: "/r/$token", params: { token: res.token }, search: { new: 1 } });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Registration failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const field = (k: keyof typeof f, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <div className="space-y-1.5">
+      <Label htmlFor={k}>{label}</Label>
+      <Input id={k} value={(f[k] as string) ?? ""} onChange={(e) => setF({ ...f, [k]: e.target.value })} aria-invalid={!!errors[k]} {...props} />
+      {errors[k] && <p className="text-xs text-destructive">{errors[k]}</p>}
+    </div>
+  );
+
+  return (
+    <PublicLayout>
+      <div className="mx-auto max-w-6xl px-4 py-8">
+        <Link to="/events" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />All events</Link>
+        <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_1.3fr]">
+          <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+            <span className="text-xs font-semibold uppercase tracking-widest text-primary">{CATEGORY_LABEL[ev.category]}</span>
+            <h1 className="text-4xl font-bold sm:text-5xl">{ev.name}</h1>
+            <p className="text-muted-foreground">{ev.description}</p>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-xl border border-border bg-card p-4"><p className="text-xs text-muted-foreground">Fee</p><p className="mt-1 font-semibold">{feeLabel(ev)}</p></div>
+              <div className="rounded-xl border border-border bg-card p-4"><p className="text-xs text-muted-foreground">Team size</p><p className="mt-1 flex items-center gap-1 font-semibold"><Users className="h-4 w-4" />{participantLabel(ev)}</p></div>
+            </div>
+            {ev.instructions && (
+              <div className="flex gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm"><Info className="h-4 w-4 shrink-0 text-primary" /><p>{ev.instructions}</p></div>
+            )}
+            {ev.needs_confirmation && <p className="text-sm text-warning">Participation in this event is subject to organiser confirmation.</p>}
+          </aside>
+
+          {!ev.registration_open ? (
+            <div className="rounded-2xl border border-dashed border-border p-10 text-center">
+              <h2 className="text-2xl font-bold">Registrations closed</h2>
+              <p className="mt-2 text-muted-foreground">The organisers have closed registrations for this event.</p>
+            </div>
+          ) : (
+            <form onSubmit={onSubmit} noValidate className="space-y-6 rounded-2xl border border-border bg-card p-5 sm:p-7">
+              <h2 className="text-2xl font-bold">Register</h2>
+
+              {ev.max_participants > ev.min_participants && (
+                <div className="flex items-center justify-between rounded-xl bg-secondary p-3">
+                  <span className="text-sm font-medium">Number of participants</span>
+                  <div className="flex items-center gap-3">
+                    <Button type="button" size="icon" variant="outline" onClick={() => setCountSafe(count - 1)} disabled={count <= ev.min_participants} aria-label="Fewer"><Minus /></Button>
+                    <span className="w-6 text-center font-display text-lg font-bold">{count}</span>
+                    <Button type="button" size="icon" variant="outline" onClick={() => setCountSafe(count + 1)} disabled={count >= ev.max_participants} aria-label="More"><Plus /></Button>
+                  </div>
+                </div>
+              )}
+
+              {isTeam && field("team_name", "Team name", { placeholder: "e.g. The Night Owls" })}
+
+              <fieldset className="space-y-4">
+                <legend className="mb-2 text-sm font-semibold text-primary">{isTeam ? "Team leader" : "Your details"}</legend>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {field("leader_name", "Full name", { autoComplete: "name" })}
+                  {field("usn", "USN / Register number")}
+                  {field("college", "College name")}
+                  {field("mobile", "Mobile number", { inputMode: "tel", autoComplete: "tel" })}
+                  <div className="sm:col-span-2">{field("email", "Email", { type: "email", autoComplete: "email" })}</div>
+                </div>
+                {ev.requires_gender && (
+                  <div className="space-y-1.5">
+                    <Label>Division</Label>
+                    <div className="flex gap-2">
+                      {(["MALE", "FEMALE"] as const).map((g) => (
+                        <button type="button" key={g} onClick={() => setF({ ...f, gender: g })} className={`flex-1 rounded-lg border px-3 py-2 text-sm ${f.gender === g ? "border-primary bg-primary/10 text-primary" : "border-border"}`}>
+                          {g === "MALE" ? "Men" : "Women"}
+                        </button>
+                      ))}
+                    </div>
+                    {errors.gender && <p className="text-xs text-destructive">{errors.gender}</p>}
+                  </div>
+                )}
+              </fieldset>
+
+              {members.map((m, i) => (
+                <fieldset key={i} className="space-y-3 rounded-xl border border-border p-4">
+                  <legend className="px-1 text-sm font-semibold">Teammate {i + 2}</legend>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {(["name", "usn", "mobile"] as const).map((k) => (
+                      <div key={k} className="space-y-1">
+                        <Label className="text-xs">{k === "name" ? "Full name" : k === "usn" ? "USN (optional)" : "Mobile (optional)"}</Label>
+                        <Input value={m[k]} onChange={(e) => setMembers(members.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))} aria-invalid={!!errors[`members.${i}.${k}`]} />
+                        {errors[`members.${i}.${k}`] && <p className="text-xs text-destructive">{errors[`members.${i}.${k}`]}</p>}
+                      </div>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
+
+              <label className="flex items-start gap-3 text-sm">
+                <Checkbox checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
+                <span>I agree to the <Link to="/help" className="text-primary underline">event rules</Link> and understand that my registration is confirmed only after organisers verify my UPI payment. Fees are non-refundable.</span>
+              </label>
+              {errors.agree && <p className="-mt-4 text-xs text-destructive">{errors.agree}</p>}
+
+              <div className="sticky bottom-3 flex items-center justify-between gap-4 rounded-xl border border-border bg-background/95 p-4 backdrop-blur">
+                <div>
+                  <p className="text-xs text-muted-foreground">Total payable</p>
+                  <p className="font-display text-2xl font-bold text-spotlight">{formatINR(total)}</p>
+                </div>
+                <Button type="submit" variant="hero" size="lg" disabled={busy}>
+                  {busy && <Loader2 className="animate-spin" />}Continue to payment
+                </Button>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
+    </PublicLayout>
+  );
+}
