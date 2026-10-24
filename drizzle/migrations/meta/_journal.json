@@ -29,6 +29,13 @@
       "when": 1792849826371,
       "tag": "0003_add_payment_screening",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792855942547,
+      "tag": "0004_auto_confirm_payments",
+      "breakpoints": true
     }
   ]
 }

@@ -1,9 +1,10 @@
 // Server-only payment screenshot screening. Import dynamically inside handler
 // bodies so this module never enters the client bundle.
 //
-// Screening is an automated pre-check ONLY. A SCREENING_PASSED result never
-// confirms payment — an admin must still verify the bank/UPI statement and
-// approve manually, which is what issues the ticket.
+// Screening extracts details and judges authenticity. When admins enable
+// auto-confirm, a submission that passes every check in decideAutoConfirm is
+// approved through the atomic approve_payment RPC; anything else stays for
+// manual review.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -52,7 +53,62 @@ function toBase64(bytes: Uint8Array): string {
   return btoa(bin);
 }
 
-type OcrResult = { txn_id: string | null; amount: number | null };
+type OcrResult = {
+  txn_id: string | null;
+  amount: number | null;
+  payment_successful?: boolean;
+  payee_upi?: string | null;
+  payee_name?: string | null;
+  paid_at?: string | null;
+  tamper_signs?: string[];
+  authenticity_score?: number;
+};
+
+export type AuthenticityInput = {
+  screeningPassed: boolean;
+  paymentSuccessful: boolean;
+  tamperSigns: string[];
+  authenticityScore: number;
+  utr: string;
+  payeeUpi: string | null;
+  payeeName: string | null;
+  officialUpi: string;
+  officialPayee: string;
+  paidAt: string | null;
+  registeredAt: string;
+  now: Date;
+};
+
+const isPlaceholder = (v: string) => !v.trim() || /^\[.*\]$/.test(v.trim());
+
+/**
+ * Pure rule deciding whether a screened payment is legitimate enough to be
+ * confirmed automatically. Anything uncertain returns ok=false (manual review).
+ */
+export function decideAutoConfirm(i: AuthenticityInput): { ok: boolean; reason: string } {
+  const p: string[] = [];
+  if (!i.screeningPassed) p.push("screening did not pass");
+  if (!/^\d{12}$/.test(normalizeTxnId(i.utr))) p.push("transaction ID is not a 12-digit UPI reference");
+  if (!i.paymentSuccessful) p.push("screenshot does not show a successful payment");
+  if (i.tamperSigns.length) p.push(`possible editing: ${i.tamperSigns.join(", ")}`);
+  if (i.authenticityScore < 0.85) p.push(`low authenticity score (${i.authenticityScore.toFixed(2)})`);
+  if (!isPlaceholder(i.officialUpi)) {
+    const upiOk = i.payeeUpi && i.payeeUpi.trim().toLowerCase() === i.officialUpi.trim().toLowerCase();
+    const nameOk = !isPlaceholder(i.officialPayee) && i.payeeName &&
+      i.payeeName.trim().toLowerCase().includes(i.officialPayee.trim().toLowerCase());
+    if (!upiOk && !nameOk) p.push("payment was not made to the official UPI account");
+  } else p.push("official UPI ID is not configured");
+  if (!i.paidAt) p.push("no payment date visible");
+  else {
+    const t = Date.parse(i.paidAt);
+    if (Number.isNaN(t)) p.push("payment date unreadable");
+    else {
+      if (t > i.now.getTime() + 10 * 60_000) p.push("payment date is in the future");
+      if (t < Date.parse(i.registeredAt) - 24 * 3600_000) p.push("payment is older than the registration");
+    }
+  }
+  return p.length ? { ok: false, reason: p.join("; ") } : { ok: true, reason: "Automatically verified: screenshot looks genuine and matches the official account, amount and transaction ID" };
+}
 
 /** Extract transaction ID and amount from a payment screenshot via the Lovable AI Gateway vision model. */
 async function ocrScreenshot(bytes: Uint8Array, mime: string): Promise<OcrResult> {
@@ -80,8 +136,14 @@ async function ocrScreenshot(bytes: Uint8Array, mime: string): Promise<OcrResult
               type: ["number", "null"],
               description: "The paid amount in whole rupees visible in the screenshot, or null if none is readable",
             },
+            payment_successful: { type: "boolean", description: "True only if the screenshot clearly shows a completed/successful payment (not pending/failed)" },
+            payee_upi: { type: ["string", "null"], description: "Receiver UPI ID (VPA) shown, or null" },
+            payee_name: { type: ["string", "null"], description: "Receiver name shown, or null" },
+            paid_at: { type: ["string", "null"], description: "Payment date/time as ISO 8601 (assume IST +05:30 if no zone), or null" },
+            tamper_signs: { type: "array", items: { type: "string" }, description: "Concrete signs of editing or fabrication: mismatched fonts, misaligned or pasted text, inconsistent app layout, cloned regions, impossible values, non-payment-app look. Empty if none." },
+            authenticity_score: { type: "number", description: "0 to 1: how confident you are this is an unedited, genuine screenshot from a real UPI app (GPay, PhonePe, Paytm, BHIM, bank app)" },
           },
-          required: ["txn_id", "amount"],
+          required: ["txn_id", "amount", "payment_successful", "payee_upi", "payee_name", "paid_at", "tamper_signs", "authenticity_score"],
         },
       },
     },
@@ -91,7 +153,7 @@ async function ocrScreenshot(bytes: Uint8Array, mime: string): Promise<OcrResult
         content: [
           {
             type: "input_text",
-            text: "This is a UPI payment screenshot. Extract the transaction ID (UTR / UPI Ref No / transaction reference) and the paid amount in rupees. Reply only with the JSON object.",
+            text: "You are a fraud examiner for a college fest. This image is claimed to be a UPI payment screenshot. Extract the transaction ID (UTR / UPI Ref No, usually 12 digits), paid amount in rupees, success state, receiver UPI ID and name, and payment date/time. Then judge authenticity strictly: list any sign of editing or fabrication and give an authenticity score. Be skeptical; generated or edited images should score low. Reply only with the JSON object.",
           },
           { type: "input_image", image_url: `data:${mime};base64,${toBase64(bytes)}` },
         ],
@@ -138,8 +200,11 @@ async function ocrScreenshot(bytes: Uint8Array, mime: string): Promise<OcrResult
   if (!output.trim()) throw new Error("OCR returned no text");
   const parsed = JSON.parse(output) as OcrResult;
   return {
+    ...parsed,
     txn_id: parsed.txn_id?.trim() || null,
     amount: typeof parsed.amount === "number" ? Math.round(parsed.amount) : null,
+    tamper_signs: Array.isArray(parsed.tamper_signs) ? parsed.tamper_signs.slice(0, 10) : [],
+    authenticity_score: typeof parsed.authenticity_score === "number" ? Math.max(0, Math.min(1, parsed.authenticity_score)) : 0,
   };
 }
 
@@ -152,7 +217,7 @@ async function ocrScreenshot(bytes: Uint8Array, mime: string): Promise<OcrResult
 export async function screenPaymentSubmission(sb: SupabaseClient, submissionId: string): Promise<void> {
   const { data: sub } = await sb
     .from("payment_submissions")
-    .select("id, registration_id, utr, amount, screenshot_path, screening_status")
+    .select("id, registration_id, utr, amount, screenshot_path, screening_status, created_at")
     .eq("id", submissionId)
     .maybeSingle();
   if (!sub) return;
@@ -207,6 +272,7 @@ export async function screenPaymentSubmission(sb: SupabaseClient, submissionId: 
       screening_status: decision.status,
       screening_reason: decision.reason,
       screened_at: new Date().toISOString(),
+      authenticity_score: ocrFailed ? null : (ocr.authenticity_score ?? null),
     })
     .eq("id", sub.id);
 
@@ -220,4 +286,36 @@ export async function screenPaymentSubmission(sb: SupabaseClient, submissionId: 
   // Mirror to the event's Google Sheet (Registrations + TransactionIndex + AuditLog). Never throws.
   const { syncPaymentToSheet } = await import("@/lib/payment-sheet-sync.server");
   await syncPaymentToSheet(sb, sub.id, "PAYMENT_SCREENED", "", "system");
+
+  // Automatic confirmation (when enabled by admins in Settings).
+  const { data: settings } = await sb.from("fest_settings").select("auto_confirm_payments, upi_id, upi_payee_name").eq("id", 1).maybeSingle();
+  if (!settings?.auto_confirm_payments || ocrFailed) return;
+  const auto = decideAutoConfirm({
+    screeningPassed: decision.status === "SCREENING_PASSED",
+    paymentSuccessful: ocr.payment_successful === true,
+    tamperSigns: ocr.tamper_signs ?? [],
+    authenticityScore: ocr.authenticity_score ?? 0,
+    utr: sub.utr,
+    payeeUpi: ocr.payee_upi ?? null,
+    payeeName: ocr.payee_name ?? null,
+    officialUpi: settings.upi_id,
+    officialPayee: settings.upi_payee_name,
+    paidAt: ocr.paid_at ?? null,
+    registeredAt: sub.created_at,
+    now: new Date(),
+  });
+  if (!auto.ok) {
+    await sb.from("payment_submissions").update({ screening_status: "REVIEW_REQUIRED", screening_reason: `Auto-verify held for review: ${auto.reason}` }).eq("id", sub.id);
+    await sb.from("audit_logs").insert({ action: "AUTO_VERIFY_HELD", entity: "payment_submission", entity_id: sub.id, details: { reason: auto.reason } });
+    return;
+  }
+  const { data: res, error } = await sb.rpc("approve_payment", { _submission_id: sub.id, _admin: null as unknown as string });
+  const r = res as { ok?: boolean; ticket_code?: string; error?: string } | null;
+  if (error || !r?.ok) {
+    console.error("Auto-confirm failed", sub.id, error ?? r?.error);
+    return;
+  }
+  await sb.from("payment_submissions").update({ auto_confirmed: true, screening_reason: auto.reason }).eq("id", sub.id);
+  await sb.from("audit_logs").insert({ action: "PAYMENT_AUTO_CONFIRMED", entity: "payment_submission", entity_id: sub.id, details: { ticket_code: r.ticket_code, reason: auto.reason, authenticity_score: ocr.authenticity_score } });
+  await syncPaymentToSheet(sb, sub.id, "PAYMENT_CONFIRMED", auto.reason, "system");
 }

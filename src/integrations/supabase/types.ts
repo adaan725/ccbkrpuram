@@ -141,6 +141,7 @@ export type Database = {
       }
       fest_settings: {
         Row: {
+          auto_confirm_payments: boolean
           college_name: string
           contact_email: string
           contact_phone: string
@@ -158,6 +159,7 @@ export type Database = {
           venue: string
         }
         Insert: {
+          auto_confirm_payments?: boolean
           college_name?: string
           contact_email?: string
           contact_phone?: string
@@ -175,6 +177,7 @@ export type Database = {
           venue?: string
         }
         Update: {
+          auto_confirm_payments?: boolean
           college_name?: string
           contact_email?: string
           contact_phone?: string
@@ -196,6 +199,8 @@ export type Database = {
       payment_submissions: {
         Row: {
           amount: number
+          authenticity_score: number | null
+          auto_confirmed: boolean
           created_at: string
           duplicate_flag: boolean
           id: string
@@ -214,6 +219,8 @@ export type Database = {
         }
         Insert: {
           amount: number
+          authenticity_score?: number | null
+          auto_confirmed?: boolean
           created_at?: string
           duplicate_flag?: boolean
           id?: string
@@ -232,6 +239,8 @@ export type Database = {
         }
         Update: {
           amount?: number
+          authenticity_score?: number | null
+          auto_confirmed?: boolean
           created_at?: string
           duplicate_flag?: boolean
           id?: string
@@ -389,7 +398,7 @@ export type Database = {
         Row: {
           id: string
           issued_at: string
-          issued_by: string
+          issued_by: string | null
           registration_id: string
           status: Database["public"]["Enums"]["ticket_status"]
           ticket_code: string
@@ -398,7 +407,7 @@ export type Database = {
         Insert: {
           id?: string
           issued_at?: string
-          issued_by: string
+          issued_by?: string | null
           registration_id: string
           status?: Database["public"]["Enums"]["ticket_status"]
           ticket_code: string
@@ -407,7 +416,7 @@ export type Database = {
         Update: {
           id?: string
           issued_at?: string
-          issued_by?: string
+          issued_by?: string | null
           registration_id?: string
           status?: Database["public"]["Enums"]["ticket_status"]
           ticket_code?: string
