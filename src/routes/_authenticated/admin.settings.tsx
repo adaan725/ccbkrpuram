@@ -121,8 +121,8 @@ function Staff() {
           </select>
         </div>
         <div className="flex gap-2">
-          <Input placeholder="Password (min 8 characters)" type="text" value={password} onChange={(e) => setPassword(e.target.value)} />
-          <Button onClick={add} disabled={!staffId || password.length < 8 || busy}>{busy && <Loader2 className="animate-spin" />}Create</Button>
+          <Input placeholder="Password (min 6 characters)" type="text" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Button onClick={add} disabled={!staffId || password.length < 6 || busy}>{busy && <Loader2 className="animate-spin" />}Create</Button>
         </div>
       </div>
       <ul className="divide-y divide-border text-sm">
