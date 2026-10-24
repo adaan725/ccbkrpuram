@@ -48,7 +48,7 @@ export const getFestData = createServerFn({ method: "GET" }).handler(async () =>
 });
 
 export const createRegistration = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => registrationSchema.parse(input))
+  .validator((input: unknown) => registrationSchema.parse(input))
   .handler(async ({ data }) => {
     const { randomHex, randomRef, sha256Hex } = await import("@/lib/server-utils");
     await rateLimit(`reg:${await ip()}`, 15, 3600);
@@ -151,7 +151,7 @@ export const createRegistration = createServerFn({ method: "POST" })
   });
 
 export const getRegistrationByToken = createServerFn({ method: "POST" })
-  .inputValidator((input: { token: string }) => z.object({ token: z.string().regex(/^[a-f0-9]{64}$/) }).parse(input))
+  .validator((input: { token: string }) => z.object({ token: z.string().regex(/^[a-f0-9]{64}$/) }).parse(input))
   .handler(async ({ data }) => {
     const { sha256Hex } = await import("@/lib/server-utils");
     await rateLimit(`view:${await ip()}`, 120, 600);
@@ -188,7 +188,7 @@ export const getRegistrationByToken = createServerFn({ method: "POST" })
   });
 
 export const lookupRegistration = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         ref: z.string().trim().toUpperCase().regex(/^REG-[A-Z0-9]{8}$/, "Enter a valid registration ID like REG-AB12CD34"),

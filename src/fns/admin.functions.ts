@@ -56,7 +56,7 @@ export const getDashboard = createServerFn({ method: "GET" })
 
 export const listPayments = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { status: "SUBMITTED" | "APPROVED" | "REJECTED" }) =>
+  .validator((i: { status: "SUBMITTED" | "APPROVED" | "REJECTED" }) =>
     z.object({ status: z.enum(["SUBMITTED", "APPROVED", "REJECTED"]) }).parse(i),
   )
   .handler(async ({ data, context }) => {
@@ -78,7 +78,7 @@ export const listPayments = createServerFn({ method: "POST" })
 
 export const approvePayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { id: string }) => z.object({ id: z.string().uuid() }).parse(i))
+  .validator((i: { id: string }) => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
     const sb = await requireRole(context.supabase, context.userId, ["admin"]);
     const { data: res, error } = await sb.rpc("approve_payment", { _submission_id: data.id, _admin: context.userId });
@@ -90,7 +90,7 @@ export const approvePayment = createServerFn({ method: "POST" })
 
 export const rejectPayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { id: string; reason: string }) =>
+  .validator((i: { id: string; reason: string }) =>
     z.object({ id: z.string().uuid(), reason: z.string().trim().min(3, "Give a reason").max(300) }).parse(i),
   )
   .handler(async ({ data, context }) => {
@@ -109,7 +109,7 @@ export const rejectPayment = createServerFn({ method: "POST" })
 /** Re-run automated OCR screening on one payment submission (admin only). */
 export const retryScreening = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { id: string }) => z.object({ id: z.string().uuid() }).parse(i))
+  .validator((i: { id: string }) => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
     const sb = await requireRole(context.supabase, context.userId, ["admin"]);
     await sb
@@ -151,7 +151,7 @@ export const listRegistrations = createServerFn({ method: "GET" })
 
 export const getStudentId = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { ref: string }) => z.object({ ref: z.string().max(30) }).parse(i))
+  .validator((i: { ref: string }) => z.object({ ref: z.string().max(30) }).parse(i))
   .handler(async ({ data, context }) => {
     const sb = await requireRole(context.supabase, context.userId, ["admin"]);
     const { data: reg } = await sb.from("registrations").select("student_id_path").eq("ref", data.ref).maybeSingle();
@@ -178,7 +178,7 @@ const eventUpdate = z.object({
 
 export const updateEvent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: z.infer<typeof eventUpdate>) =>
+  .validator((i: z.infer<typeof eventUpdate>) =>
     eventUpdate.refine((v) => v.max_participants >= v.min_participants, "Max must be ≥ min").parse(i),
   )
   .handler(async ({ data, context }) => {
@@ -211,7 +211,7 @@ const settingsSchema = z.object({
 
 export const updateSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: z.input<typeof settingsSchema>) => settingsSchema.parse(i))
+  .validator((i: z.input<typeof settingsSchema>) => settingsSchema.parse(i))
   .handler(async ({ data, context }) => {
     const sb = await requireRole(context.supabase, context.userId, ["admin"]);
     const { error } = await sb.from("fest_settings").update({ ...data, updated_at: new Date().toISOString() }).eq("id", 1);
@@ -232,7 +232,7 @@ export const listStaff = createServerFn({ method: "GET" })
 
 export const setStaffRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { email: string; role: Role; grant: boolean }) =>
+  .validator((i: { email: string; role: Role; grant: boolean }) =>
     z.object({ email: z.string().trim().toLowerCase().email(), role: z.enum(["admin", "volunteer"]), grant: z.boolean() }).parse(i),
   )
   .handler(async ({ data, context }) => {
@@ -249,7 +249,7 @@ export const setStaffRole = createServerFn({ method: "POST" })
 
 export const checkInTicket = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { token: string; eventId: string | null }) =>
+  .validator((i: { token: string; eventId: string | null }) =>
     z.object({ token: z.string().trim().min(6).max(80), eventId: z.string().uuid().nullable() }).parse(i),
   )
   .handler(async ({ data, context }) => {
@@ -299,7 +299,7 @@ export const getEventSheets = createServerFn({ method: "GET" })
 
 export const createEventSheet = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { id: string }) => z.object({ id: z.string().uuid() }).parse(i))
+  .validator((i: { id: string }) => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
     const sb = await requireRole(context.supabase, context.userId, ["admin"]);
     const { data: ev } = await sb.from("events").select("id, name, google_sheet_id").eq("id", data.id).maybeSingle();
@@ -314,7 +314,7 @@ export const createEventSheet = createServerFn({ method: "POST" })
 
 export const linkEventSheet = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { id: string; url: string }) => z.object({ id: z.string().uuid(), url: z.string().trim().min(20).max(600) }).parse(i))
+  .validator((i: { id: string; url: string }) => z.object({ id: z.string().uuid(), url: z.string().trim().min(20).max(600) }).parse(i))
   .handler(async ({ data, context }) => {
     const sb = await requireRole(context.supabase, context.userId, ["admin"]);
     const sheets = await import("@/lib/google-sheets.server");
@@ -329,7 +329,7 @@ export const linkEventSheet = createServerFn({ method: "POST" })
 
 export const unlinkEventSheet = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { id: string }) => z.object({ id: z.string().uuid() }).parse(i))
+  .validator((i: { id: string }) => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
     const sb = await requireRole(context.supabase, context.userId, ["admin"]);
     const { error } = await sb.from("events").update({ google_sheet_id: null }).eq("id", data.id);
@@ -340,7 +340,7 @@ export const unlinkEventSheet = createServerFn({ method: "POST" })
 
 export const backfillEventSheet = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { id: string }) => z.object({ id: z.string().uuid() }).parse(i))
+  .validator((i: { id: string }) => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
     const sb = await requireRole(context.supabase, context.userId, ["admin"]);
     const { data: ev } = await sb.from("events").select("id, name, google_sheet_id").eq("id", data.id).maybeSingle();
