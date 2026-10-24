@@ -29,6 +29,8 @@ export const Route = createFileRoute("/events/$slug")({
           { name: "description", content: loaderData.description },
           { property: "og:title", content: `${loaderData.name} — College Fest` },
           { property: "og:description", content: loaderData.description },
+          { property: "og:type", content: "website" },
+          { name: "twitter:card", content: "summary_large_image" },
         ]
       : [{ title: "Event unavailable" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }],
   }),
