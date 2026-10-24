@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Check, Loader2, X, Inbox, RefreshCw, AlertTriangle } from "lucide-react";
+import { Check, Loader2, X, Inbox, RefreshCw, AlertTriangle, Pencil } from "lucide-react";
 import { StaffShell } from "@/components/staff-shell";
 import { approvePayment, listPayments, rejectPayment, retryScreening } from "@/fns/admin.functions";
 import { formatINR } from "@/lib/fees";
@@ -149,8 +149,9 @@ function Payments() {
                     <td className="px-3 py-3">
                       {p.status === "SUBMITTED" && (
                         <div className="flex gap-2">
-                          <Button size="sm" variant="success" disabled={busy === p.id} onClick={() => doApprove(p.id)}>{busy === p.id ? <Loader2 className="animate-spin" /> : <Check />}Approve</Button>
-                          <Button size="sm" variant="outline" disabled={busy === p.id} onClick={() => setRejecting(p.id)}><X />Reject</Button>
+                          <Button size="sm" variant="success" disabled={busy === p.id} onClick={() => setConfirming(p.id)}>{busy === p.id ? <Loader2 className="animate-spin" /> : <Check />}Confirm payment</Button>
+                          <Button size="sm" variant="outline" disabled={busy === p.id} onClick={() => { setKind("CORRECTION"); setRejecting(p.id); }}><Pencil />Request fix</Button>
+                          <Button size="sm" variant="outline" disabled={busy === p.id} onClick={() => { setKind("REJECT"); setRejecting(p.id); }}><X />Reject</Button>
                           <Button size="sm" variant="ghost" title="Retry OCR screening" disabled={busy === p.id} onClick={() => doRetry(p.id)}><RefreshCw /></Button>
                         </div>
                       )}
@@ -172,12 +173,28 @@ function Payments() {
 
       <Dialog open={!!rejecting} onOpenChange={(o) => !o && setRejecting(null)}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Reject payment</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">The student sees this reason and can resubmit.</p>
+          <DialogHeader><DialogTitle>{kind === "CORRECTION" ? "Request corrected details" : "Reject payment"}</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">The student sees this message and can resubmit.</p>
           <Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Amount paid is ₹200, expected ₹300" maxLength={300} />
           <DialogFooter>
             <Button variant="outline" onClick={() => setRejecting(null)}>Cancel</Button>
-            <Button variant="destructive" onClick={doReject} disabled={busy === rejecting}>Reject</Button>
+            <Button variant="destructive" onClick={doReject} disabled={busy === rejecting}>{kind === "CORRECTION" ? "Send request" : "Reject"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!confirming} onOpenChange={(o) => !o && setConfirming(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Confirm payment received</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">Screening only checks the screenshot. Confirm only after you see this credit in the receiving bank/UPI account. This issues the ticket.</p>
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-1" checked={bankChecked} onChange={(e) => setBankChecked(e.target.checked)} />
+            I checked the receiving account and found this amount with this transaction ID.
+          </label>
+          <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Seen in SBI statement 24 Oct, 14:02" maxLength={300} />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirming(null)}>Cancel</Button>
+            <Button variant="success" onClick={doApprove} disabled={busy === confirming}>Confirm & issue ticket</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
