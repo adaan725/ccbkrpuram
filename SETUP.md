@@ -5,7 +5,7 @@ TanStack Start (React 19 + TypeScript, SSR) · Tailwind v4 · Lovable Cloud (Pos
 > The brief suggested Next.js; this project's platform uses TanStack Start, which provides the same server-function / API-route model.
 
 ## Before going live (required)
-1. Create the first staff account at `/auth` → **the first account ever created becomes admin**. Do this yourself before sharing the site.
+1. The first admin account already exists. Public sign-up is disabled — only an admin can create staff accounts.
 2. Admin → Settings: replace every `[placeholder]` — fest name, logo URL, dates, venue, **official UPI ID + payee name**, optional payment QR image URL (otherwise a UPI QR with the exact amount is generated), contact details, rules.
 3. Admin → Events: confirm fees, team sizes, capacity, open/closed, "subject to confirmation" flags.
 4. Admin → Settings → Staff access: ask volunteers to sign up at `/auth`, then grant them the **volunteer** role (scanner only).
