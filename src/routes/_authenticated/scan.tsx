@@ -44,17 +44,23 @@ function Scanner() {
   const [camErr, setCamErr] = useState<string | null>(null);
   const scannerRef = useRef<{ stop: () => Promise<void>; clear: () => void } | null>(null);
   const lockRef = useRef(false);
+  const lastRef = useRef({ text: "", at: 0 });
+  const [starting, setStarting] = useState(false);
   const eventRef = useRef(eventId);
   eventRef.current = eventId;
 
   const validate = useCallback(
     async (raw: string) => {
       if (lockRef.current) return;
+      const now = Date.now();
+      if (lastRef.current.text === raw && now - lastRef.current.at < 6000) return;
+      lastRef.current = { text: raw, at: now };
       lockRef.current = true;
       setBusy(true);
       try {
         const r = await check({ data: { token: extractTicketToken(raw), eventId: eventRef.current || null } });
         setResult(r);
+        setManual("");
         if (navigator.vibrate) navigator.vibrate(r.status === "VALID" ? 80 : [80, 60, 80]);
         recent.refetch();
       } catch (e) {
@@ -69,18 +75,54 @@ function Scanner() {
 
   async function startCam() {
     setCamErr(null);
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      setCamErr("Camera needs a secure (https) page. Open the site directly in your phone browser, or use 'Scan from photo' / manual entry.");
+      return;
+    }
+    setStarting(true);
+    setCamOn(true); // show the viewfinder box first so the scanner can measure it
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    try {
+      const { Html5Qrcode, Html5QrcodeSupportedFormats } = await import("html5-qrcode");
+      const s = new Html5Qrcode("qr-reader", { formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE], verbose: false });
+      scannerRef.current = s;
+      await s.start(
+        { facingMode: "environment" },
+        { fps: 12, qrbox: (w: number, h: number) => { const m = Math.floor(Math.min(w, h) * 0.75); return { width: m, height: m }; } },
+        (text) => validate(text),
+        () => {},
+      );
+    } catch (e) {
+      scannerRef.current = null;
+      setCamOn(false);
+      const msg = e instanceof Error ? e.name + " " + e.message : String(e);
+      setCamErr(/Permission|NotAllowed/i.test(msg)
+        ? "Camera permission denied. Allow camera access for this site in your browser settings (or open the site in a new tab), then try again."
+        : /NotFound|no camera|Requested device/i.test(msg)
+          ? "No camera found on this device. Use 'Scan from photo' or manual entry."
+          : "Could not start camera. Close other apps using the camera, or use 'Scan from photo' / manual entry.");
+    } finally {
+      setStarting(false);
+    }
+  }
+  async function scanPhoto(file: File) {
+    setCamErr(null);
     try {
       const { Html5Qrcode } = await import("html5-qrcode");
-      const s = new Html5Qrcode("qr-reader");
-      scannerRef.current = s;
-      await s.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 240, height: 240 } }, (text) => validate(text), () => {});
-      setCamOn(true);
-    } catch (e) {
-      setCamErr(e instanceof Error && /Permission|NotAllowed/i.test(e.message + e.name) ? "Camera permission denied. Allow camera access in your browser settings or use manual entry." : "Could not start camera. Use manual entry below.");
+      const s = new Html5Qrcode("qr-file", false);
+      const text = await s.scanFile(file, false);
+      s.clear();
+      lastRef.current = { text: "", at: 0 };
+      await validate(text);
+    } catch {
+      setCamErr("No QR code found in that photo. Try a clearer, closer picture.");
     }
   }
   async function stopCam() {
-    try { await scannerRef.current?.stop(); scannerRef.current?.clear(); } catch { /* ignore */ }
+    const sc = scannerRef.current;
+    scannerRef.current = null;
+    try { await sc?.stop(); } catch { /* not running */ }
+    try { sc?.clear(); } catch { /* ignore */ }
     setCamOn(false);
   }
   useEffect(() => () => {
@@ -108,10 +150,15 @@ function Scanner() {
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-border bg-card">
-        <div id="qr-reader" className={cn("w-full", !camOn && "hidden")} />
+        <div id="qr-reader" className={cn("w-full", !camOn && "hidden")} style={{ minHeight: camOn ? 280 : 0 }} />
+        <div id="qr-file" className="hidden" />
         {!camOn && <div className="grid h-56 place-items-center text-sm text-muted-foreground"><Camera className="h-10 w-10" /></div>}
         <div className="p-3">
-          {camOn ? <Button variant="outline" className="w-full" onClick={stopCam}><CameraOff />Stop camera</Button> : <Button variant="hero" className="w-full" onClick={startCam}><Camera />Start camera</Button>}
+          {camOn ? <Button variant="outline" className="w-full" onClick={stopCam}><CameraOff />Stop camera</Button> : <Button variant="hero" className="w-full" onClick={startCam}>{starting ? <Loader2 className="animate-spin" /> : <Camera />}Start camera</Button>}
+          <label className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-input px-3 py-2 text-sm hover:bg-secondary">
+            Scan from photo
+            <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) scanPhoto(f); }} />
+          </label>
           {camErr && <p className="mt-2 text-sm text-destructive">{camErr}</p>}
         </div>
       </div>
