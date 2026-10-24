@@ -33,15 +33,25 @@ function Payments() {
   const q = useQuery({ queryKey: ["payments", status], queryFn: () => list({ data: { status } }), refetchInterval: 20_000 });
   const [busy, setBusy] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState<string | null>(null);
+  const [kind, setKind] = useState<"REJECT" | "CORRECTION">("REJECT");
   const [reason, setReason] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const [bankChecked, setBankChecked] = useState(false);
+  const [note, setNote] = useState("");
 
-  async function doApprove(id: string) {
-    if (!confirm("Approve this payment and issue a ticket? Confirm the amount and UTR match your bank statement.")) return;
+  async function doApprove() {
+    const id = confirming;
+    if (!id) return;
+    if (!bankChecked) return void toast.error("Tick the box once you've checked the receiving account");
+    if (note.trim().length < 3) return void toast.error("Add a short verification note");
     setBusy(id);
     try {
-      const r = await approve({ data: { id } });
-      toast.success(`Approved · ticket ${r.ticket_code}`);
+      const r = await approve({ data: { id, bankChecked: true, note } });
+      toast.success(`Payment confirmed · ticket ${r.ticket_code}`);
+      setConfirming(null);
+      setBankChecked(false);
+      setNote("");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed");
     } finally {
@@ -53,13 +63,13 @@ function Payments() {
   async function doReject(): Promise<void> {
     if (!rejecting) return;
     if (reason.trim().length < 3) {
-      toast.error("Enter a rejection reason");
+      toast.error("Enter a reason");
       return;
     }
     setBusy(rejecting);
     try {
-      await reject({ data: { id: rejecting, reason } });
-      toast.success("Payment rejected");
+      await reject({ data: { id: rejecting, reason, kind } });
+      toast.success(kind === "CORRECTION" ? "Correction requested" : "Payment rejected");
       setRejecting(null);
       setReason("");
     } catch (e) {
