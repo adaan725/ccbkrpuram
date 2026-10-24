@@ -277,7 +277,7 @@ export const createStaff = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((i: { staffId: string; password: string; role: Role }) =>
     (() => {
-      const r = z.object({ staffId: staffIdSchema, password: z.string().min(8, "Password must be at least 8 characters").max(72), role: z.enum(["admin", "volunteer"]) }).safeParse(i);
+      const r = z.object({ staffId: staffIdSchema, password: z.string().min(6, "Password must be at least 6 characters").max(72), role: z.enum(["admin", "volunteer"]) }).safeParse(i);
       if (!r.success) throw new Error(r.error.issues[0]?.message ?? "Invalid details");
       return r.data;
     })(),
