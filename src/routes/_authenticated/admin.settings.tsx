@@ -112,12 +112,12 @@ function Staff() {
   return (
     <div className="space-y-4 rounded-2xl border border-border bg-card p-6">
       <h2 className="text-2xl font-bold">Staff access</h2>
-      <p className="text-sm text-muted-foreground">Create each staff account here with a staff ID and password, then share those details with the person. Staff can only sign in — there is no public sign-up. Volunteers can only use the entry scanner.</p>
+      <p className="text-sm text-muted-foreground">Create each account here with any staff ID and password, then share those details with the person. Choose <strong>Admin</strong> for full access (dashboard, payments, settings) or <strong>Volunteer</strong> for the entry scanner only. Staff can only sign in — there is no public sign-up.</p>
       <div className="space-y-2">
         <div className="flex gap-2">
           <Input placeholder="Staff ID (e.g. volunteer1)" value={staffId} onChange={(e) => setStaffId(e.target.value)} />
           <select className="rounded-md border border-input bg-transparent px-2 text-sm" value={role} onChange={(e) => setR(e.target.value as "admin" | "volunteer")}>
-            <option value="volunteer">Volunteer</option><option value="admin">Admin</option>
+            <option value="volunteer">Volunteer (scanner only)</option><option value="admin">Admin (full access)</option>
           </select>
         </div>
         <div className="flex gap-2">
