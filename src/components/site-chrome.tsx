@@ -81,7 +81,7 @@ export function SiteFooter() {
             <li><Link to="/admin" className="flex items-center gap-2 rounded-lg bg-background/70 px-3 py-2 font-medium text-foreground ring-1 ring-primary/25 transition hover:bg-background hover:ring-primary/60">Admin dashboard</Link></li>
             <li><Link to="/scan" className="flex items-center gap-2 rounded-lg bg-background/70 px-3 py-2 font-medium text-foreground ring-1 ring-primary/25 transition hover:bg-background hover:ring-primary/60">Entry scanner</Link></li>
           </ul>
-          <p className="mt-3 text-xs text-muted-foreground">Staff sign-in required.</p>
+          <p className="mt-3 text-xs text-foreground/70">Staff sign-in required.</p>
         </div>
       </div>
       <p className="border-t border-border py-5 text-center text-xs text-muted-foreground">
