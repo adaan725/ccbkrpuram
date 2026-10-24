@@ -4,7 +4,7 @@ import { Sparkles, Mail, Phone, MapPin, ShieldCheck } from "lucide-react";
 import { festQuery } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 
-export function FestMark({ name, logo }: { name: string; logo?: string | null }) {
+export function FestMark({ name, logo }: { name: string; logo?: string | null | undefined }) {
   if (logo) {
     return (
       <span className="flex items-center">
