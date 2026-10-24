@@ -64,7 +64,7 @@ function SettingsForm() {
           <div key={k} className={`space-y-1 ${k === "payment_qr_url" ? "sm:col-span-2" : ""}`}><Label className="text-xs">{l}</Label><Input value={f[k] ?? ""} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></div>
         ))}
       </div>
-      <div className="space-y-1"><Label className="text-xs">General rules</Label><Textarea rows={5} value={f.rules ?? ""} onChange={(e) => setF({ ...f, rules: e.target.value })} /></div>
+      <div className="space-y-1"><Label className="text-xs">General rules</Label><Textarea rows={5} value={f["rules"] ?? ""} onChange={(e) => setF({ ...f, rules: e.target.value })} /></div>
       <Button type="submit" disabled={busy}>{busy && <Loader2 className="animate-spin" />}Save settings</Button>
     </form>
   );

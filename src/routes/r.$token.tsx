@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/r/$token")({
-  validateSearch: (s: Record<string, unknown>) => ({ new: s.new ? 1 : undefined }),
+  validateSearch: (s: Record<string, unknown>): { new?: number } => ({ new: s["new"] ? 1 : undefined }),
   head: () => ({
     meta: [
       { title: "My registration — College Fest" },
@@ -148,7 +148,7 @@ function PaymentForm({ d, token }: { d: Data; token: string }) {
     e.preventDefault();
     setErr(null);
     const u = utrSchema.safeParse(utr);
-    if (!u.success) return setErr(u.error.issues[0].message);
+    if (!u.success) return setErr(u.error.issues[0]?.message ?? "Invalid UTR");
     if (!file) return setErr("Attach your payment screenshot");
     if (!(ALLOWED_PROOF_TYPES as readonly string[]).includes(file.type)) return setErr("Only JPG, PNG or WebP images");
     if (file.size > MAX_PROOF_BYTES) return setErr("Screenshot must be 5 MB or smaller");

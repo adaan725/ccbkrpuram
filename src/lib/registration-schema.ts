@@ -61,6 +61,6 @@ export function sniffImageType(bytes: Uint8Array): (typeof ALLOWED_PROOF_TYPES)[
 export function extractTicketToken(text: string): string {
   const t = text.trim();
   const m = t.match(/([a-f0-9]{64})\s*$/i);
-  if (m) return m[1].toLowerCase();
+  if (m?.[1]) return m[1].toLowerCase();
   return t.toUpperCase();
 }

@@ -155,7 +155,7 @@ function EventPage() {
                         </button>
                       ))}
                     </div>
-                    {errors.gender && <p className="text-xs text-destructive">{errors.gender}</p>}
+                    {errors["gender"] && <p className="text-xs text-destructive">{errors["gender"]}</p>}
                   </div>
                 )}
               </fieldset>
@@ -179,7 +179,7 @@ function EventPage() {
                 <Checkbox checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
                 <span>I agree to the <Link to="/help" className="text-primary underline">event rules</Link> and understand that my registration is confirmed only after organisers verify my UPI payment. Fees are non-refundable.</span>
               </label>
-              {errors.agree && <p className="-mt-4 text-xs text-destructive">{errors.agree}</p>}
+              {errors["agree"] && <p className="-mt-4 text-xs text-destructive">{errors["agree"]}</p>}
 
               <div className="sticky bottom-3 flex items-center justify-between gap-4 rounded-xl border border-border bg-background/95 p-4 backdrop-blur">
                 <div>

@@ -49,9 +49,12 @@ function Payments() {
       qc.invalidateQueries({ queryKey: ["dashboard"] });
     }
   }
-  async function doReject() {
+  async function doReject(): Promise<void> {
     if (!rejecting) return;
-    if (reason.trim().length < 3) return toast.error("Enter a rejection reason");
+    if (reason.trim().length < 3) {
+      toast.error("Enter a rejection reason");
+      return;
+    }
     setBusy(rejecting);
     try {
       await reject({ data: { id: rejecting, reason } });
