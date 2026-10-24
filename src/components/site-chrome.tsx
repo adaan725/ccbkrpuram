@@ -14,7 +14,7 @@ export function FestMark({ name, logo }: { name: string; logo?: string | null })
           <Sparkles className="h-4 w-4" />
         </span>
       )}
-      <span className="font-display text-lg font-bold">{name}</span>
+      <span className="max-w-[9rem] truncate font-display text-lg font-bold sm:max-w-none">{name}</span>
     </span>
   );
 }
@@ -32,7 +32,7 @@ export function SiteHeader() {
           <Link to="/events" className="hidden rounded-md px-3 py-2 text-muted-foreground hover:text-foreground sm:block" activeProps={{ className: "text-foreground" }}>
             Events
           </Link>
-          <Link to="/lookup" className="rounded-md px-3 py-2 text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground" }}>
+          <Link to="/lookup" className="whitespace-nowrap rounded-md px-2 py-2 text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground" }}>
             My registration
           </Link>
           <Button asChild variant="hero" size="sm" className="ml-1 px-4">

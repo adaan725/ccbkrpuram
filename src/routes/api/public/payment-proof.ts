@@ -26,7 +26,7 @@ export const Route = createFileRoute("/api/public/payment-proof")({
         const utrParse = utrSchema.safeParse(String(form.get("utr") ?? ""));
         const file = form.get("file");
         if (!/^[a-f0-9]{64}$/.test(token)) return json({ error: "Invalid link" }, 400);
-        if (!utrParse.success) return json({ error: utrParse.error.issues[0].message }, 400);
+        if (!utrParse.success) return json({ error: utrParse.error.issues[0]?.message ?? "Invalid UTR" }, 400);
         if (!(file instanceof File)) return json({ error: "Attach a payment screenshot" }, 400);
         if (file.size > MAX_PROOF_BYTES) return json({ error: "Screenshot must be 5 MB or smaller" }, 400);
         if (!(ALLOWED_PROOF_TYPES as readonly string[]).includes(file.type))

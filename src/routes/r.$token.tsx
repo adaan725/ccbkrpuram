@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Copy, Loader2, Upload, Clock, XCircle, CheckCircle2, Printer, AlertTriangle, Bookmark } from "lucide-react";
-import { getRegistrationByToken } from "@/server/public.functions";
+import { getRegistrationByToken } from "@/fns/public.functions";
 import { PublicLayout, FestMark } from "@/components/site-chrome";
 import { StatusBadge } from "@/components/status-badge";
 import { QrImage } from "@/components/qr-image";
@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/r/$token")({
-  validateSearch: (s: Record<string, unknown>) => ({ new: s.new ? 1 : undefined }),
+  validateSearch: (s: Record<string, unknown>): { new?: number | undefined } => ({ new: s["new"] ? 1 : undefined }),
   head: () => ({
     meta: [
       { title: "My registration — College Fest" },
@@ -148,7 +148,7 @@ function PaymentForm({ d, token }: { d: Data; token: string }) {
     e.preventDefault();
     setErr(null);
     const u = utrSchema.safeParse(utr);
-    if (!u.success) return setErr(u.error.issues[0].message);
+    if (!u.success) return setErr(u.error.issues[0]?.message ?? "Invalid UTR");
     if (!file) return setErr("Attach your payment screenshot");
     if (!(ALLOWED_PROOF_TYPES as readonly string[]).includes(file.type)) return setErr("Only JPG, PNG or WebP images");
     if (file.size > MAX_PROOF_BYTES) return setErr("Screenshot must be 5 MB or smaller");

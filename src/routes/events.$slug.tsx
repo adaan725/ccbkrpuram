@@ -8,7 +8,7 @@ import { festQuery, CATEGORY_LABEL } from "@/lib/queries";
 import { PublicLayout } from "@/components/site-chrome";
 import { calculateFee, feeLabel, formatINR, participantLabel } from "@/lib/fees";
 import { registrationSchema } from "@/lib/registration-schema";
-import { createRegistration } from "@/server/public.functions";
+import { createRegistration } from "@/fns/public.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -68,8 +68,8 @@ function EventPage() {
     const parsed = registrationSchema.safeParse(payload);
     const errs: Record<string, string> = {};
     if (!parsed.success) for (const i of parsed.error.issues) errs[i.path.join(".")] ??= i.message;
-    if (isTeam && !f.team_name.trim()) errs.team_name = "Team name is required";
-    if (ev.requires_gender && !f.gender) errs.gender = "Select a division";
+    if (isTeam && !f.team_name.trim()) errs["team_name"] = "Team name is required";
+    if (ev.requires_gender && !f.gender) errs["gender"] = "Select a division";
     setErrors(errs);
     if (Object.keys(errs).length) {
       toast.error("Please fix the highlighted fields");
@@ -155,7 +155,7 @@ function EventPage() {
                         </button>
                       ))}
                     </div>
-                    {errors.gender && <p className="text-xs text-destructive">{errors.gender}</p>}
+                    {errors["gender"] && <p className="text-xs text-destructive">{errors["gender"]}</p>}
                   </div>
                 )}
               </fieldset>
@@ -179,7 +179,7 @@ function EventPage() {
                 <Checkbox checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
                 <span>I agree to the <Link to="/help" className="text-primary underline">event rules</Link> and understand that my registration is confirmed only after organisers verify my UPI payment. Fees are non-refundable.</span>
               </label>
-              {errors.agree && <p className="-mt-4 text-xs text-destructive">{errors.agree}</p>}
+              {errors["agree"] && <p className="-mt-4 text-xs text-destructive">{errors["agree"]}</p>}
 
               <div className="sticky bottom-3 flex items-center justify-between gap-4 rounded-xl border border-border bg-background/95 p-4 backdrop-blur">
                 <div>

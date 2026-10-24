@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Loader2, Pencil } from "lucide-react";
 import { StaffShell } from "@/components/staff-shell";
 import { festQuery, CATEGORY_LABEL, type FestEvent } from "@/lib/queries";
-import { updateEvent } from "@/server/admin.functions";
+import { updateEvent } from "@/fns/admin.functions";
 import { feeLabel, participantLabel } from "@/lib/fees";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

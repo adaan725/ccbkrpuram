@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { Download, Loader2 } from "lucide-react";
 import { StaffShell } from "@/components/staff-shell";
 import { StatusBadge } from "@/components/status-badge";
-import { listRegistrations } from "@/server/admin.functions";
+import { listRegistrations } from "@/fns/admin.functions";
 import { formatINR } from "@/lib/fees";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";

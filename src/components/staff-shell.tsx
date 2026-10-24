@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, LogOut, ShieldAlert } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { getMyRoles } from "@/server/admin.functions";
+import { getMyRoles } from "@/fns/admin.functions";
 import { Button } from "@/components/ui/button";
 import { FestMark } from "@/components/site-chrome";
 

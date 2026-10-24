@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, CameraOff, CheckCircle2, XCircle, AlertTriangle, Clock, Loader2 } from "lucide-react";
 import { StaffShell } from "@/components/staff-shell";
-import { checkInTicket, recentCheckIns } from "@/server/admin.functions";
+import { checkInTicket, recentCheckIns } from "@/fns/admin.functions";
 import { festQuery } from "@/lib/queries";
 import { extractTicketToken } from "@/lib/registration-schema";
 import { Button } from "@/components/ui/button";

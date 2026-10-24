@@ -8,3 +8,11 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Architecture rules
+- Server functions live in `src/fns/*.functions.ts` (not `src/server/`, which the import-protection plugin treats as server-only and blocks from client graphs).
+- Students are accountless: access is via a secret token link; only its SHA-256 hash is stored in `registrations.access_token_hash`.
+- Sensitive tables have RLS with no client policies; all access goes through server functions using the service client after a `has_role` check via the caller's own client.
+- Payment approval, rejection and check-in must go through the SQL functions `approve_payment` / `reject_payment` / `check_in_ticket` (row locks + unique constraints) — never reimplement in app code.
+- Fee rules live in `src/lib/fees.ts` and are recomputed server-side; the client value is display-only.
+- Payment proofs are uploaded through `/api/public/payment-proof` into the private `payment-proofs` bucket; admins view them via short-lived signed URLs.

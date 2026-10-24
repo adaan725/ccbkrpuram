@@ -36,14 +36,14 @@ function Help() {
         <section className="mt-8 rounded-2xl border border-border bg-card p-6">
           <h2 className="text-xl font-bold">General rules</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
-            {s.rules.split(/(?<=\.)\s+|\n+/).filter(Boolean).map((r, i) => <li key={i}>{r}</li>)}
+            {s.rules.split(/(?<=\.)\s+|\n+/).filter(Boolean).map((r: string, i: number) => <li key={i}>{r}</li>)}
           </ul>
         </section>
         <section className="mt-8">
           <h2 className="text-xl font-bold">FAQs</h2>
           <Accordion type="single" collapsible className="mt-3">
             {FAQ.map(([q, a]) => (
-              <AccordionItem key={q} value={q}><AccordionTrigger>{q}</AccordionTrigger><AccordionContent className="text-muted-foreground">{a}</AccordionContent></AccordionItem>
+              <AccordionItem key={q} value={q!}><AccordionTrigger>{q}</AccordionTrigger><AccordionContent className="text-muted-foreground">{a}</AccordionContent></AccordionItem>
             ))}
           </Accordion>
         </section>
