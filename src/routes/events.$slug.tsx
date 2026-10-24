@@ -30,7 +30,7 @@ export const Route = createFileRoute("/events/$slug")({
           { property: "og:title", content: `${loaderData.name} — College Fest` },
           { property: "og:description", content: loaderData.description },
         ]
-      : [{ title: "Event unavailable" }, { name: "robots", content: "noindex" }],
+      : [{ title: "Event unavailable" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }],
   }),
   component: EventPage,
 });

@@ -16,7 +16,7 @@ import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/_authenticated/admin/events")({
-  head: () => ({ meta: [{ title: "Manage events — Admin" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Manage events — Admin" }, { name: "description", content: "Manage events — Admin management and review." }, { property: "og:title", content: "Manage events — Admin" }, { property: "og:description", content: "Manage events — Admin management and review." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
   component: () => (
     <StaffShell need={["admin"]}>
       <EventsAdmin />

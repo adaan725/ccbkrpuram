@@ -8,7 +8,7 @@ export const Route = createFileRoute("/help")({
   loader: ({ context }) => context.queryClient.ensureQueryData(festQuery),
   head: () => ({
     meta: [
-      { title: "Rules & FAQs — College Fest" },
+      { title: "Rules & FAQs — College Fest" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "General rules, payment terms and frequently asked questions." },
       { property: "og:title", content: "Fest rules & FAQs" },
       { property: "og:description", content: "Everything you need to know before registering." },
