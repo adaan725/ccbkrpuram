@@ -22,6 +22,13 @@
       "when": 1792842237372,
       "tag": "0002_add_event_google_sheet_id",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1792849826371,
+      "tag": "0003_add_payment_screening",
+      "breakpoints": true
     }
   ]
 }

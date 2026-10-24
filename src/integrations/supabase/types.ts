@@ -197,11 +197,17 @@ export type Database = {
         Row: {
           amount: number
           created_at: string
+          duplicate_flag: boolean
           id: string
+          ocr_amount: number | null
+          ocr_txn_id: string | null
           registration_id: string
           rejection_reason: string | null
           reviewed_at: string | null
           reviewed_by: string | null
+          screened_at: string | null
+          screening_reason: string | null
+          screening_status: string
           screenshot_path: string
           status: Database["public"]["Enums"]["payment_status"]
           utr: string
@@ -209,11 +215,17 @@ export type Database = {
         Insert: {
           amount: number
           created_at?: string
+          duplicate_flag?: boolean
           id?: string
+          ocr_amount?: number | null
+          ocr_txn_id?: string | null
           registration_id: string
           rejection_reason?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          screened_at?: string | null
+          screening_reason?: string | null
+          screening_status?: string
           screenshot_path: string
           status?: Database["public"]["Enums"]["payment_status"]
           utr: string
@@ -221,11 +233,17 @@ export type Database = {
         Update: {
           amount?: number
           created_at?: string
+          duplicate_flag?: boolean
           id?: string
+          ocr_amount?: number | null
+          ocr_txn_id?: string | null
           registration_id?: string
           rejection_reason?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          screened_at?: string | null
+          screening_reason?: string | null
+          screening_status?: string
           screenshot_path?: string
           status?: Database["public"]["Enums"]["payment_status"]
           utr?: string
