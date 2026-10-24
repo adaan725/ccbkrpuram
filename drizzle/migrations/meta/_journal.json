@@ -15,6 +15,13 @@
       "when": 1792824934223,
       "tag": "0001_registration_student_id",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792842237372,
+      "tag": "0002_add_event_google_sheet_id",
+      "breakpoints": true
     }
   ]
 }
