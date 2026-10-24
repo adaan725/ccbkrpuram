@@ -1,0 +1,3 @@
+- [ ] Add separate event registration sheets and Excel export.
+- [ ] Add payment screenshot and student ID JPG uploads to registration forms, with private admin viewing.
+- [ ] Test uploads and event sheets through the app.

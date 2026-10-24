@@ -271,6 +271,7 @@ export type Database = {
           ref: string
           rejection_reason: string | null
           status: Database["public"]["Enums"]["registration_status"]
+          student_id_path: string | null
           team_name: string | null
           updated_at: string
           usn: string
@@ -290,6 +291,7 @@ export type Database = {
           ref: string
           rejection_reason?: string | null
           status?: Database["public"]["Enums"]["registration_status"]
+          student_id_path?: string | null
           team_name?: string | null
           updated_at?: string
           usn: string
@@ -309,6 +311,7 @@ export type Database = {
           ref?: string
           rejection_reason?: string | null
           status?: Database["public"]["Enums"]["registration_status"]
+          student_id_path?: string | null
           team_name?: string | null
           updated_at?: string
           usn?: string

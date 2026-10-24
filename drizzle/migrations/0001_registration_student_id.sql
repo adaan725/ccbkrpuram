@@ -1,0 +1,2 @@
+ALTER TABLE public.registrations ADD COLUMN student_id_path text;
+COMMENT ON COLUMN public.registrations.student_id_path IS 'Private student-ids storage path; accessed by token-authorized upload and role-checked admin signed URLs only.';
