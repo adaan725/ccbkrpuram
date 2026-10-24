@@ -43,6 +43,12 @@ export const utrSchema = z
 export const ALLOWED_PROOF_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const MAX_PROOF_BYTES = 5 * 1024 * 1024;
 
+export function validateStudentId(bytes: Uint8Array, size: number, mime: string): string | null {
+  if (size > MAX_PROOF_BYTES) return "Student ID must be 5 MB or smaller";
+  if (mime !== "image/jpeg" || sniffImageType(bytes) !== "image/jpeg") return "Student ID must be a JPG image";
+  return null;
+}
+
 /** Inspect file magic bytes; returns detected mime or null. */
 export function sniffImageType(bytes: Uint8Array): (typeof ALLOWED_PROOF_TYPES)[number] | null {
   if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";

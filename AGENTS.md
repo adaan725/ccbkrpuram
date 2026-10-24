@@ -16,3 +16,5 @@
 - Payment approval, rejection and check-in must go through the SQL functions `approve_payment` / `reject_payment` / `check_in_ticket` (row locks + unique constraints) — never reimplement in app code.
 - Fee rules live in `src/lib/fees.ts` and are recomputed server-side; the client value is display-only.
 - Payment proofs are uploaded through `/api/public/payment-proof` into the private `payment-proofs` bucket; admins view them via short-lived signed URLs.
+- Student ID JPGs are uploaded via the secret-token-authorized `/api/public/student-id` endpoint into private `student-ids` storage; admins receive signed URLs only after server role checks to protect identity documents.
+- Event exports use a browser-only XLSX workbook builder keyed by event IDs, including empty events, so each event has an isolated worksheet without exposing private document links.
