@@ -152,3 +152,37 @@ export async function ensureHeaders(spreadsheetId: string, sheetTitle: string) {
   const first = res.values?.[0]?.[0];
   if (!first) await writeHeaders(spreadsheetId, sheetTitle);
 }
+
+/** Neutralize spreadsheet formula injection: prefix cells that start with = + - @ */
+export function safeCell(value: string | number): string | number {
+  if (typeof value !== "string") return value;
+  return /^[=+\-@]/.test(value) ? `'${value}` : value;
+}
+
+const TAB_HEADERS: Record<string, string[]> = {
+  TransactionIndex: ["normalized_txn_id", "registration_id", "first_seen_at", "duplicate_flag"],
+  AuditLog: ["timestamp", "registration_id", "action", "reason", "actor", "request_id"],
+};
+
+/** Creates a tab if missing (with its header row), then appends one sanitized row. */
+export async function appendToTab(spreadsheetId: string, tab: string, values: (string | number)[]) {
+  try {
+    await call(`/spreadsheets/${spreadsheetId}:batchUpdate`, {
+      method: "POST",
+      body: { requests: [{ addSheet: { properties: { title: tab } } }] },
+    });
+    const headers = TAB_HEADERS[tab];
+    if (headers) {
+      await call(`/spreadsheets/${spreadsheetId}/values/${a1(tab, "A1:Z1")}?valueInputOption=RAW`, {
+        method: "PUT",
+        body: { values: [headers] },
+      });
+    }
+  } catch {
+    // Tab already exists — appending below is what matters.
+  }
+  await call(
+    `/spreadsheets/${spreadsheetId}/values/${a1(tab, "A1:Z")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+    { method: "POST", body: { values: [values.map(safeCell)] } },
+  );
+}

@@ -1,0 +1,249 @@
+// Server-only payment screenshot screening. Import dynamically inside handler
+// bodies so this module never enters the client bundle.
+//
+// Screening is an automated pre-check ONLY. A SCREENING_PASSED result never
+// confirms payment — an admin must still verify the bank/UPI statement and
+// approve manually, which is what issues the ticket.
+
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+export type ScreeningStatus = "PENDING" | "PROCESSING" | "SCREENING_PASSED" | "REVIEW_REQUIRED";
+
+export type ScreeningInput = {
+  submittedUtr: string;
+  expectedAmount: number;
+  ocrTxnId: string | null;
+  ocrAmount: number | null;
+  duplicate: boolean;
+  ocrFailed: boolean;
+};
+
+/** Normalize a transaction reference for comparison: uppercase, alphanumeric only. */
+export function normalizeTxnId(value: string | null | undefined): string {
+  return (value ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+/**
+ * Pure decision rule for screening. SCREENING_PASSED only when the screenshot
+ * was readable, the OCR transaction ID matches the submitted one, the OCR
+ * amount matches the expected fee, and the transaction ID is not duplicated.
+ */
+export function decideScreening(input: ScreeningInput): { status: ScreeningStatus; reason: string } {
+  if (input.ocrFailed) return { status: "REVIEW_REQUIRED", reason: "Screenshot could not be read automatically" };
+  const submitted = normalizeTxnId(input.submittedUtr);
+  const ocr = normalizeTxnId(input.ocrTxnId);
+  const problems: string[] = [];
+  if (!ocr) problems.push("no transaction ID visible in screenshot");
+  else if (ocr !== submitted) problems.push(`transaction ID mismatch (screenshot shows ${ocr})`);
+  if (input.ocrAmount == null) problems.push("no amount visible in screenshot");
+  else if (input.ocrAmount !== input.expectedAmount)
+    problems.push(`amount mismatch (screenshot shows ₹${input.ocrAmount}, expected ₹${input.expectedAmount})`);
+  if (input.duplicate) problems.push("this transaction ID was also submitted for another registration");
+  if (problems.length) return { status: "REVIEW_REQUIRED", reason: problems.join("; ") };
+  return { status: "SCREENING_PASSED", reason: "Transaction ID and amount match the screenshot" };
+}
+
+function toBase64(bytes: Uint8Array): string {
+  let bin = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+type OcrResult = { txn_id: string | null; amount: number | null };
+
+/** Extract transaction ID and amount from a payment screenshot via the Lovable AI Gateway vision model. */
+async function ocrScreenshot(bytes: Uint8Array, mime: string): Promise<OcrResult> {
+  const apiKey = process.env["LOVABLE_API_KEY"];
+  if (!apiKey) throw new Error("AI gateway key is not configured");
+  const body = {
+    model: "openai/gpt-6-astra",
+    stream: true,
+    store: false,
+    reasoning: { effort: "low", summary: "auto" },
+    text: {
+      format: {
+        type: "json_schema",
+        name: "upi_payment_extract",
+        strict: true,
+        schema: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            txn_id: {
+              type: ["string", "null"],
+              description: "The UPI transaction ID / UTR / UPI reference number visible in the screenshot, or null if none is readable",
+            },
+            amount: {
+              type: ["number", "null"],
+              description: "The paid amount in whole rupees visible in the screenshot, or null if none is readable",
+            },
+          },
+          required: ["txn_id", "amount"],
+        },
+      },
+    },
+    input: [
+      {
+        role: "user",
+        content: [
+          {
+            type: "input_text",
+            text: "This is a UPI payment screenshot. Extract the transaction ID (UTR / UPI Ref No / transaction reference) and the paid amount in rupees. Reply only with the JSON object.",
+          },
+          { type: "input_image", image_url: `data:${mime};base64,${toBase64(bytes)}` },
+        ],
+      },
+    ],
+  };
+  const res = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Lovable-API-Key": apiKey,
+      "X-Lovable-AIG-SDK": "fetch",
+    },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok || !res.body) {
+    const text = await res.text().catch(() => "");
+    throw new Error(`OCR request failed [${res.status}]: ${text.slice(0, 300)}`);
+  }
+  // Consume the SSE stream and accumulate the output text.
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let output = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const events = buffer.split("\n\n");
+    buffer = events.pop() ?? "";
+    for (const evt of events) {
+      const dataLine = evt.split("\n").find((l) => l.startsWith("data:"));
+      if (!dataLine) continue;
+      const payload = dataLine.slice(5).trim();
+      if (!payload || payload === "[DONE]") continue;
+      try {
+        const parsed = JSON.parse(payload) as { type?: string; delta?: string };
+        if (parsed.type === "response.output_text.delta" && typeof parsed.delta === "string") output += parsed.delta;
+      } catch {
+        // ignore keep-alives / partial JSON
+      }
+    }
+  }
+  if (!output.trim()) throw new Error("OCR returned no text");
+  const parsed = JSON.parse(output) as OcrResult;
+  return {
+    txn_id: parsed.txn_id?.trim() || null,
+    amount: typeof parsed.amount === "number" ? Math.round(parsed.amount) : null,
+  };
+}
+
+/**
+ * Run the full screening pipeline for one payment submission:
+ * OCR the screenshot, compare transaction ID and amount, check duplicates,
+ * persist the result, and mirror it to the event's Google Sheet.
+ * Never throws — failures are recorded as REVIEW_REQUIRED.
+ */
+export async function screenPaymentSubmission(sb: SupabaseClient, submissionId: string): Promise<void> {
+  const { data: sub } = await sb
+    .from("payment_submissions")
+    .select("id, registration_id, utr, amount, screenshot_path, screening_status")
+    .eq("id", submissionId)
+    .maybeSingle();
+  if (!sub) return;
+
+  await sb
+    .from("payment_submissions")
+    .update({ screening_status: "PROCESSING" })
+    .eq("id", sub.id)
+    .eq("screening_status", "PENDING");
+
+  // Duplicate check: same normalized UTR on a DIFFERENT registration.
+  const { data: dupes } = await sb
+    .from("payment_submissions")
+    .select("id, registration_id, utr")
+    .ilike("utr", sub.utr)
+    .neq("registration_id", sub.registration_id)
+    .limit(5);
+  const duplicate = (dupes ?? []).some((d) => normalizeTxnId(d.utr) === normalizeTxnId(sub.utr));
+
+  let ocr: OcrResult = { txn_id: null, amount: null };
+  let ocrFailed = false;
+  try {
+    const dl = await sb.storage.from("payment-proofs").download(sub.screenshot_path);
+    if (dl.error || !dl.data) throw new Error("download failed");
+    const bytes = new Uint8Array(await dl.data.arrayBuffer());
+    const mime = sub.screenshot_path.endsWith(".png")
+      ? "image/png"
+      : sub.screenshot_path.endsWith(".webp")
+        ? "image/webp"
+        : "image/jpeg";
+    ocr = await ocrScreenshot(bytes, mime);
+  } catch (err) {
+    ocrFailed = true;
+    console.error("Payment OCR failed for submission", sub.id, err);
+  }
+
+  const decision = decideScreening({
+    submittedUtr: sub.utr,
+    expectedAmount: sub.amount,
+    ocrTxnId: ocr.txn_id,
+    ocrAmount: ocr.amount,
+    duplicate,
+    ocrFailed,
+  });
+
+  await sb
+    .from("payment_submissions")
+    .update({
+      ocr_txn_id: ocr.txn_id,
+      ocr_amount: ocr.amount,
+      duplicate_flag: duplicate,
+      screening_status: decision.status,
+      screening_reason: decision.reason,
+      screened_at: new Date().toISOString(),
+    })
+    .eq("id", sub.id);
+
+  await sb.from("audit_logs").insert({
+    action: "PAYMENT_SCREENED",
+    entity: "payment_submission",
+    entity_id: sub.id,
+    details: { status: decision.status, reason: decision.reason, ocr_txn_id: ocr.txn_id, ocr_amount: ocr.amount, duplicate },
+  });
+
+  // Mirror to the event's Google Sheet (TransactionIndex + AuditLog tabs). Non-blocking.
+  try {
+    const { data: reg } = await sb
+      .from("registrations")
+      .select("ref, events(google_sheet_id)")
+      .eq("id", sub.registration_id)
+      .maybeSingle();
+    const sheetId = (reg?.events as { google_sheet_id?: string | null } | null)?.google_sheet_id;
+    if (sheetId && reg) {
+      const sheets = await import("@/lib/google-sheets.server");
+      const now = new Date().toISOString();
+      await sheets.appendToTab(sheetId, "TransactionIndex", [
+        normalizeTxnId(sub.utr),
+        reg.ref,
+        now,
+        duplicate ? "DUPLICATE" : "",
+      ]);
+      await sheets.appendToTab(sheetId, "AuditLog", [
+        now,
+        reg.ref,
+        "PAYMENT_SCREENED",
+        `${decision.status}: ${decision.reason}`,
+        "system",
+        sub.id,
+      ]);
+    }
+  } catch (err) {
+    console.error("Sheet screening mirror failed for submission", sub.id, err);
+  }
+}
