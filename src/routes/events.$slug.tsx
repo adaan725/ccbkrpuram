@@ -3,12 +3,13 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Loader2, Users, Info, Minus, Plus, UserRound, ScrollText } from "lucide-react";
-import { festQuery, CATEGORY_LABEL } from "@/lib/queries";
+import { ArrowLeft, Copy, Loader2, Users, Info, Minus, Plus, UserRound, ScrollText } from "lucide-react";
+import { festQuery, CATEGORY_LABEL, type FestSettings } from "@/lib/queries";
 import { PublicLayout } from "@/components/site-chrome";
 import { calculateFee, feeLabel, formatINR, participantLabel } from "@/lib/fees";
 import { registrationSchema, utrSchema, ALLOWED_PROOF_TYPES, MAX_PROOF_BYTES, validateStudentId } from "@/lib/registration-schema";
 import { RegistrationUploads } from "@/components/registration-uploads";
+import { QrImage } from "@/components/qr-image";
 import { createRegistration } from "@/fns/public.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,10 +46,10 @@ function EventPage() {
   const { data } = useSuspenseQuery(festQuery);
   const ev = data.events.find((e) => e.slug === slug);
   if (!ev) throw notFound();
-  return <EventRegistration ev={ev} slug={slug} />;
+  return <EventRegistration ev={ev} slug={slug} settings={data.settings} />;
 }
 
-function EventRegistration({ ev, slug }: { ev: Awaited<ReturnType<typeof import("@/fns/public.functions").getFestData>>["events"][number]; slug: string }) {
+function EventRegistration({ ev, slug, settings }: { ev: Awaited<ReturnType<typeof import("@/fns/public.functions").getFestData>>["events"][number]; slug: string; settings: FestSettings }) {
   const navigate = useNavigate();
   const submit = useServerFn(createRegistration);
 
@@ -226,6 +227,39 @@ function EventRegistration({ ev, slug }: { ev: Awaited<ReturnType<typeof import(
                   </div>
                 </fieldset>
               ))}
+
+              <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-coral">Pay by UPI</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Pay the exact amount <b className="text-foreground">{formatINR(total)}</b> to the official UPI ID below, then attach the screenshot and UTR.
+                    </p>
+                    {settings.upi_id.startsWith("[") ? (
+                      <p className="mt-2 text-sm text-warning">The official UPI ID has not been published yet. Organisers will share it before you pay.</p>
+                    ) : (
+                      <>
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          <code className="break-all rounded-md bg-secondary px-3 py-2 text-sm text-secondary-foreground">{settings.upi_id}</code>
+                          <Button type="button" size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(settings.upi_id); toast.success("UPI ID copied"); }}>
+                            <Copy />Copy
+                          </Button>
+                        </div>
+                        {settings.upi_payee_name && <p className="mt-1 text-xs text-muted-foreground">Payee · {settings.upi_payee_name}</p>}
+                      </>
+                    )}
+                  </div>
+                  {!settings.upi_id.startsWith("[") && (
+                    <div className="mx-auto rounded-lg bg-tile p-2">
+                      {settings.payment_qr_url ? (
+                        <img src={settings.payment_qr_url} alt="UPI payment QR" width={120} height={120} className="h-[120px] w-[120px] object-contain" />
+                      ) : (
+                        <QrImage value={`upi://pay?pa=${encodeURIComponent(settings.upi_id)}&pn=${encodeURIComponent(settings.upi_payee_name)}&am=${total}&cu=INR`} size={120} />
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
 
               <RegistrationUploads studentId={studentId} onStudentId={setStudentId} payment={payment} onPayment={setPayment} utr={utr} onUtr={setUtr} />
               {errors["uploads"] && <p className="text-sm text-destructive">{errors["uploads"]}</p>}
