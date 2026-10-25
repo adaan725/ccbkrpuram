@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Event illustrations are mapped by stable event slug in a shared browser-safe module so cards and registration pages always use the same image.
 - Server functions live in `src/fns/*.functions.ts` (not `src/server/`, which the import-protection plugin treats as server-only and blocks from client graphs).
 - Students are accountless: access is via a secret token link; only its SHA-256 hash is stored in `registrations.access_token_hash`.
 - Sensitive tables have RLS with no client policies; all access goes through server functions using the service client after a `has_role` check via the caller's own client.

@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { getEventImage } from "@/lib/event-images";
 
 export const Route = createFileRoute("/events/$slug")({
   loader: async ({ context, params }) => {
@@ -129,6 +130,7 @@ function EventRegistration({ ev, slug }: { ev: Awaited<ReturnType<typeof import(
         <Link to="/events" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />All events</Link>
         <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_1.3fr]">
           <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+            {getEventImage(ev.slug) && <img src={getEventImage(ev.slug)} alt={`${ev.name} event illustration`} width={512} height={512} className="aspect-[16/10] w-full rounded-lg object-cover" />}
             <span className="text-xs font-semibold uppercase tracking-widest text-primary">{CATEGORY_LABEL[ev.category]}</span>
             <h1 className="text-4xl font-bold sm:text-5xl">{ev.name}</h1>
             <p className="text-muted-foreground">{ev.description}</p>

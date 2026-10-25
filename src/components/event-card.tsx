@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Users, ArrowRight, AlertCircle, UserRound, ScrollText } from "lucide-react";
 import { feeLabel, participantLabel } from "@/lib/fees";
 import { CATEGORY_LABEL, type FestEvent } from "@/lib/queries";
+import { getEventImage } from "@/lib/event-images";
 
 export function EventCard({ event, index = 0 }: { event: FestEvent; index?: number }) {
   return (
@@ -11,6 +12,11 @@ export function EventCard({ event, index = 0 }: { event: FestEvent; index?: numb
       className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card transition-all hover:-translate-y-1 hover:border-primary/60 animate-rise"
       style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }}
     >
+      {getEventImage(event.slug) && (
+        <div className="-mx-5 -mt-5 mb-5 aspect-[16/10] overflow-hidden bg-muted">
+          <img src={getEventImage(event.slug)} alt={`${event.name} event illustration`} width={512} height={512} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
+        </div>
+      )}
       <div className="flex items-center justify-between">
         <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-primary">
           {CATEGORY_LABEL[event.category]}
