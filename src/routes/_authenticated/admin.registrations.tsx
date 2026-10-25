@@ -6,13 +6,12 @@ import { Download, Loader2, IdCard } from "lucide-react";
 import { toast } from "sonner";
 import { StaffShell } from "@/components/staff-shell";
 import { StatusBadge } from "@/components/status-badge";
-import { listRegistrations, getStudentId } from "@/fns/admin.functions";
+import { listRegistrations, getStudentId, createSheetDownload } from "@/fns/admin.functions";
 import { festQuery } from "@/lib/queries";
 import { formatINR } from "@/lib/fees";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { buildEventWorkbook } from "@/lib/event-sheets";
 
 export const Route = createFileRoute("/_authenticated/admin/registrations")({
   head: () => ({ meta: [{ title: "Event registration sheets — INARA Admin" }, { name: "description", content: "Event registration sheets — INARA Admin management and review." }, { property: "og:title", content: "Event registration sheets — INARA Admin" }, { property: "og:description", content: "Event registration sheets — INARA Admin management and review." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
@@ -22,6 +21,8 @@ export const Route = createFileRoute("/_authenticated/admin/registrations")({
 function Regs() {
   const fn = useServerFn(listRegistrations);
   const openId = useServerFn(getStudentId);
+  const sheetLink = useServerFn(createSheetDownload);
+  const [exporting, setExporting] = useState<"all" | "one" | null>(null);
   const q = useQuery({ queryKey: ["registrations"], queryFn: () => fn() });
   const fest = useQuery(festQuery);
   const [search, setSearch] = useState("");
@@ -34,9 +35,15 @@ function Regs() {
     return (q.data ?? []).filter((r) => (eventId === "ALL" || r.event_id === eventId) && (!text || [r.ref, r.leader_name, r.usn, r.email, r.team_name ?? ""].join(" ").toLowerCase().includes(text)));
   }, [q.data, search, eventId]);
   async function exportSheets(all: boolean) {
-    const { writeFile } = await import("xlsx");
-    const selected = all ? events : events.filter((e) => eventId === "ALL" || e.id === eventId);
-    writeFile(buildEventWorkbook(selected, all ? q.data ?? [] : rows), all ? "all-event-registration-sheets.xlsx" : "event-registration-sheet.xlsx");
+    setExporting(all ? "all" : "one");
+    try {
+      const { url } = await sheetLink({ data: { all, eventId, search } });
+      window.location.href = url;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not download the sheet");
+    } finally {
+      setExporting(null);
+    }
   }
   async function viewId(ref: string) {
     setOpening(ref);
@@ -47,14 +54,14 @@ function Regs() {
   return <div className="space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-3xl font-bold">Event registration sheets</h1>
-      <Button variant="outline" disabled={!q.data || !events.length} onClick={() => exportSheets(true)}><Download />All event sheets</Button>
+      <Button variant="outline" disabled={!q.data || !events.length || exporting !== null} onClick={() => exportSheets(true)}>{exporting === "all" ? <Loader2 className="animate-spin" /> : <Download />}All event sheets</Button>
     </div>
     <div role="tablist" aria-label="Event sheets" className="flex gap-2 overflow-x-auto border-b border-border pb-3">
       {[{ id: "ALL", name: "All events" }, ...events].map((event) => <Button role="tab" aria-selected={eventId === event.id} key={event.id} variant={eventId === event.id ? "default" : "outline"} className="shrink-0" onClick={() => setEventId(event.id)}>{event.name} <span className="text-xs">({(q.data ?? []).filter((r) => event.id === "ALL" || r.event_id === event.id).length})</span></Button>)}
     </div>
     <div className="flex flex-wrap justify-between gap-3">
       <Input aria-label="Search registrations" placeholder="Search name, ID, USN" value={search} onChange={(e) => setSearch(e.target.value)} className="w-full sm:w-72" />
-      <Button variant="outline" disabled={!q.data || !events.length} onClick={() => exportSheets(false)}><Download />Download sheet</Button>
+      <Button variant="outline" disabled={!q.data || !events.length || exporting !== null} onClick={() => exportSheets(false)}>{exporting === "one" ? <Loader2 className="animate-spin" /> : <Download />}Download sheet</Button>
     </div>
     {q.isLoading || fest.isLoading ? <Loader2 className="mx-auto mt-16 h-8 w-8 animate-spin text-coral" /> : q.error || fest.error ? <p className="text-destructive">Could not load registration sheets. Please refresh.</p> : <div className="overflow-x-auto rounded-lg border border-border">
       <table className="w-full min-w-[850px] text-sm">
