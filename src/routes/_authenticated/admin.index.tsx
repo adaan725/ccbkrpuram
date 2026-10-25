@@ -53,7 +53,7 @@ function Dashboard() {
           {d.byEvent.map((e) => (
             <div key={e.name} className="grid grid-cols-[10rem_1fr_4rem] items-center gap-3 text-sm sm:grid-cols-[14rem_1fr_5rem]">
               <span className="truncate">{e.name} <span className="text-xs text-muted-foreground">· {CATEGORY_LABEL[e.category]}</span></span>
-              <div className="h-2.5 overflow-hidden rounded-full bg-foreground/25">
+              <div className="h-2.5 overflow-hidden rounded-full bg-foreground/40">
                 <div className="h-full rounded-full bg-spotlight" style={{ width: `${(e.count / max) * 100}%` }} />
               </div>
               <span className="text-right tabular-nums text-muted-foreground">{e.approved}/{e.count}</span>
