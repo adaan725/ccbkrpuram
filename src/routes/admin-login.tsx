@@ -58,9 +58,9 @@ function AdminLogin() {
   return (
     <PublicLayout>
       <div className="mx-auto max-w-sm px-4 py-16">
-        <ShieldCheck className="h-9 w-9 text-primary" />
+        <ShieldCheck className="h-9 w-9 text-coral" />
         <h1 className="mt-4 text-3xl font-bold">Admin sign in</h1>
-        <p className="mt-2 text-sm text-muted-foreground">For fest organisers only. Volunteer? Use the <a href="/auth" className="text-primary underline">staff login</a>.</p>
+        <p className="mt-2 text-sm text-muted-foreground">For fest organisers only. Volunteer? Use the <a href="/auth" className="text-coral underline">staff login</a>.</p>
         <form onSubmit={go} className="mt-8 space-y-4 rounded-2xl border border-primary/40 bg-card p-6 shadow-glow">
           <div className="space-y-1.5">
             <Label htmlFor="adminId">Admin ID</Label>

@@ -105,7 +105,7 @@ function Payments() {
         </div>
       </div>
       {q.isLoading ? (
-        <Loader2 className="mx-auto mt-16 h-8 w-8 animate-spin text-primary" />
+        <Loader2 className="mx-auto mt-16 h-8 w-8 animate-spin text-coral" />
       ) : q.error ? (
         <p className="text-destructive">{(q.error as Error).message}</p>
       ) : q.data!.length === 0 ? (

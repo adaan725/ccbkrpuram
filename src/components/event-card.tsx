@@ -18,7 +18,7 @@ export function EventCard({ event, index = 0 }: { event: FestEvent; index?: numb
         </div>
       )}
       <div className="flex items-center justify-between">
-        <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-primary">
+        <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-coral">
           {CATEGORY_LABEL[event.category]}
         </span>
         {!event.registration_open ? (
@@ -31,14 +31,14 @@ export function EventCard({ event, index = 0 }: { event: FestEvent; index?: numb
       <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{event.description}</p>
       {event.coordinator_name && (
         <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
-          <UserRound className="h-3.5 w-3.5 shrink-0 text-primary" />
+          <UserRound className="h-3.5 w-3.5 shrink-0 text-coral" />
           <span className="font-medium text-foreground/80">{event.coordinator_name}</span>
           {event.coordinator_contact && <span>· {event.coordinator_contact}</span>}
         </p>
       )}
       {event.rules && (
         <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
-          <ScrollText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+          <ScrollText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-coral" />
           <span className="line-clamp-2">{event.rules}</span>
         </p>
       )}
@@ -52,7 +52,7 @@ export function EventCard({ event, index = 0 }: { event: FestEvent; index?: numb
           {participantLabel(event)}
         </p>
       </div>
-      <span className="mt-4 flex items-center gap-1 text-sm font-semibold text-primary">
+      <span className="mt-4 flex items-center gap-1 text-sm font-semibold text-coral">
         {event.registration_open ? "Register" : "View details"}
         <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
       </span>

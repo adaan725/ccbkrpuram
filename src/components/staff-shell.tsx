@@ -59,7 +59,7 @@ export function StaffShell({ need, children }: { need: ("admin" | "volunteer")[]
       </header>
       <main className="mx-auto max-w-7xl px-4 py-6">
         {roles.isLoading ? (
-          <div className="grid min-h-[50vh] place-items-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+          <div className="grid min-h-[50vh] place-items-center"><Loader2 className="h-8 w-8 animate-spin text-coral" /></div>
         ) : !allowed ? (
           <div className="mx-auto max-w-md py-20 text-center">
             <ShieldAlert className="mx-auto h-10 w-10 text-warning" />

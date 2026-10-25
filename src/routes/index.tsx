@@ -31,14 +31,14 @@ function Home() {
         <div className="absolute inset-0 -z-10 bg-hero-fade" />
         <div className="absolute left-1/2 top-1/3 -z-10 h-96 w-96 -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" />
         <div className="mx-auto flex min-h-[80vh] max-w-6xl flex-col justify-end px-4 pb-16">
-          <p className="animate-rise text-sm font-semibold uppercase tracking-[0.3em] text-primary">{s.college_name} presents</p>
+          <p className="animate-rise text-sm font-semibold uppercase tracking-[0.3em] text-coral">{s.college_name} presents</p>
           <h1 className="mt-4 animate-rise text-5xl font-extrabold leading-[0.95] sm:text-7xl md:text-8xl" style={{ animationDelay: "80ms" }}>
             {s.fest_name}
           </h1>
           <p className="mt-4 max-w-xl animate-rise text-lg text-foreground/80 sm:text-xl" style={{ animationDelay: "160ms" }}>{s.tagline}</p>
           <div className="mt-6 flex flex-wrap gap-3 animate-rise text-sm" style={{ animationDelay: "220ms" }}>
-            <span className="flex items-center gap-2 rounded-full border border-border bg-background/60 px-4 py-2 backdrop-blur"><CalendarDays className="h-4 w-4 text-primary" />{s.event_dates}</span>
-            <span className="flex items-center gap-2 rounded-full border border-border bg-background/60 px-4 py-2 backdrop-blur"><MapPin className="h-4 w-4 text-primary" />{s.venue}</span>
+            <span className="flex items-center gap-2 rounded-full border border-border bg-background/60 px-4 py-2 backdrop-blur"><CalendarDays className="h-4 w-4 text-coral" />{s.event_dates}</span>
+            <span className="flex items-center gap-2 rounded-full border border-border bg-background/60 px-4 py-2 backdrop-blur"><MapPin className="h-4 w-4 text-coral" />{s.venue}</span>
           </div>
           <div className="mt-8 flex flex-wrap gap-3 animate-rise" style={{ animationDelay: "280ms" }}>
             <Button asChild variant="hero" size="lg"><Link to="/events">Register now</Link></Button>
@@ -56,7 +56,7 @@ function Home() {
           ].map((x, i) => (
             <div key={x.t} className="rounded-2xl border border-border bg-card p-6">
               <span className="font-display text-sm text-muted-foreground">0{i + 1}</span>
-              <x.icon className="mt-3 h-6 w-6 text-primary" />
+              <x.icon className="mt-3 h-6 w-6 text-coral" />
               <h3 className="mt-3 text-lg font-bold">{x.t}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{x.d}</p>
             </div>
