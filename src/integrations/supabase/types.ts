@@ -101,6 +101,7 @@ export type Database = {
           slug: string
           sort_order: number
           updated_at: string
+          whatsapp_group_url: string | null
         }
         Insert: {
           allow_duplicate?: boolean
@@ -126,6 +127,7 @@ export type Database = {
           slug: string
           sort_order?: number
           updated_at?: string
+          whatsapp_group_url?: string | null
         }
         Update: {
           allow_duplicate?: boolean
@@ -151,6 +153,7 @@ export type Database = {
           slug?: string
           sort_order?: number
           updated_at?: string
+          whatsapp_group_url?: string | null
         }
         Relationships: []
       }
