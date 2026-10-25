@@ -82,7 +82,7 @@
   --muted-foreground: color-mix(in oklab, var(--inara-starlight-white) 75%, var(--inara-aurora-lavender));
   --accent: var(--inara-aurora-lavender);
   --accent-foreground: var(--inara-navy);
-  --coral: var(--inara-aurora-lavender);
+  --coral: color-mix(in oklab, var(--inara-aurora-lavender) 55%, var(--inara-starlight-white));
   --overlay: var(--inara-navy);
   /* Semantic status exceptions: never used as general theme surfaces. */
   --destructive: oklch(0.62 0.22 25);
@@ -91,8 +91,8 @@
   --success-foreground: var(--inara-navy);
   --warning: oklch(0.82 0.15 85);
   --warning-foreground: var(--inara-navy);
-  --border: color-mix(in oklab, var(--inara-neon-magenta) 28%, var(--inara-cosmic-purple));
-  --input: color-mix(in oklab, var(--inara-neon-magenta) 45%, var(--inara-cosmic-purple));
+  --border: color-mix(in oklab, var(--inara-aurora-lavender) 32%, var(--inara-cosmic-purple));
+  --input: color-mix(in oklab, var(--inara-aurora-lavender) 58%, var(--inara-cosmic-purple));
   --ring: var(--inara-neon-magenta);
   --chart-1: var(--inara-neon-cyan);
   --chart-2: var(--inara-aurora-lavender);
