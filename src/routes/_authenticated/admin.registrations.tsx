@@ -54,14 +54,14 @@ function Regs() {
   return <div className="space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-3xl font-bold">Event registration sheets</h1>
-      <Button variant="outline" disabled={!q.data || !events.length} onClick={() => exportSheets(true)}><Download />All event sheets</Button>
+      <Button variant="outline" disabled={!q.data || !events.length || exporting !== null} onClick={() => exportSheets(true)}>{exporting === "all" ? <Loader2 className="animate-spin" /> : <Download />}All event sheets</Button>
     </div>
     <div role="tablist" aria-label="Event sheets" className="flex gap-2 overflow-x-auto border-b border-border pb-3">
       {[{ id: "ALL", name: "All events" }, ...events].map((event) => <Button role="tab" aria-selected={eventId === event.id} key={event.id} variant={eventId === event.id ? "default" : "outline"} className="shrink-0" onClick={() => setEventId(event.id)}>{event.name} <span className="text-xs">({(q.data ?? []).filter((r) => event.id === "ALL" || r.event_id === event.id).length})</span></Button>)}
     </div>
     <div className="flex flex-wrap justify-between gap-3">
       <Input aria-label="Search registrations" placeholder="Search name, ID, USN" value={search} onChange={(e) => setSearch(e.target.value)} className="w-full sm:w-72" />
-      <Button variant="outline" disabled={!q.data || !events.length} onClick={() => exportSheets(false)}><Download />Download sheet</Button>
+      <Button variant="outline" disabled={!q.data || !events.length || exporting !== null} onClick={() => exportSheets(false)}>{exporting === "one" ? <Loader2 className="animate-spin" /> : <Download />}Download sheet</Button>
     </div>
     {q.isLoading || fest.isLoading ? <Loader2 className="mx-auto mt-16 h-8 w-8 animate-spin text-coral" /> : q.error || fest.error ? <p className="text-destructive">Could not load registration sheets. Please refresh.</p> : <div className="overflow-x-auto rounded-lg border border-border">
       <table className="w-full min-w-[850px] text-sm">
