@@ -8,7 +8,9 @@ export function FestMark({ name, logo }: { name: string; logo?: string | null | 
   if (logo) {
     return (
       <span className="flex items-center">
-        <img src={logo} alt={name} className="h-11 w-auto object-contain" />
+        <span className="grid h-11 place-items-center rounded-xl bg-ink px-3 py-1.5 ring-1 ring-border">
+          <img src={logo} alt={name} className="h-8 w-auto object-contain" />
+        </span>
       </span>
     );
   }
@@ -51,7 +53,7 @@ export function SiteFooter() {
   const { data } = useQuery(festQuery);
   const s = data?.settings;
   return (
-    <footer className="no-print mt-24 border-t border-border bg-card/40">
+    <footer className="no-print mt-24 border-t border-border bg-muted">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-4">
         <div className="md:col-span-2">
           <FestMark name={s?.fest_name ?? "INARA"} logo={s?.logo_url} />

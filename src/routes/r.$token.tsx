@@ -212,13 +212,13 @@ function PaymentForm({ d, token }: { d: Data; token: string }) {
       <h2 className="text-2xl font-bold">Pay by UPI</h2>
       <p className="mt-1 text-sm text-muted-foreground">Pay the <b className="text-foreground">exact amount</b> shown. Any other amount will be rejected.</p>
       <div className="mt-5 grid gap-6 sm:grid-cols-[auto_1fr] sm:items-center">
-        <div className="mx-auto rounded-xl bg-foreground p-3">
+        <div className="mx-auto rounded-xl bg-tile p-3">
           {s.payment_qr_url ? (
             <img src={s.payment_qr_url} alt="UPI payment QR" width={200} height={200} className="h-[200px] w-[200px] object-contain" />
           ) : upiConfigured ? (
             <QrImage value={upiLink} size={200} />
           ) : (
-            <div className="grid h-[200px] w-[200px] place-items-center text-center text-xs text-background">Payment QR not configured yet</div>
+            <div className="grid h-[200px] w-[200px] place-items-center text-center text-xs text-ink">Payment QR not configured yet</div>
           )}
         </div>
         <div className="space-y-4">
@@ -229,7 +229,7 @@ function PaymentForm({ d, token }: { d: Data; token: string }) {
           <div>
             <p className="text-xs text-muted-foreground">Official UPI ID · {s.upi_payee_name}</p>
             <div className="mt-1 flex items-center gap-2">
-              <code className="rounded-md bg-secondary px-3 py-2 text-sm">{s.upi_id}</code>
+              <code className="rounded-md bg-secondary px-3 py-2 text-sm text-secondary-foreground">{s.upi_id}</code>
               <Button type="button" size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(s.upi_id); toast.success("UPI ID copied"); }}>
                 <Copy />Copy
               </Button>
@@ -297,10 +297,10 @@ function TicketView({ d }: { d: Data }) {
             {d.members.length > 0 && (
               <div className="text-sm"><p className="text-xs text-muted-foreground">Team members</p><p>{[r.leader_name, ...d.members.map((m) => m.name)].join(", ")}</p></div>
             )}
-            {ev.instructions && <p className="rounded-lg bg-secondary p-3 text-xs text-muted-foreground">{ev.instructions}</p>}
+            {ev.instructions && <p className="rounded-lg bg-secondary p-3 text-xs text-secondary-foreground">{ev.instructions}</p>}
           </div>
           <div className="flex flex-col items-center gap-2">
-            <div className="rounded-xl bg-foreground p-3"><QrImage value={t.token} size={200} /></div>
+            <div className="rounded-xl bg-tile p-3"><QrImage value={t.token} size={200} /></div>
             {t.checked_in_at ? (
               <p className="text-xs font-semibold text-warning">Checked in {new Date(t.checked_in_at).toLocaleString()}</p>
             ) : (

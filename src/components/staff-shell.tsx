@@ -48,8 +48,12 @@ export function StaffShell({ need, children }: { need: ("admin" | "volunteer")[]
           <Link to="/"><FestMark name={fest?.fest_name ?? "Staff"} logo={fest?.logo_url} /></Link>
           <nav className="-mx-2 flex flex-1 gap-1 overflow-x-auto px-2 text-sm">
             {links.map((l) => (
-              <Link key={l.to} to={l.to} activeOptions={{ exact: true }} className="shrink-0 rounded-md px-3 py-1.5 text-muted-foreground hover:text-foreground" activeProps={{ className: "bg-secondary text-foreground" }}>
-                {l.label}
+              <Link key={l.to} to={l.to} activeOptions={{ exact: true }} className="shrink-0 rounded-md">
+                {({ isActive }) => (
+                  <span className={"block rounded-md px-3 py-1.5 " + (isActive ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:text-foreground")}>
+                    {l.label}
+                  </span>
+                )}
               </Link>
             ))}
           </nav>

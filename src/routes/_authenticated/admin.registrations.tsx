@@ -58,7 +58,7 @@ function Regs() {
     </div>
     {q.isLoading || fest.isLoading ? <Loader2 className="mx-auto mt-16 h-8 w-8 animate-spin text-coral" /> : q.error || fest.error ? <p className="text-destructive">Could not load registration sheets. Please refresh.</p> : <div className="overflow-x-auto rounded-lg border border-border">
       <table className="w-full min-w-[850px] text-sm">
-        <thead className="bg-secondary text-left text-xs text-muted-foreground"><tr>{["ID", "Event", "Name", "Team", "Amount", "Status", "Student ID", "Created"].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr></thead>
+        <thead className="bg-muted text-left text-xs text-muted-foreground"><tr>{["ID", "Event", "Name", "Team", "Amount", "Status", "Student ID", "Created"].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr></thead>
         <tbody>{rows.map((r) => <tr key={r.ref} className="border-t border-border">
           <td className="px-3 py-2 font-mono text-xs">{r.ref}</td><td className="px-3 py-2">{events.find((e) => e.id === r.event_id)?.name}</td>
           <td className="px-3 py-2"><p>{r.leader_name}</p><p className="text-xs text-muted-foreground">{r.usn} · {r.email}</p></td>

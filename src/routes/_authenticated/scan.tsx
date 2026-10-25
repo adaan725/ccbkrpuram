@@ -155,7 +155,7 @@ function Scanner() {
         {!camOn && <div className="grid h-56 place-items-center text-sm text-muted-foreground"><Camera className="h-10 w-10" /></div>}
         <div className="p-3">
           {camOn ? <Button variant="outline" className="w-full" onClick={stopCam}><CameraOff />Stop camera</Button> : <Button variant="hero" className="w-full" onClick={startCam}>{starting ? <Loader2 className="animate-spin" /> : <Camera />}Start camera</Button>}
-          <label className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-input px-3 py-2 text-sm hover:bg-secondary">
+          <label className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-input px-3 py-2 text-sm hover:bg-muted">
             Scan from photo
             <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) scanPhoto(f); }} />
           </label>

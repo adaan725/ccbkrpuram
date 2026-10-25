@@ -35,6 +35,9 @@
   --color-warning-foreground: var(--warning-foreground);
   --color-coral: var(--coral);
   --color-overlay: var(--overlay);
+  --color-ink: var(--inara-navy);
+  --color-tile: var(--inara-starlight-white);
+
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -68,61 +71,62 @@
   --inara-aurora-lavender: #CC71EE;
   --inara-starlight-white: #EDEEF9;
   --radius: 0.9rem;
-  --background: var(--inara-navy);
-  --foreground: var(--inara-starlight-white);
+  /* Starlight page: deep navy ink on a near-white cosmic wash. */
+  --background: var(--inara-starlight-white);
+  --foreground: var(--inara-navy);
   --card: var(--inara-royal-blue);
   --card-foreground: var(--inara-starlight-white);
-  --popover: color-mix(in oklab, var(--inara-royal-blue) 85%, var(--inara-navy));
-  --popover-foreground: var(--inara-starlight-white);
-  --primary: var(--inara-neon-cyan);
-  --primary-foreground: var(--inara-navy);
-  --secondary: var(--inara-electric-violet);
+  --popover: color-mix(in oklab, white 65%, var(--inara-starlight-white));
+  --popover-foreground: var(--inara-navy);
+  --primary: var(--inara-neon-magenta);
+  --primary-foreground: var(--inara-starlight-white);
+  --secondary: var(--inara-electric-blue);
   --secondary-foreground: var(--inara-starlight-white);
-  --muted: color-mix(in oklab, var(--inara-royal-blue) 65%, var(--inara-navy));
-  --muted-foreground: color-mix(in oklab, var(--inara-starlight-white) 75%, var(--inara-aurora-lavender));
-  --accent: var(--inara-aurora-lavender);
+  --muted: color-mix(in oklab, var(--inara-navy) 9%, var(--inara-starlight-white));
+  --muted-foreground: color-mix(in oklab, var(--inara-navy) 78%, var(--inara-aurora-lavender));
+  --accent: var(--inara-neon-cyan);
   --accent-foreground: var(--inara-navy);
-  --coral: color-mix(in oklab, var(--inara-aurora-lavender) 55%, var(--inara-starlight-white));
+  --coral: var(--inara-neon-magenta);
   --overlay: var(--inara-navy);
   /* Semantic status exceptions: never used as general theme surfaces. */
-  --destructive: oklch(0.62 0.22 25);
+  --destructive: oklch(0.55 0.21 25);
   --destructive-foreground: var(--inara-starlight-white);
-  --success: oklch(0.74 0.17 155);
-  --success-foreground: var(--inara-navy);
-  --warning: oklch(0.82 0.15 85);
-  --warning-foreground: var(--inara-navy);
-  --border: color-mix(in oklab, var(--inara-neon-cyan) 55%, var(--inara-royal-blue));
-  --input: color-mix(in oklab, var(--inara-neon-cyan) 80%, var(--inara-royal-blue));
-  --ring: var(--inara-neon-cyan);
-  --chart-1: var(--inara-neon-cyan);
-  --chart-2: var(--inara-aurora-lavender);
-  --chart-3: var(--inara-electric-blue);
+  --success: oklch(0.50 0.15 155);
+  --success-foreground: var(--inara-starlight-white);
+  --warning: oklch(0.52 0.13 70);
+  --warning-foreground: var(--inara-starlight-white);
+  --border: color-mix(in oklab, var(--inara-navy) 16%, var(--inara-starlight-white));
+  --input: color-mix(in oklab, var(--inara-electric-blue) 60%, var(--inara-starlight-white));
+  --ring: var(--inara-neon-magenta);
+  --chart-1: var(--inara-electric-blue);
+  --chart-2: var(--inara-electric-violet);
+  --chart-3: var(--inara-neon-cyan);
   --chart-4: var(--inara-neon-magenta);
-  --chart-5: var(--inara-starlight-white);
-  --sidebar: var(--inara-royal-blue);
-  --sidebar-foreground: var(--inara-starlight-white);
-  --sidebar-primary: var(--inara-neon-cyan);
-  --sidebar-primary-foreground: var(--inara-navy);
+  --chart-5: var(--inara-aurora-lavender);
+  --sidebar: var(--inara-starlight-white);
+  --sidebar-foreground: var(--inara-navy);
+  --sidebar-primary: var(--inara-neon-magenta);
+  --sidebar-primary-foreground: var(--inara-starlight-white);
   --sidebar-accent: var(--inara-aurora-lavender);
   --sidebar-accent-foreground: var(--inara-navy);
   --sidebar-border: var(--border);
-  --sidebar-ring: var(--inara-neon-cyan);
+  --sidebar-ring: var(--inara-neon-magenta);
 
   --gradient-cyan-blue: linear-gradient(90deg, var(--inara-neon-cyan), var(--inara-electric-blue));
   --gradient-blue-violet: linear-gradient(90deg, var(--inara-electric-blue), var(--inara-electric-violet));
   --gradient-violet-magenta: linear-gradient(90deg, var(--inara-electric-violet), var(--inara-neon-magenta));
   --gradient-cyan-magenta: linear-gradient(90deg, var(--inara-neon-cyan), var(--inara-neon-magenta));
-  --gradient-spotlight: linear-gradient(90deg, var(--inara-starlight-white), var(--inara-aurora-lavender), color-mix(in oklab, var(--inara-aurora-lavender) 55%, var(--inara-starlight-white)));
-  --gradient-hero-fade: linear-gradient(180deg, color-mix(in oklab, var(--inara-navy) 30%, transparent) 0%, color-mix(in oklab, var(--inara-navy) 80%, transparent) 60%, var(--background) 100%);
-  --shadow-glow: 0 12px 32px -16px color-mix(in oklab, var(--inara-neon-cyan) 35%, transparent);
-  --shadow-card: 0 10px 30px -15px color-mix(in oklab, var(--inara-navy) 70%, transparent);
+  --gradient-spotlight: linear-gradient(90deg, var(--inara-navy), var(--inara-electric-violet), var(--inara-neon-magenta));
+  --gradient-hero-fade: linear-gradient(180deg, color-mix(in oklab, var(--inara-navy) 35%, transparent) 0%, color-mix(in oklab, var(--inara-navy) 12%, transparent) 45%, var(--inara-navy) 100%);
+  --shadow-glow: 0 12px 32px -14px color-mix(in oklab, var(--inara-neon-magenta) 55%, transparent);
+  --shadow-card: 0 14px 34px -18px color-mix(in oklab, var(--inara-navy) 55%, transparent);
 }
 
 @layer base {
   * {
     border-color: var(--color-border);
   }
-  html { color-scheme: dark; }
+  html { color-scheme: light; }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
@@ -132,6 +136,29 @@
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
     letter-spacing: -0.02em;
+  }
+}
+
+/* Royal-blue panels and the hero band keep the light-on-dark treatment. */
+@layer base {
+  .bg-card, .surface-dark {
+    --background: var(--inara-navy);
+    --foreground: var(--inara-starlight-white);
+    /* Cards paint their own ink so nested text inherits light-on-dark. */
+    color: var(--foreground);
+    --muted: color-mix(in oklab, var(--inara-navy) 40%, var(--card));
+    --muted-foreground: color-mix(in oklab, var(--inara-starlight-white) 75%, var(--inara-aurora-lavender));
+    --coral: var(--inara-neon-cyan);
+    --primary: var(--inara-neon-cyan);
+    --primary-foreground: var(--inara-navy);
+    --secondary: var(--inara-aurora-lavender);
+    --secondary-foreground: var(--inara-navy);
+    --border: color-mix(in oklab, var(--inara-neon-cyan) 60%, var(--card));
+    --input: color-mix(in oklab, var(--inara-neon-cyan) 90%, var(--card));
+    --ring: var(--inara-neon-cyan);
+    --destructive: oklch(0.72 0.19 25);
+    --success: oklch(0.78 0.15 155);
+    --warning: oklch(0.83 0.14 85);
   }
 }
 
