@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Loader2, LogOut, ShieldAlert } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getMyRoles } from "@/fns/admin.functions";
+import { festQuery } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 import { FestMark } from "@/components/site-chrome";
 
