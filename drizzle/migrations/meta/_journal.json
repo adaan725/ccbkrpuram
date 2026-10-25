@@ -43,6 +43,13 @@
       "when": 1792861072949,
       "tag": "0005_lock_events_settings_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1792904922142,
+      "tag": "0006_add_event_coordinator",
+      "breakpoints": true
     }
   ]
 }

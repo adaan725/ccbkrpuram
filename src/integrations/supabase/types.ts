@@ -78,6 +78,8 @@ export type Database = {
           allow_duplicate: boolean
           capacity: number | null
           category: Database["public"]["Enums"]["event_category"]
+          coordinator_contact: string
+          coordinator_name: string
           description: string
           fee_amount: number
           fee_unit: Database["public"]["Enums"]["fee_unit"]
@@ -99,6 +101,8 @@ export type Database = {
           allow_duplicate?: boolean
           capacity?: number | null
           category: Database["public"]["Enums"]["event_category"]
+          coordinator_contact?: string
+          coordinator_name?: string
           description?: string
           fee_amount: number
           fee_unit: Database["public"]["Enums"]["fee_unit"]
@@ -120,6 +124,8 @@ export type Database = {
           allow_duplicate?: boolean
           capacity?: number | null
           category?: Database["public"]["Enums"]["event_category"]
+          coordinator_contact?: string
+          coordinator_name?: string
           description?: string
           fee_amount?: number
           fee_unit?: Database["public"]["Enums"]["fee_unit"]
