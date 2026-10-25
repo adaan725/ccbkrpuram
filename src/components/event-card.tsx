@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Users, ArrowRight, AlertCircle } from "lucide-react";
+import { Users, ArrowRight, AlertCircle, UserRound, ScrollText } from "lucide-react";
 import { feeLabel, participantLabel } from "@/lib/fees";
 import { CATEGORY_LABEL, type FestEvent } from "@/lib/queries";
 
@@ -23,6 +23,19 @@ export function EventCard({ event, index = 0 }: { event: FestEvent; index?: numb
       </div>
       <h3 className="mt-4 text-xl font-bold">{event.name}</h3>
       <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{event.description}</p>
+      {event.coordinator_name && (
+        <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <UserRound className="h-3.5 w-3.5 shrink-0 text-primary" />
+          <span className="font-medium text-foreground/80">{event.coordinator_name}</span>
+          {event.coordinator_contact && <span>· {event.coordinator_contact}</span>}
+        </p>
+      )}
+      {event.rules && (
+        <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
+          <ScrollText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+          <span className="line-clamp-2">{event.rules}</span>
+        </p>
+      )}
       <div className="mt-5 flex items-end justify-between">
         <div>
           <p className="font-display text-2xl font-bold text-spotlight">{feeLabel(event).split(" ")[0]}</p>

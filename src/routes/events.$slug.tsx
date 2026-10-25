@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Loader2, Users, Info, Minus, Plus, UserRound } from "lucide-react";
+import { ArrowLeft, Loader2, Users, Info, Minus, Plus, UserRound, ScrollText } from "lucide-react";
 import { festQuery, CATEGORY_LABEL } from "@/lib/queries";
 import { PublicLayout } from "@/components/site-chrome";
 import { calculateFee, feeLabel, formatINR, participantLabel } from "@/lib/fees";
@@ -138,6 +138,15 @@ function EventRegistration({ ev, slug }: { ev: Awaited<ReturnType<typeof import(
             </div>
             {ev.instructions && (
               <div className="flex gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm"><Info className="h-4 w-4 shrink-0 text-primary" /><p>{ev.instructions}</p></div>
+            )}
+            {ev.rules && (
+              <div className="flex gap-3 rounded-xl border border-border bg-card p-4 text-sm">
+                <ScrollText className="h-4 w-4 shrink-0 text-primary" />
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Rules &amp; regulations</p>
+                  <p className="mt-1 whitespace-pre-line">{ev.rules}</p>
+                </div>
+              </div>
             )}
             {ev.coordinator_name && (
               <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 text-sm">
