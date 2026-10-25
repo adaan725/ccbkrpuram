@@ -113,7 +113,7 @@ function Payments() {
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-border">
           <table className="w-full min-w-[900px] text-sm">
-            <thead className="bg-secondary text-left text-xs text-muted-foreground">
+            <thead className="bg-muted text-left text-xs text-muted-foreground">
               <tr>{["Reg ID", "Student", "Event", "Team", "Expected", "UTR", "Screening", "Proof", "Submitted", ""].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr>
             </thead>
             <tbody>
