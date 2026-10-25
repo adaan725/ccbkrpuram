@@ -82,7 +82,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Register for college fest events, pay via UPI and get your QR entry ticket." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#0f1d24" },
+      { name: "theme-color", content: "#090832" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
