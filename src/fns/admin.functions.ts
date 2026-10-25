@@ -209,6 +209,7 @@ const eventUpdate = z.object({
   registration_open: z.boolean(),
   requires_gender: z.boolean(),
   needs_confirmation: z.boolean(),
+  multi_day: z.boolean().default(false),
   capacity: z.number().int().min(1).max(10000).nullable(),
   coordinator_name: z.string().trim().max(80).default(""),
   coordinator_contact: z.string().trim().max(120).default(""),
