@@ -9,12 +9,12 @@ export function EventCard({ event, index = 0 }: { event: FestEvent; index?: numb
     <Link
       to="/events/$slug"
       params={{ slug: event.slug }}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card transition-all hover:-translate-y-1 hover:border-primary/60 animate-rise"
+      className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card p-5 shadow-card transition-colors hover:border-primary/50 animate-rise"
       style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }}
     >
       {getEventImage(event.slug) && (
         <div className="-mx-5 -mt-5 mb-5 aspect-[16/10] overflow-hidden bg-muted">
-          <img src={getEventImage(event.slug)} alt={`${event.name} event illustration`} width={512} height={512} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
+          <img src={getEventImage(event.slug)} alt={`${event.name} event illustration`} width={512} height={512} loading="lazy" className="h-full w-full object-cover" />
         </div>
       )}
       <div className="flex items-center justify-between">

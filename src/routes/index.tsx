@@ -26,23 +26,23 @@ function Home() {
   const cats = Object.keys(CATEGORY_LABEL);
   return (
     <PublicLayout>
-      <section className="surface-dark relative isolate -mt-16 min-h-[92vh] overflow-hidden pt-16">
-        <img src={hero} alt="" width={1920} height={1088} className="absolute inset-0 -z-20 h-full w-full object-cover" />
+      <section className="relative isolate -mt-16 overflow-hidden pt-16">
+        <img src={hero} alt="" width={1920} height={1088} className="absolute inset-0 -z-20 h-full w-full object-cover opacity-40" />
         <div className="absolute inset-0 -z-10 bg-hero-fade" />
-        <div className="absolute left-1/2 top-1/3 -z-10 h-96 w-96 -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" />
-        <div className="mx-auto flex min-h-[80vh] max-w-6xl flex-col justify-end px-4 pb-16">
+        <div className="absolute left-1/2 top-1/3 -z-10 h-80 w-80 -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" />
+        <div className="mx-auto flex min-h-[70vh] max-w-6xl flex-col justify-end px-4 pb-16 pt-24">
           <p className="animate-rise text-sm font-semibold uppercase tracking-[0.3em] text-coral">{s.college_name} presents</p>
-          <h1 className="mt-4 animate-rise text-5xl font-extrabold leading-[0.95] sm:text-7xl md:text-8xl" style={{ animationDelay: "80ms" }}>
+          <h1 className="mt-4 animate-rise text-4xl font-extrabold leading-[1.02] sm:text-6xl" style={{ animationDelay: "80ms" }}>
             {s.fest_name}
           </h1>
-          <p className="mt-4 max-w-xl animate-rise text-lg text-foreground/80 sm:text-xl" style={{ animationDelay: "160ms" }}>{s.tagline}</p>
+          <p className="mt-4 max-w-xl animate-rise text-lg text-muted-foreground sm:text-xl" style={{ animationDelay: "160ms" }}>{s.tagline}</p>
           <div className="mt-6 flex flex-wrap gap-3 animate-rise text-sm" style={{ animationDelay: "220ms" }}>
-            <span className="flex items-center gap-2 rounded-full border border-border bg-background/60 px-4 py-2 backdrop-blur"><CalendarDays className="h-4 w-4 text-coral" />{s.event_dates}</span>
-            <span className="flex items-center gap-2 rounded-full border border-border bg-background/60 px-4 py-2 backdrop-blur"><MapPin className="h-4 w-4 text-coral" />{s.venue}</span>
+            <span className="flex items-center gap-2 rounded-md border border-border bg-card px-4 py-2"><CalendarDays className="h-4 w-4 text-coral" />{s.event_dates}</span>
+            <span className="flex items-center gap-2 rounded-md border border-border bg-card px-4 py-2"><MapPin className="h-4 w-4 text-coral" />{s.venue}</span>
           </div>
           <div className="mt-8 flex flex-wrap gap-3 animate-rise" style={{ animationDelay: "280ms" }}>
             <Button asChild variant="hero" size="lg"><Link to="/events">Register now</Link></Button>
-            <Button asChild variant="outline" size="lg" className="rounded-full bg-background/40 backdrop-blur"><Link to="/lookup">Check my status</Link></Button>
+            <Button asChild variant="outline" size="lg"><Link to="/lookup">Check my status</Link></Button>
           </div>
         </div>
       </section>
