@@ -179,8 +179,21 @@ function Scanner() {
         <Button type="submit" disabled={busy}>{busy ? <Loader2 className="animate-spin" /> : "Check"}</Button>
       </form>
 
+      {tick && (
+        <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center" aria-hidden="true">
+          <div className="flex flex-col items-center">
+            <div className="tick-pop grid h-32 w-32 place-items-center rounded-full border-4 border-success bg-success/20 shadow-card backdrop-blur-sm">
+              <svg viewBox="0 0 52 52" className="h-20 w-20 text-success">
+                <path d="M14 27l8 8 16-16" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" className="tick-draw" />
+              </svg>
+            </div>
+            <p className="tick-label mt-4 font-display text-2xl font-bold text-success">Ticket verified</p>
+          </div>
+        </div>
+      )}
+
       {result && st && (
-        <div className={cn("rounded-2xl border-2 p-5", st.cls)} role="status" aria-live="assertive">
+        <div className={cn("animate-rise rounded-2xl border-2 p-5", st.cls)} role="status" aria-live="assertive">
           <p className="flex items-center gap-2 font-display text-2xl font-bold"><st.icon className="h-7 w-7" />{st.label}</p>
           {result.event && (
             <dl className="mt-4 grid grid-cols-2 gap-2 text-sm text-foreground">
