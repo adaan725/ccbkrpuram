@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Copy, Loader2, Upload, Clock, XCircle, CheckCircle2, Printer, AlertTriangle, Bookmark, MessageCircle, ExternalLink, Download } from "lucide-react";
 import { getRegistrationByToken } from "@/fns/public.functions";
@@ -8,8 +8,6 @@ import { PublicLayout, FestMark } from "@/components/site-chrome";
 import { StatusBadge } from "@/components/status-badge";
 import { QrImage } from "@/components/qr-image";
 import { formatINR } from "@/lib/fees";
-import { buildTicketPdf } from "@/lib/ticket-pdf";
-import { deliverFile } from "@/lib/download";
 import { ALLOWED_PROOF_TYPES, MAX_PROOF_BYTES, utrSchema, validateStudentId } from "@/lib/registration-schema";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
