@@ -53,7 +53,7 @@ export function SiteFooter() {
   const { data } = useQuery(festQuery);
   const s = data?.settings;
   return (
-    <footer className="no-print mt-24 border-t border-border bg-card/40">
+    <footer className="no-print mt-24 border-t border-border bg-muted">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-4">
         <div className="md:col-span-2">
           <FestMark name={s?.fest_name ?? "INARA"} logo={s?.logo_url} />

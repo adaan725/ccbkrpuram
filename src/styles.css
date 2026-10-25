@@ -83,7 +83,7 @@
   --secondary: var(--inara-electric-blue);
   --secondary-foreground: var(--inara-starlight-white);
   --muted: color-mix(in oklab, var(--inara-navy) 9%, var(--inara-starlight-white));
-  --muted-foreground: color-mix(in oklab, var(--inara-navy) 62%, var(--inara-aurora-lavender));
+  --muted-foreground: color-mix(in oklab, var(--inara-navy) 78%, var(--inara-aurora-lavender));
   --accent: var(--inara-neon-cyan);
   --accent-foreground: var(--inara-navy);
   --coral: var(--inara-neon-magenta);
@@ -153,8 +153,8 @@
     --primary-foreground: var(--inara-navy);
     --secondary: var(--inara-aurora-lavender);
     --secondary-foreground: var(--inara-navy);
-    --border: color-mix(in oklab, var(--inara-neon-cyan) 45%, var(--card));
-    --input: color-mix(in oklab, var(--inara-neon-cyan) 70%, var(--card));
+    --border: color-mix(in oklab, var(--inara-neon-cyan) 60%, var(--card));
+    --input: color-mix(in oklab, var(--inara-neon-cyan) 90%, var(--card));
     --ring: var(--inara-neon-cyan);
     --destructive: oklch(0.72 0.19 25);
     --success: oklch(0.78 0.15 155);
