@@ -212,6 +212,7 @@ const eventUpdate = z.object({
   capacity: z.number().int().min(1).max(10000).nullable(),
   coordinator_name: z.string().trim().max(80).default(""),
   coordinator_contact: z.string().trim().max(120).default(""),
+  rules: z.string().trim().max(4000).default(""),
 });
 
 export const updateEvent = createServerFn({ method: "POST" })
