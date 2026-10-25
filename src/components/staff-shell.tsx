@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Loader2, LogOut, ShieldAlert } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getMyRoles } from "@/fns/admin.functions";
+import { festQuery } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 import { FestMark } from "@/components/site-chrome";
 
@@ -14,6 +15,7 @@ export function useMyRoles() {
 
 export function StaffShell({ need, children }: { need: ("admin" | "volunteer")[]; children: React.ReactNode }) {
   const roles = useMyRoles();
+  const fest = useQuery(festQuery)?.data?.settings;
   const qc = useQueryClient();
   const nav = useNavigate();
   const isAdmin = roles.data?.roles.includes("admin");
@@ -43,7 +45,7 @@ export function StaffShell({ need, children }: { need: ("admin" | "volunteer")[]
     <div className="min-h-screen">
       <header className="no-print sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4">
-          <Link to="/"><FestMark name="Staff" /></Link>
+          <Link to="/"><FestMark name={fest?.fest_name ?? "Staff"} logo={fest?.logo_url} /></Link>
           <nav className="-mx-2 flex flex-1 gap-1 overflow-x-auto px-2 text-sm">
             {links.map((l) => (
               <Link key={l.to} to={l.to} activeOptions={{ exact: true }} className="shrink-0 rounded-md px-3 py-1.5 text-muted-foreground hover:text-foreground" activeProps={{ className: "bg-secondary text-foreground" }}>
