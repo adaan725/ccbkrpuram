@@ -138,6 +138,16 @@ function Scanner() {
     }
   }, []);
 
+  useEffect(() => {
+    if (result?.status !== "VALID") {
+      setTick(false);
+      return;
+    }
+    setTick(true);
+    const t = setTimeout(() => setTick(false), 2800);
+    return () => clearTimeout(t);
+  }, [result]);
+
   const st = result ? STYLE[result.status] : null;
   return (
     <div className="mx-auto max-w-xl space-y-5">
