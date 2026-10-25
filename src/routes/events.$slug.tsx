@@ -74,6 +74,7 @@ function EventRegistration({ ev, slug, settings }: { ev: Awaited<ReturnType<type
   };
   const total = calculateFee(ev, count);
   const isTeam = count > 1;
+  const upiConfigured = settings.upi_id.trim() !== "" && !settings.upi_id.startsWith("[");
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -235,7 +236,7 @@ function EventRegistration({ ev, slug, settings }: { ev: Awaited<ReturnType<type
                     <p className="mt-1 text-sm text-muted-foreground">
                       Pay the exact amount <b className="text-foreground">{formatINR(total)}</b> to the official UPI ID below, then attach the screenshot and UTR.
                     </p>
-                    {settings.upi_id.startsWith("[") ? (
+                    {!upiConfigured ? (
                       <p className="mt-2 text-sm text-warning">The official UPI ID has not been published yet. Organisers will share it before you pay.</p>
                     ) : (
                       <>
@@ -249,7 +250,7 @@ function EventRegistration({ ev, slug, settings }: { ev: Awaited<ReturnType<type
                       </>
                     )}
                   </div>
-                  {!settings.upi_id.startsWith("[") && (
+                  {upiConfigured && (
                     <div className="mx-auto rounded-lg bg-tile p-2">
                       {settings.payment_qr_url ? (
                         <img src={settings.payment_qr_url} alt="UPI payment QR" width={120} height={120} className="h-[120px] w-[120px] object-contain" />
