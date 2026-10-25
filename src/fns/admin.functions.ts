@@ -210,6 +210,8 @@ const eventUpdate = z.object({
   requires_gender: z.boolean(),
   needs_confirmation: z.boolean(),
   capacity: z.number().int().min(1).max(10000).nullable(),
+  coordinator_name: z.string().trim().max(80).default(""),
+  coordinator_contact: z.string().trim().max(120).default(""),
 });
 
 export const updateEvent = createServerFn({ method: "POST" })
