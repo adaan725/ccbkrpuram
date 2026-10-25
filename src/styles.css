@@ -91,8 +91,8 @@
   --success-foreground: var(--inara-navy);
   --warning: oklch(0.82 0.15 85);
   --warning-foreground: var(--inara-navy);
-  --border: color-mix(in oklab, var(--inara-aurora-lavender) 32%, var(--inara-cosmic-purple));
-  --input: color-mix(in oklab, var(--inara-aurora-lavender) 58%, var(--inara-cosmic-purple));
+  --border: color-mix(in oklab, var(--inara-aurora-lavender) 45%, var(--inara-cosmic-purple));
+  --input: color-mix(in oklab, var(--inara-aurora-lavender) 78%, var(--inara-cosmic-purple));
   --ring: var(--inara-neon-magenta);
   --chart-1: var(--inara-neon-cyan);
   --chart-2: var(--inara-aurora-lavender);
