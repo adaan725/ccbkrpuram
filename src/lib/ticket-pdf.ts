@@ -1,18 +1,20 @@
-// Builds the entry ticket as an A4 PDF in the browser (pdf-lib + qrcode).
+// Builds the entry ticket as an A4 PDF (pdf-lib). Isomorphic: no browser or
+// Node APIs, so it runs in the ticket-pdf server route on the edge runtime.
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 export interface TicketPdfData {
   festName: string;
   dates: string;
   venue: string;
-  logoUrl?: string | null;
+  logoBytes?: Uint8Array | null;
   eventName: string;
   leaderName: string;
   teamName?: string | null;
   ref: string;
   ticketCode: string;
   participants: number;
-  token: string;
+  /** QR module matrix: qrModules.size × qrModules.size, truthy = dark module. */
+  qrModules: { size: number; data: Uint8Array };
   members: string[];
   instructions?: string;
 }
@@ -36,7 +38,7 @@ function wrap(text: string, max: number): string[] {
   return lines;
 }
 
-export async function buildTicketPdf(d: TicketPdfData): Promise<Blob> {
+export async function buildTicketPdf(d: TicketPdfData): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   const page = pdf.addPage([595, 842]); // A4 portrait
   const font = await pdf.embedFont(StandardFonts.Helvetica);
@@ -47,11 +49,9 @@ export async function buildTicketPdf(d: TicketPdfData): Promise<Blob> {
   // Header band
   page.drawRectangle({ x: 0, y: height - 120, width, height: 120, color: NAVY });
   let hx = M;
-  if (d.logoUrl) {
+  if (d.logoBytes?.length) {
     try {
-      const res = await fetch(d.logoUrl);
-      const bytes = new Uint8Array(await res.arrayBuffer());
-      const img = bytes[0] === 0x89 ? await pdf.embedPng(bytes) : await pdf.embedJpg(bytes);
+      const img = d.logoBytes[0] === 0x89 ? await pdf.embedPng(d.logoBytes) : await pdf.embedJpg(d.logoBytes);
       const s = 56 / img.height;
       page.drawImage(img, { x: M, y: height - 92, width: img.width * s, height: 56 });
       hx = M + img.width * s + 14;
@@ -92,15 +92,26 @@ export async function buildTicketPdf(d: TicketPdfData): Promise<Blob> {
     }
   }
 
-  // QR code
-  const QR = await import("qrcode");
-  const dataUrl = await QR.toDataURL(d.token, { width: 480, margin: 1, errorCorrectionLevel: "M" });
-  const qr = await pdf.embedPng(dataUrl);
+  // QR code drawn as vector modules (no PNG encoder needed on the edge runtime)
   const qrSize = 170;
   const qrX = width - M - qrSize;
   const qrY = height - 160 - qrSize;
   page.drawRectangle({ x: qrX - 10, y: qrY - 10, width: qrSize + 20, height: qrSize + 20, borderColor: LINE, borderWidth: 1 });
-  page.drawImage(qr, { x: qrX, y: qrY, width: qrSize, height: qrSize });
+  page.drawRectangle({ x: qrX, y: qrY, width: qrSize, height: qrSize, color: rgb(1, 1, 1) });
+  const cell = qrSize / d.qrModules.size;
+  for (let row = 0; row < d.qrModules.size; row++) {
+    for (let col = 0; col < d.qrModules.size; col++) {
+      if (d.qrModules.data[row * d.qrModules.size + col]) {
+        page.drawRectangle({
+          x: qrX + col * cell,
+          y: qrY + qrSize - (row + 1) * cell,
+          width: cell + 0.2,
+          height: cell + 0.2,
+          color: rgb(0, 0, 0),
+        });
+      }
+    }
+  }
   page.drawText("Show at the entrance", { x: qrX + 8, y: qrY - 26, size: 9, font, color: MUTED });
 
   // Instructions + footer
@@ -119,6 +130,5 @@ export async function buildTicketPdf(d: TicketPdfData): Promise<Blob> {
   });
   page.drawText("Fees once paid are non-refundable. Decisions of the judges are final.", { x: M, y: 88, size: 9, font, color: MUTED });
 
-  const bytes = await pdf.save();
-  return new Blob([bytes as unknown as BlobPart], { type: "application/pdf" });
+  return pdf.save();
 }

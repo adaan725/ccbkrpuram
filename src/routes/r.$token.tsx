@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Copy, Loader2, Upload, Clock, XCircle, CheckCircle2, Printer, AlertTriangle, Bookmark, MessageCircle, ExternalLink, Download } from "lucide-react";
 import { getRegistrationByToken } from "@/fns/public.functions";
@@ -8,8 +8,6 @@ import { PublicLayout, FestMark } from "@/components/site-chrome";
 import { StatusBadge } from "@/components/status-badge";
 import { QrImage } from "@/components/qr-image";
 import { formatINR } from "@/lib/fees";
-import { buildTicketPdf } from "@/lib/ticket-pdf";
-import { deliverFile } from "@/lib/download";
 import { ALLOWED_PROOF_TYPES, MAX_PROOF_BYTES, utrSchema, validateStudentId } from "@/lib/registration-schema";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -276,41 +274,17 @@ function TicketView({ d }: { d: Data }) {
   const r = d.registration;
   const s = d.settings!;
   const t = d.ticket!;
+  const { token } = Route.useParams();
   const ev = r.events as unknown as { name: string; instructions: string };
-  // Prebuild the PDF so the download tap stays synchronous (mobile browsers
-  // drop user activation after an await, and window.print() is a no-op in webviews).
-  const [pdf, setPdf] = useState<Blob | null>(null);
-  useEffect(() => {
-    let alive = true;
-    buildTicketPdf({
-      festName: s.fest_name,
-      dates: s.event_dates,
-      venue: s.venue,
-      logoUrl: s.logo_url,
-      eventName: ev.name,
-      leaderName: r.leader_name,
-      teamName: r.team_name,
-      ref: r.ref,
-      ticketCode: t.ticket_code,
-      participants: r.participant_count,
-      token: t.token,
-      members: [r.leader_name, ...d.members.map((m) => m.name)],
-      instructions: ev.instructions,
-    })
-      .then((b) => alive && setPdf(b))
-      .catch(() => alive && setPdf(null));
-    return () => {
-      alive = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [t.token]);
   return (
     <div className="space-y-4">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-sm text-success"><CheckCircle2 className="h-4 w-4" />Payment verified. Your ticket is ready.</p>
         <div className="flex gap-2">
-          <Button onClick={() => pdf && deliverFile(pdf, `INARA-ticket-${t.ticket_code}.pdf`)} disabled={!pdf}>
-            {pdf ? <Download /> : <Loader2 className="animate-spin" />}Download ticket
+          {/* Server-generated PDF with Content-Disposition: attachment — works in
+              mobile webviews where blob downloads and window.print() are no-ops. */}
+          <Button asChild>
+            <a href={`/api/public/ticket-pdf?token=${token}`}><Download />Download ticket</a>
           </Button>
           <Button onClick={() => window.print()} variant="outline"><Printer />Print</Button>
         </div>
