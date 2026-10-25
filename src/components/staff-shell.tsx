@@ -43,7 +43,7 @@ export function StaffShell({ need, children }: { need: ("admin" | "volunteer")[]
 
   return (
     <div className="min-h-screen">
-      <header className="no-print sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
+      <header className="no-print sticky top-0 z-40 border-b border-border bg-background/95">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4">
           <Link to="/"><FestMark name={fest?.fest_name ?? "Staff"} logo={fest?.logo_url} /></Link>
           <nav className="-mx-2 flex flex-1 gap-1 overflow-x-auto px-2 text-sm">

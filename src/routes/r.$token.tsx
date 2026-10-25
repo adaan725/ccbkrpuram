@@ -275,7 +275,7 @@ function TicketView({ d }: { d: Data }) {
         <p className="flex items-center gap-2 text-sm text-success"><CheckCircle2 className="h-4 w-4" />Payment verified. Your ticket is ready.</p>
         <Button onClick={() => window.print()} variant="outline"><Printer />Download / Print</Button>
       </div>
-      <article className="print-ticket overflow-hidden rounded-3xl border border-border bg-card shadow-glow">
+      <article className="print-ticket overflow-hidden rounded-2xl border border-border bg-card shadow-card">
         <div className="bg-spotlight p-5 text-primary-foreground">
           <FestMark name={s.fest_name} logo={s.logo_url} />
           <p className="mt-1 text-sm opacity-80">{s.event_dates} · {s.venue}</p>
