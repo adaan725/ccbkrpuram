@@ -61,7 +61,7 @@ function AdminLogin() {
         <ShieldCheck className="h-9 w-9 text-coral" />
         <h1 className="mt-4 text-3xl font-bold">Admin sign in</h1>
         <p className="mt-2 text-sm text-muted-foreground">For fest organisers only. Volunteer? Use the <a href="/auth" className="text-coral underline">staff login</a>.</p>
-        <form onSubmit={go} className="mt-8 space-y-4 rounded-2xl border border-primary/40 bg-card p-6 shadow-glow">
+        <form onSubmit={go} className="mt-8 space-y-4 rounded-xl border border-border bg-card p-6 shadow-card">
           <div className="space-y-1.5">
             <Label htmlFor="adminId">Admin ID</Label>
             <Input id="adminId" type="text" required autoComplete="username" placeholder="e.g. admin" value={adminId} onChange={(e) => setAdminId(e.target.value)} />

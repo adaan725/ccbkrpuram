@@ -10,3 +10,4 @@
 - [x] Card and button colours — final choice royal-blue cards with cyan buttons (lavender category pills, solid white prices); measured contrast (labels ≥6.5:1, card/field outlines ≥3.7:1, pills 4.8:1 against the card) on home, event detail and events listing with no page errors
 
 - [x] Retune theme to a neon palette (user: "try some neon color")
+- [x] Professional dark-neon UI refinement (uploaded brief) — midnight navy theme (#07071B/#090832/#10143A/#11183D), cyan primary buttons, thin borders, removed glows/glassmorphism/hover lifts; tagline set to "POWER TO CREATE"; 45 tests pass, no page errors or overflow

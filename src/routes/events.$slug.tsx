@@ -232,7 +232,7 @@ function EventRegistration({ ev, slug }: { ev: Awaited<ReturnType<typeof import(
               </label>
               {errors["agree"] && <p className="-mt-4 text-xs text-destructive">{errors["agree"]}</p>}
 
-              <div className="sticky bottom-3 flex items-center justify-between gap-4 rounded-xl border border-border bg-background/95 p-4 backdrop-blur">
+              <div className="sticky bottom-3 flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 shadow-card">
                 <div>
                   <p className="text-xs text-muted-foreground">Total payable</p>
                   <p className="font-display text-2xl font-bold text-starlight">{formatINR(total)}</p>
