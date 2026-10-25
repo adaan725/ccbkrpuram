@@ -39,6 +39,7 @@ function Scanner() {
   const [eventId, setEventId] = useState<string>("");
   const [manual, setManual] = useState("");
   const [result, setResult] = useState<Result | null>(null);
+  const [tick, setTick] = useState(false);
   const [busy, setBusy] = useState(false);
   const [camOn, setCamOn] = useState(false);
   const [camErr, setCamErr] = useState<string | null>(null);
