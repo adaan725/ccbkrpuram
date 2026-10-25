@@ -212,13 +212,13 @@ function PaymentForm({ d, token }: { d: Data; token: string }) {
       <h2 className="text-2xl font-bold">Pay by UPI</h2>
       <p className="mt-1 text-sm text-muted-foreground">Pay the <b className="text-foreground">exact amount</b> shown. Any other amount will be rejected.</p>
       <div className="mt-5 grid gap-6 sm:grid-cols-[auto_1fr] sm:items-center">
-        <div className="mx-auto rounded-xl bg-foreground p-3">
+        <div className="mx-auto rounded-xl bg-tile p-3">
           {s.payment_qr_url ? (
             <img src={s.payment_qr_url} alt="UPI payment QR" width={200} height={200} className="h-[200px] w-[200px] object-contain" />
           ) : upiConfigured ? (
             <QrImage value={upiLink} size={200} />
           ) : (
-            <div className="grid h-[200px] w-[200px] place-items-center text-center text-xs text-background">Payment QR not configured yet</div>
+            <div className="grid h-[200px] w-[200px] place-items-center text-center text-xs text-ink">Payment QR not configured yet</div>
           )}
         </div>
         <div className="space-y-4">
@@ -300,7 +300,7 @@ function TicketView({ d }: { d: Data }) {
             {ev.instructions && <p className="rounded-lg bg-secondary p-3 text-xs text-muted-foreground">{ev.instructions}</p>}
           </div>
           <div className="flex flex-col items-center gap-2">
-            <div className="rounded-xl bg-foreground p-3"><QrImage value={t.token} size={200} /></div>
+            <div className="rounded-xl bg-tile p-3"><QrImage value={t.token} size={200} /></div>
             {t.checked_in_at ? (
               <p className="text-xs font-semibold text-warning">Checked in {new Date(t.checked_in_at).toLocaleString()}</p>
             ) : (

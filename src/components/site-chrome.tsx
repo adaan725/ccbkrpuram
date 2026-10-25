@@ -8,7 +8,9 @@ export function FestMark({ name, logo }: { name: string; logo?: string | null | 
   if (logo) {
     return (
       <span className="flex items-center">
-        <img src={logo} alt={name} className="h-11 w-auto object-contain" />
+        <span className="grid h-11 place-items-center rounded-xl bg-ink px-3 py-1.5 ring-1 ring-border">
+          <img src={logo} alt={name} className="h-8 w-auto object-contain" />
+        </span>
       </span>
     );
   }

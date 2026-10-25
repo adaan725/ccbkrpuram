@@ -26,7 +26,7 @@ function Home() {
   const cats = Object.keys(CATEGORY_LABEL);
   return (
     <PublicLayout>
-      <section className="relative isolate -mt-16 min-h-[92vh] overflow-hidden pt-16">
+      <section className="surface-dark relative isolate -mt-16 min-h-[92vh] overflow-hidden pt-16">
         <img src={hero} alt="" width={1920} height={1088} className="absolute inset-0 -z-20 h-full w-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-hero-fade" />
         <div className="absolute left-1/2 top-1/3 -z-10 h-96 w-96 -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" />
