@@ -18,7 +18,7 @@ export function EventCard({ event, index = 0 }: { event: FestEvent; index?: numb
         </div>
       )}
       <div className="flex items-center justify-between">
-        <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-coral">
+        <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
           {CATEGORY_LABEL[event.category]}
         </span>
         {!event.registration_open ? (
