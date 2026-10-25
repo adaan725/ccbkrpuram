@@ -277,11 +277,43 @@ function TicketView({ d }: { d: Data }) {
   const s = d.settings!;
   const t = d.ticket!;
   const ev = r.events as unknown as { name: string; instructions: string };
+  // Prebuild the PDF so the download tap stays synchronous (mobile browsers
+  // drop user activation after an await, and window.print() is a no-op in webviews).
+  const [pdf, setPdf] = useState<Blob | null>(null);
+  useEffect(() => {
+    let alive = true;
+    buildTicketPdf({
+      festName: s.fest_name,
+      dates: s.event_dates,
+      venue: s.venue,
+      logoUrl: s.logo_url,
+      eventName: ev.name,
+      leaderName: r.leader_name,
+      teamName: r.team_name,
+      ref: r.ref,
+      ticketCode: t.ticket_code,
+      participants: r.participant_count,
+      token: t.token,
+      members: [r.leader_name, ...d.members.map((m) => m.name)],
+      instructions: ev.instructions,
+    })
+      .then((b) => alive && setPdf(b))
+      .catch(() => alive && setPdf(null));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [t.token]);
   return (
     <div className="space-y-4">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-sm text-success"><CheckCircle2 className="h-4 w-4" />Payment verified. Your ticket is ready.</p>
-        <Button onClick={() => window.print()} variant="outline"><Printer />Download / Print</Button>
+        <div className="flex gap-2">
+          <Button onClick={() => pdf && deliverFile(pdf, `INARA-ticket-${t.ticket_code}.pdf`)} disabled={!pdf}>
+            {pdf ? <Download /> : <Loader2 className="animate-spin" />}Download ticket
+          </Button>
+          <Button onClick={() => window.print()} variant="outline"><Printer />Print</Button>
+        </div>
       </div>
       <article className="print-ticket overflow-hidden rounded-2xl border border-border bg-card shadow-card">
         <div className="bg-spotlight p-5 text-primary-foreground">
