@@ -72,7 +72,7 @@ function EditDialog({ ev, onClose }: { ev: FestEvent; onClose: () => void }) {
           id: f.id, name: f.name, description: f.description, instructions: f.instructions,
           min_participants: Number(f.min_participants), max_participants: Number(f.max_participants),
           fee_amount: Number(f.fee_amount), fee_unit: f.fee_unit, registration_open: f.registration_open,
-          requires_gender: f.requires_gender, needs_confirmation: f.needs_confirmation,
+          requires_gender: f.requires_gender, needs_confirmation: f.needs_confirmation, multi_day: f.multi_day,
           capacity: f.capacity ? Number(f.capacity) : null,
           coordinator_name: f.coordinator_name ?? "", coordinator_contact: f.coordinator_contact ?? "",
           rules: f.rules ?? "",
@@ -114,7 +114,7 @@ function EditDialog({ ev, onClose }: { ev: FestEvent; onClose: () => void }) {
             </div>
             {num("capacity", "Max registrations (blank = unlimited)")}
           </div>
-          {([["registration_open", "Registrations open"], ["requires_gender", "Ask for division (Men/Women)"], ["needs_confirmation", "Subject to organiser confirmation"]] as const).map(([k, l]) => (
+          {([["registration_open", "Registrations open"], ["requires_gender", "Ask for division (Men/Women)"], ["needs_confirmation", "Subject to organiser confirmation"], ["multi_day", "Runs on both days (ticket valid once per day)"]] as const).map(([k, l]) => (
             <label key={k} className="flex items-center justify-between text-sm">{l}<Switch checked={f[k]} onCheckedChange={(v) => setF({ ...f, [k]: v })} /></label>
           ))}
         </div>

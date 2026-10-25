@@ -48,18 +48,21 @@ export type Database = {
         Row: {
           checked_in_at: string
           checked_in_by: string
+          day: string
           id: string
           ticket_id: string
         }
         Insert: {
           checked_in_at?: string
           checked_in_by: string
+          day?: string
           id?: string
           ticket_id: string
         }
         Update: {
           checked_in_at?: string
           checked_in_by?: string
+          day?: string
           id?: string
           ticket_id?: string
         }
@@ -67,7 +70,7 @@ export type Database = {
           {
             foreignKeyName: "check_ins_ticket_id_fkey"
             columns: ["ticket_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "tickets"
             referencedColumns: ["id"]
           },
@@ -89,6 +92,7 @@ export type Database = {
           is_team: boolean
           max_participants: number
           min_participants: number
+          multi_day: boolean
           name: string
           needs_confirmation: boolean
           registration_open: boolean
@@ -113,6 +117,7 @@ export type Database = {
           is_team?: boolean
           max_participants: number
           min_participants: number
+          multi_day?: boolean
           name: string
           needs_confirmation?: boolean
           registration_open?: boolean
@@ -137,6 +142,7 @@ export type Database = {
           is_team?: boolean
           max_participants?: number
           min_participants?: number
+          multi_day?: boolean
           name?: string
           needs_confirmation?: boolean
           registration_open?: boolean

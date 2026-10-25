@@ -137,6 +137,9 @@ function EventRegistration({ ev, slug }: { ev: Awaited<ReturnType<typeof import(
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-xl border border-border bg-card p-4"><p className="text-xs text-muted-foreground">Fee</p><p className="mt-1 font-semibold">{feeLabel(ev)}</p></div>
               <div className="rounded-xl border border-border bg-card p-4"><p className="text-xs text-muted-foreground">Team size</p><p className="mt-1 flex items-center gap-1 font-semibold"><Users className="h-4 w-4" />{participantLabel(ev)}</p></div>
+              {ev.multi_day && (
+                <div className="col-span-2 rounded-xl border border-border bg-card p-4"><p className="text-xs text-muted-foreground">Schedule</p><p className="mt-1 font-semibold">Runs on both days — your ticket allows one entry per day</p></div>
+              )}
             </div>
             {ev.instructions && (
               <div className="flex gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm"><Info className="h-4 w-4 shrink-0 text-coral" /><p>{ev.instructions}</p></div>

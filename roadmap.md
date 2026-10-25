@@ -11,3 +11,4 @@
 
 - [x] Retune theme to a neon palette (user: "try some neon color")
 - [x] Professional dark-neon UI refinement (uploaded brief) — midnight navy theme (#07071B/#090832/#10143A/#11183D), cyan primary buttons, thin borders, removed glows/glassmorphism/hover lifts; tagline set to "POWER TO CREATE"; 45 tests pass, no page errors or overflow
+- [x] Two-day event tickets — per-event "Runs on both days" toggle in Admin → Events; multi-day tickets scan once per calendar day and renew at midnight (IST), single-day events stay one-scan-ever; verified with a live database test (VALID → ALREADY_USED → VALID next day); 46 tests pass
