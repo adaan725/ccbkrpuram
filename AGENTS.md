@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Per-event WhatsApp invites are edited through admin-role-checked server functions and excluded from the public catalogue; registered participants read their event's invite through the existing secret-token portal.
 - Theme colors, gradients, shadows and overlays are centralized in `src/styles.css`; components consume semantic tokens so palette updates never alter workflows. Preserve high-contrast QR encoding and print output independently of the screen theme.
 - Event illustrations are mapped by stable event slug in a shared browser-safe module so cards and registration pages always use the same image.
 - Server functions live in `src/fns/*.functions.ts` (not `src/server/`, which the import-protection plugin treats as server-only and blocks from client graphs).

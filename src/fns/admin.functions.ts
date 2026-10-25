@@ -3,8 +3,31 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { whatsappInviteSchema } from "@/lib/event-whatsapp";
 
 type Role = "admin" | "volunteer";
+
+export const getEventWhatsappGroups = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const { data, error } = await sb.from("events").select("id, name, whatsapp_group_url").order("sort_order");
+    if (error) throw new Error("Could not load WhatsApp groups");
+    return data ?? [];
+  });
+
+export const updateEventWhatsappGroup = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: { id: string; url: string }) => z.object({ id: z.string().uuid(), url: whatsappInviteSchema }).parse(input))
+  .handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const { data: event, error } = await sb.from("events")
+      .update({ whatsapp_group_url: data.url || null, updated_at: new Date().toISOString() })
+      .eq("id", data.id).select("id").maybeSingle();
+    if (error || !event) throw new Error("Could not save WhatsApp group");
+    await sb.from("audit_logs").insert({ actor: context.userId, action: "WHATSAPP_GROUP_UPDATED", entity: "event", entity_id: data.id });
+    return { ok: true };
+  });
 
 async function requireRole(supabase: SupabaseClient, userId: string, roles: Role[]) {
   for (const r of roles) {

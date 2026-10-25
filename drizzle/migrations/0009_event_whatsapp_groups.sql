@@ -1,0 +1,2 @@
+ALTER TABLE public.events ADD COLUMN whatsapp_group_url text;
+COMMENT ON COLUMN public.events.whatsapp_group_url IS 'Optional WhatsApp invite link, shared only with registered participants through their private registration page';

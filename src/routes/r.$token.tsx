@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Copy, Loader2, Upload, Clock, XCircle, CheckCircle2, Printer, AlertTriangle, Bookmark } from "lucide-react";
+import { Copy, Loader2, Upload, Clock, XCircle, CheckCircle2, Printer, AlertTriangle, Bookmark, MessageCircle, ExternalLink } from "lucide-react";
 import { getRegistrationByToken } from "@/fns/public.functions";
 import { PublicLayout, FestMark } from "@/components/site-chrome";
 import { StatusBadge } from "@/components/status-badge";
@@ -57,7 +57,7 @@ function Portal() {
     );
   const d = q.data;
   const r = d.registration;
-  const ev = r.events as unknown as { name: string; instructions: string };
+  const ev = r.events;
 
   return (
     <PublicLayout>
@@ -69,6 +69,12 @@ function Portal() {
           </div>
         )}
 
+        {ev?.whatsapp_group_url && (
+          <section className="no-print flex flex-wrap items-center justify-between gap-4 border-y border-border py-5">
+            <div><h2 className="flex items-center gap-2 text-lg font-bold"><MessageCircle className="h-5 w-5 text-primary" />{ev.name} WhatsApp group</h2></div>
+            <Button asChild><a href={ev.whatsapp_group_url} target="_blank" rel="noopener noreferrer"><MessageCircle />Join WhatsApp group<ExternalLink className="h-4 w-4" /></a></Button>
+          </section>
+        )}
         <StudentIdForm uploaded={d.student_id_uploaded} token={token} />
         {r.status === "APPROVED" && d.ticket ? (
           <TicketView d={d} />
@@ -83,7 +89,7 @@ function Portal() {
                 <StatusBadge status={r.status} />
               </div>
               <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
-                <Row k="Event" v={ev.name} />
+                <Row k="Event" v={ev?.name ?? "Event"} />
                 <Row k={r.team_name ? "Team leader" : "Name"} v={r.leader_name} />
                 {r.team_name && <Row k="Team" v={`${r.team_name} (${r.participant_count} members)`} />}
                 <Row k="College" v={r.college} />

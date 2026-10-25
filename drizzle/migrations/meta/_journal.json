@@ -64,6 +64,13 @@
       "when": 1792927499121,
       "tag": "0008_multi_day_event_tickets",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1792938921472,
+      "tag": "0009_event_whatsapp_groups",
+      "breakpoints": true
     }
   ]
 }
