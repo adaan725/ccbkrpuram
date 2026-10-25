@@ -20,4 +20,4 @@
 - Fee rules live in `src/lib/fees.ts` and are recomputed server-side; the client value is display-only.
 - Payment proofs are uploaded through `/api/public/payment-proof` into the private `payment-proofs` bucket; admins view them via short-lived signed URLs.
 - Student ID JPGs are uploaded via the secret-token-authorized `/api/public/student-id` endpoint into private `student-ids` storage; admins receive signed URLs only after server role checks to protect identity documents.
-- Event exports use a browser-only XLSX workbook builder keyed by event IDs, including empty events, so each event has an isolated worksheet without exposing private document links.
+- Event exports build the XLSX workbook (keyed by event IDs, including empty events) on the server after an admin check, store it in the private `admin-exports` bucket and hand back a short-lived signed download URL, because blob downloads fail inside mobile webviews; sheets never include private document links.

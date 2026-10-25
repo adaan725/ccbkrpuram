@@ -34,9 +34,15 @@ function Regs() {
     return (q.data ?? []).filter((r) => (eventId === "ALL" || r.event_id === eventId) && (!text || [r.ref, r.leader_name, r.usn, r.email, r.team_name ?? ""].join(" ").toLowerCase().includes(text)));
   }, [q.data, search, eventId]);
   async function exportSheets(all: boolean) {
-    const { writeFile } = await import("xlsx");
-    const selected = all ? events : events.filter((e) => eventId === "ALL" || e.id === eventId);
-    writeFile(buildEventWorkbook(selected, all ? q.data ?? [] : rows), all ? "all-event-registration-sheets.xlsx" : "event-registration-sheet.xlsx");
+    setExporting(all ? "all" : "one");
+    try {
+      const { url } = await sheetLink({ data: { all, eventId, search } });
+      window.location.href = url;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not download the sheet");
+    } finally {
+      setExporting(null);
+    }
   }
   async function viewId(ref: string) {
     setOpening(ref);
