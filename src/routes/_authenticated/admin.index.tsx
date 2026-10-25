@@ -6,6 +6,7 @@ import { StaffShell } from "@/components/staff-shell";
 import { getDashboard } from "@/fns/admin.functions";
 import { formatINR } from "@/lib/fees";
 import { CATEGORY_LABEL } from "@/lib/queries";
+import { AdminWhatsappGroups } from "@/components/admin-whatsapp-groups";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({ meta: [{ title: "Admin dashboard — INARA" }, { name: "description", content: "Admin dashboard — INARA management and review." }, { property: "og:title", content: "Admin dashboard — INARA" }, { property: "og:description", content: "Admin dashboard — INARA management and review." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
@@ -21,7 +22,8 @@ function Dashboard() {
   const q = useQuery({ queryKey: ["dashboard"], queryFn: () => fn(), refetchInterval: 30_000 });
   if (q.isLoading) return <Loader2 className="mx-auto mt-20 h-8 w-8 animate-spin text-coral" />;
   if (q.error) return <p className="text-destructive">{(q.error as Error).message}</p>;
-  const d = q.data!;
+  const d = q.data;
+  if (!d) return null;
   const max = Math.max(1, ...d.byEvent.map((e) => e.count));
   const stats = [
     { k: "Total registrations", v: d.total },
@@ -47,6 +49,7 @@ function Dashboard() {
           return s.to ? <Link key={s.k} to={s.to} className="hover:opacity-90">{inner}</Link> : <div key={s.k}>{inner}</div>;
         })}
       </div>
+      <AdminWhatsappGroups />
       <section className="rounded-2xl border border-border bg-card p-5">
         <h2 className="text-lg font-bold">Registrations by event</h2>
         <div className="mt-4 space-y-2">

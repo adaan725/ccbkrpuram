@@ -3,6 +3,7 @@ import { getRequestHeaders } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { registrationSchema } from "@/lib/registration-schema";
 import { calculateFee, validateParticipantCount } from "@/lib/fees";
+import { publicEvent } from "@/lib/event-whatsapp";
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -28,7 +29,7 @@ export const getFestData = createServerFn({ method: "GET" }).handler(async () =>
     sb.from("events").select("*").order("sort_order"),
   ]);
   if (s.error || e.error) throw new Error("Could not load fest data");
-  return { settings: s.data, events: e.data.map(({ google_sheet_id: _sheet, ...ev }) => ev) };
+  return { settings: s.data, events: e.data.map(publicEvent) };
 });
 
 export const createRegistration = createServerFn({ method: "POST" })
