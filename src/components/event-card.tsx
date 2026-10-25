@@ -18,7 +18,7 @@ export function EventCard({ event, index = 0 }: { event: FestEvent; index?: numb
         </div>
       )}
       <div className="flex items-center justify-between">
-        <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
+        <span className="rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-accent-foreground">
           {CATEGORY_LABEL[event.category]}
         </span>
         {!event.registration_open ? (
@@ -52,7 +52,7 @@ export function EventCard({ event, index = 0 }: { event: FestEvent; index?: numb
           {participantLabel(event)}
         </p>
       </div>
-      <span className="mt-4 flex items-center gap-1 text-sm font-semibold text-coral">
+      <span className="mt-4 flex items-center gap-1 text-sm font-semibold text-primary">
         {event.registration_open ? "Register" : "View details"}
         <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
       </span>
