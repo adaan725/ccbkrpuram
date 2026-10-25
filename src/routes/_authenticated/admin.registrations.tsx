@@ -6,13 +6,12 @@ import { Download, Loader2, IdCard } from "lucide-react";
 import { toast } from "sonner";
 import { StaffShell } from "@/components/staff-shell";
 import { StatusBadge } from "@/components/status-badge";
-import { listRegistrations, getStudentId } from "@/fns/admin.functions";
+import { listRegistrations, getStudentId, createSheetDownload } from "@/fns/admin.functions";
 import { festQuery } from "@/lib/queries";
 import { formatINR } from "@/lib/fees";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { buildEventWorkbook } from "@/lib/event-sheets";
 
 export const Route = createFileRoute("/_authenticated/admin/registrations")({
   head: () => ({ meta: [{ title: "Event registration sheets — INARA Admin" }, { name: "description", content: "Event registration sheets — INARA Admin management and review." }, { property: "og:title", content: "Event registration sheets — INARA Admin" }, { property: "og:description", content: "Event registration sheets — INARA Admin management and review." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
@@ -22,6 +21,8 @@ export const Route = createFileRoute("/_authenticated/admin/registrations")({
 function Regs() {
   const fn = useServerFn(listRegistrations);
   const openId = useServerFn(getStudentId);
+  const sheetLink = useServerFn(createSheetDownload);
+  const [exporting, setExporting] = useState<"all" | "one" | null>(null);
   const q = useQuery({ queryKey: ["registrations"], queryFn: () => fn() });
   const fest = useQuery(festQuery);
   const [search, setSearch] = useState("");
