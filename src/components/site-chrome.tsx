@@ -28,7 +28,7 @@ export function SiteHeader() {
   const { data } = useQuery(festQuery);
   const s = data?.settings;
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur">
+    <header className="no-print sticky top-0 z-40 border-b border-border bg-background/95">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4">
         <Link to="/" className="min-w-0 [&>span>span:last-child]:min-w-0">
           <FestMark name={s?.fest_name ?? "INARA"} logo={s?.logo_url} />
@@ -74,14 +74,14 @@ export function SiteFooter() {
             <li><Link to="/help" className="hover:text-foreground">Rules & FAQs</Link></li>
           </ul>
         </div>
-        <div className="rounded-2xl border border-primary/45 bg-primary/10 p-5 shadow-glow">
+        <div className="rounded-xl border border-border bg-card p-5">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-coral">
             <ShieldCheck className="h-4 w-4" />
             Organisers
           </h3>
           <ul className="mt-3 space-y-2 text-sm">
-         <li><Link to="/admin-login" className="flex items-center gap-2 rounded-lg bg-background/70 px-3 py-2 font-medium text-foreground ring-1 ring-primary/25 transition hover:bg-background hover:ring-primary/60">Admin login</Link></li>
-         <li><Link to="/auth" className="flex items-center gap-2 rounded-lg bg-background/70 px-3 py-2 font-medium text-foreground ring-1 ring-primary/25 transition hover:bg-background hover:ring-primary/60">Staff login</Link></li>
+         <li><Link to="/admin-login" className="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 font-medium text-foreground transition hover:border-primary/50">Admin login</Link></li>
+         <li><Link to="/auth" className="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 font-medium text-foreground transition hover:border-primary/50">Staff login</Link></li>
           </ul>
           <p className="mt-3 text-xs text-foreground/70">Staff sign-in required.</p>
         </div>
