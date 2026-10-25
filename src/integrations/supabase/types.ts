@@ -93,6 +93,7 @@ export type Database = {
           needs_confirmation: boolean
           registration_open: boolean
           requires_gender: boolean
+          rules: string | null
           slug: string
           sort_order: number
           updated_at: string
@@ -116,6 +117,7 @@ export type Database = {
           needs_confirmation?: boolean
           registration_open?: boolean
           requires_gender?: boolean
+          rules?: string | null
           slug: string
           sort_order?: number
           updated_at?: string
@@ -139,6 +141,7 @@ export type Database = {
           needs_confirmation?: boolean
           registration_open?: boolean
           requires_gender?: boolean
+          rules?: string | null
           slug?: string
           sort_order?: number
           updated_at?: string
