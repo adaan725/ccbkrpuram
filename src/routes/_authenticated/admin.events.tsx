@@ -75,6 +75,7 @@ function EditDialog({ ev, onClose }: { ev: FestEvent; onClose: () => void }) {
           requires_gender: f.requires_gender, needs_confirmation: f.needs_confirmation,
           capacity: f.capacity ? Number(f.capacity) : null,
           coordinator_name: f.coordinator_name ?? "", coordinator_contact: f.coordinator_contact ?? "",
+          rules: f.rules ?? "",
         },
       });
       toast.success("Event saved");
@@ -97,6 +98,7 @@ function EditDialog({ ev, onClose }: { ev: FestEvent; onClose: () => void }) {
           <div className="space-y-1"><Label className="text-xs">Name</Label><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
           <div className="space-y-1"><Label className="text-xs">Description</Label><Textarea value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></div>
           <div className="space-y-1"><Label className="text-xs">Instructions</Label><Textarea value={f.instructions} onChange={(e) => setF({ ...f, instructions: e.target.value })} /></div>
+          <div className="space-y-1"><Label className="text-xs">Rules &amp; regulations</Label><Textarea rows={4} value={f.rules ?? ""} onChange={(e) => setF({ ...f, rules: e.target.value })} placeholder="One rule per line — shown on the event card and event page" /></div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1"><Label className="text-xs">Coordinator name</Label><Input value={f.coordinator_name ?? ""} onChange={(e) => setF({ ...f, coordinator_name: e.target.value })} placeholder="e.g. Ayesha Khan" /></div>
             <div className="space-y-1"><Label className="text-xs">Coordinator contact</Label><Input value={f.coordinator_contact ?? ""} onChange={(e) => setF({ ...f, coordinator_contact: e.target.value })} placeholder="Phone or email" /></div>
