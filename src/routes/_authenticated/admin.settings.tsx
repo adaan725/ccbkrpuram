@@ -128,7 +128,7 @@ function Staff() {
       <ul className="divide-y divide-border text-sm">
         {(q.data ?? []).map((s) => (
           <li key={s.user_id + s.role} className="flex items-center justify-between py-2">
-            <span>{label(s.email)} <span className="ml-1 rounded bg-secondary px-1.5 py-0.5 text-xs">{s.role}</span></span>
+            <span>{label(s.email)} <span className="ml-1 rounded bg-secondary px-1.5 py-0.5 text-xs text-secondary-foreground">{s.role}</span></span>
             <Button size="sm" variant="ghost" onClick={() => remove(s.email, s.role as "admin" | "volunteer")}>Remove</Button>
           </li>
         ))}

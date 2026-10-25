@@ -173,7 +173,7 @@ function EventRegistration({ ev, slug }: { ev: Awaited<ReturnType<typeof import(
               <h2 className="text-2xl font-bold">Register</h2>
 
               {ev.max_participants > ev.min_participants && (
-                <div className="flex items-center justify-between rounded-xl bg-secondary p-3">
+                <div className="flex items-center justify-between rounded-xl bg-secondary p-3 text-secondary-foreground">
                   <span className="text-sm font-medium">Number of participants</span>
                   <div className="flex items-center gap-3">
                     <Button type="button" size="icon" variant="outline" onClick={() => setCountSafe(count - 1)} disabled={count <= ev.min_participants} aria-label="Fewer"><Minus /></Button>

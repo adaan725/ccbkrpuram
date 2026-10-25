@@ -229,7 +229,7 @@ function PaymentForm({ d, token }: { d: Data; token: string }) {
           <div>
             <p className="text-xs text-muted-foreground">Official UPI ID · {s.upi_payee_name}</p>
             <div className="mt-1 flex items-center gap-2">
-              <code className="rounded-md bg-secondary px-3 py-2 text-sm">{s.upi_id}</code>
+              <code className="rounded-md bg-secondary px-3 py-2 text-sm text-secondary-foreground">{s.upi_id}</code>
               <Button type="button" size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(s.upi_id); toast.success("UPI ID copied"); }}>
                 <Copy />Copy
               </Button>
@@ -297,7 +297,7 @@ function TicketView({ d }: { d: Data }) {
             {d.members.length > 0 && (
               <div className="text-sm"><p className="text-xs text-muted-foreground">Team members</p><p>{[r.leader_name, ...d.members.map((m) => m.name)].join(", ")}</p></div>
             )}
-            {ev.instructions && <p className="rounded-lg bg-secondary p-3 text-xs text-muted-foreground">{ev.instructions}</p>}
+            {ev.instructions && <p className="rounded-lg bg-secondary p-3 text-xs text-secondary-foreground">{ev.instructions}</p>}
           </div>
           <div className="flex flex-col items-center gap-2">
             <div className="rounded-xl bg-tile p-3"><QrImage value={t.token} size={200} /></div>

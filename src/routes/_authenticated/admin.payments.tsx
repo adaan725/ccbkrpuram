@@ -96,9 +96,9 @@ function Payments() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold">Payment verification</h1>
-        <div className="flex gap-1 rounded-lg bg-secondary p-1 text-sm">
+        <div className="flex gap-1 rounded-lg bg-muted p-1 text-sm ring-1 ring-border">
           {(["SUBMITTED", "APPROVED", "REJECTED"] as Status[]).map((s) => (
-            <button key={s} onClick={() => setStatus(s)} className={cn("rounded-md px-3 py-1.5", status === s ? "bg-background text-foreground" : "text-muted-foreground")}>
+            <button key={s} onClick={() => setStatus(s)} className={cn("rounded-md px-3 py-1.5", status === s ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
               {s === "SUBMITTED" ? "Pending" : s === "APPROVED" ? "Approved" : "Rejected"}
             </button>
           ))}

@@ -36,7 +36,7 @@ function EventsAdmin() {
       <h1 className="text-3xl font-bold">Events</h1>
       <div className="overflow-x-auto rounded-2xl border border-border">
         <table className="w-full min-w-[760px] text-sm">
-          <thead className="bg-secondary text-left text-xs text-muted-foreground"><tr>{["Event", "Category", "Fee", "Team size", "Capacity", "Status", "Google Sheet", ""].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr></thead>
+          <thead className="bg-muted text-left text-xs text-muted-foreground"><tr>{["Event", "Category", "Fee", "Team size", "Capacity", "Status", "Google Sheet", ""].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr></thead>
           <tbody>
             {q.data!.events.map((e) => (
               <tr key={e.id} className="border-t border-border">
