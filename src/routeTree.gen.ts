@@ -26,6 +26,7 @@ import { Route as AuthenticatedAdminRegistrationsRouteImport } from './routes/_a
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
 import { Route as ApiPublicPaymentProofRouteImport } from './routes/api/public/payment-proof'
 import { Route as ApiPublicStudentIdRouteImport } from './routes/api/public/student-id'
+import { Route as ApiPublicTicketPdfRouteImport } from './routes/api/public/ticket-pdf'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -115,6 +116,11 @@ const ApiPublicStudentIdRoute = ApiPublicStudentIdRouteImport.update({
   path: '/api/public/student-id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTicketPdfRoute = ApiPublicTicketPdfRouteImport.update({
+  id: '/api/public/ticket-pdf',
+  path: '/api/public/ticket-pdf',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -132,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/api/public/payment-proof': typeof ApiPublicPaymentProofRoute
   '/api/public/student-id': typeof ApiPublicStudentIdRoute
+  '/api/public/ticket-pdf': typeof ApiPublicTicketPdfRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesByTo {
@@ -150,6 +157,7 @@ export interface FileRoutesByTo {
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/api/public/payment-proof': typeof ApiPublicPaymentProofRoute
   '/api/public/student-id': typeof ApiPublicStudentIdRoute
+  '/api/public/ticket-pdf': typeof ApiPublicTicketPdfRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesById {
@@ -170,6 +178,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/api/public/payment-proof': typeof ApiPublicPaymentProofRoute
   '/api/public/student-id': typeof ApiPublicStudentIdRoute
+  '/api/public/ticket-pdf': typeof ApiPublicTicketPdfRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRouteTypes {
@@ -190,6 +199,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/api/public/payment-proof'
     | '/api/public/student-id'
+    | '/api/public/ticket-pdf'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -208,6 +218,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/api/public/payment-proof'
     | '/api/public/student-id'
+    | '/api/public/ticket-pdf'
     | '/admin'
   id:
     | '__root__'
@@ -227,6 +238,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/settings'
     | '/api/public/payment-proof'
     | '/api/public/student-id'
+    | '/api/public/ticket-pdf'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -242,6 +254,7 @@ export interface RootRouteChildren {
   EventsIndexRoute: typeof EventsIndexRoute
   ApiPublicPaymentProofRoute: typeof ApiPublicPaymentProofRoute
   ApiPublicStudentIdRoute: typeof ApiPublicStudentIdRoute
+  ApiPublicTicketPdfRoute: typeof ApiPublicTicketPdfRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -365,6 +378,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicStudentIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ticket-pdf': {
+      id: '/api/public/ticket-pdf'
+      path: '/api/public/ticket-pdf'
+      fullPath: '/api/public/ticket-pdf'
+      preLoaderRoute: typeof ApiPublicTicketPdfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -401,6 +421,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventsIndexRoute: EventsIndexRoute,
   ApiPublicPaymentProofRoute: ApiPublicPaymentProofRoute,
   ApiPublicStudentIdRoute: ApiPublicStudentIdRoute,
+  ApiPublicTicketPdfRoute: ApiPublicTicketPdfRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
