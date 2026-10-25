@@ -2,11 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
-import { Download, Loader2, IdCard } from "lucide-react";
+import { Download, Loader2, IdCard, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { StaffShell } from "@/components/staff-shell";
 import { StatusBadge } from "@/components/status-badge";
-import { listRegistrations, getStudentId, createSheetDownload } from "@/fns/admin.functions";
+import { listRegistrations, getStudentId, createSheetDownload, deleteRegistration } from "@/fns/admin.functions";
 import { festQuery } from "@/lib/queries";
 import { formatINR } from "@/lib/fees";
 import { Input } from "@/components/ui/input";
@@ -29,6 +29,8 @@ function Regs() {
   const [eventId, setEventId] = useState("ALL");
   const [preview, setPreview] = useState<string | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const del = useServerFn(deleteRegistration);
   const events = fest.data?.events ?? [];
   const rows = useMemo(() => {
     const text = search.toLowerCase();
@@ -44,6 +46,13 @@ function Regs() {
     } finally {
       setExporting(null);
     }
+  }
+  async function remove(ref: string, name: string) {
+    if (!window.confirm(`Delete registration ${ref} (${name})? This also removes its payment proof and ticket and cannot be undone.`)) return;
+    setDeleting(ref);
+    try { await del({ data: { ref } }); toast.success(`Deleted ${ref}`); await q.refetch(); }
+    catch (err) { toast.error(err instanceof Error ? err.message : "Could not delete registration"); }
+    finally { setDeleting(null); }
   }
   async function viewId(ref: string) {
     setOpening(ref);
@@ -65,14 +74,15 @@ function Regs() {
     </div>
     {q.isLoading || fest.isLoading ? <Loader2 className="mx-auto mt-16 h-8 w-8 animate-spin text-coral" /> : q.error || fest.error ? <p className="text-destructive">Could not load registration sheets. Please refresh.</p> : <div className="overflow-x-auto rounded-lg border border-border">
       <table className="w-full min-w-[850px] text-sm">
-        <thead className="bg-muted text-left text-xs text-muted-foreground"><tr>{["ID", "Event", "Name", "Team", "Amount", "Status", "Student ID", "Created"].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr></thead>
+        <thead className="bg-muted text-left text-xs text-muted-foreground"><tr>{["ID", "Event", "Name", "Team", "Amount", "Status", "Student ID", "Created", ""].map((h, i) => <th key={i} className="px-3 py-2 font-medium">{h}</th>)}</tr></thead>
         <tbody>{rows.map((r) => <tr key={r.ref} className="border-t border-border">
           <td className="px-3 py-2 font-mono text-xs">{r.ref}</td><td className="px-3 py-2">{events.find((e) => e.id === r.event_id)?.name}</td>
           <td className="px-3 py-2"><p>{r.leader_name}</p><p className="text-xs text-muted-foreground">{r.usn} · {r.email}</p></td>
           <td className="px-3 py-2">{r.team_name ?? "—"}</td><td className="px-3 py-2">{formatINR(r.amount)}</td><td className="px-3 py-2"><StatusBadge status={r.status} /></td>
           <td className="px-3 py-2">{r.student_id_uploaded ? <Button variant="outline" size="sm" disabled={opening === r.ref} onClick={() => viewId(r.ref)}>{opening === r.ref ? <Loader2 className="animate-spin" /> : <IdCard />}View ID</Button> : "Not uploaded"}</td>
           <td className="px-3 py-2 text-xs text-muted-foreground">{new Date(r.created_at).toLocaleString()}</td>
-        </tr>)}{rows.length === 0 && <tr><td colSpan={8} className="p-10 text-center text-muted-foreground">No registrations in this sheet.</td></tr>}</tbody>
+          <td className="px-3 py-2"><Button variant="destructive" size="sm" aria-label={`Delete ${r.ref}`} disabled={deleting === r.ref} onClick={() => remove(r.ref, r.leader_name)}>{deleting === r.ref ? <Loader2 className="animate-spin" /> : <Trash2 />}Delete</Button></td>
+        </tr>)}{rows.length === 0 && <tr><td colSpan={9} className="p-10 text-center text-muted-foreground">No registrations in this sheet.</td></tr>}</tbody>
       </table>
     </div>}
     <Dialog open={Boolean(preview)} onOpenChange={(open) => { if (!open) setPreview(null); }}><DialogContent><DialogHeader><DialogTitle>Student ID</DialogTitle></DialogHeader>{preview && <img src={preview} alt="Student ID" className="max-h-[70vh] w-full object-contain" />}</DialogContent></Dialog>

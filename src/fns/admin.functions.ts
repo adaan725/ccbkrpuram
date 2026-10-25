@@ -29,6 +29,33 @@ export const updateEventWhatsappGroup = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const deleteRegistration = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((i: { ref: string }) => z.object({ ref: z.string().min(3).max(40) }).parse(i))
+  .handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const { data: reg } = await sb.from("registrations").select("id, ref, leader_name, event_id, student_id_path").eq("ref", data.ref).maybeSingle();
+    if (!reg) throw new Error("Registration not found");
+    const { data: tickets } = await sb.from("tickets").select("id").eq("registration_id", reg.id);
+    const ticketIds = (tickets ?? []).map((t) => t.id);
+    if (ticketIds.length) {
+      const { error } = await sb.from("check_ins").delete().in("ticket_id", ticketIds);
+      if (error) throw new Error("Could not delete check-ins");
+    }
+    const { data: subs } = await sb.from("payment_submissions").select("screenshot_path").eq("registration_id", reg.id);
+    for (const table of ["tickets", "payment_submissions", "team_members"] as const) {
+      const { error } = await sb.from(table).delete().eq("registration_id", reg.id);
+      if (error) throw new Error(`Could not delete ${table.replace("_", " ")}`);
+    }
+    const { error } = await sb.from("registrations").delete().eq("id", reg.id);
+    if (error) throw new Error("Could not delete registration");
+    const proofs = (subs ?? []).map((s) => s.screenshot_path).filter(Boolean);
+    if (proofs.length) await sb.storage.from("payment-proofs").remove(proofs);
+    if (reg.student_id_path) await sb.storage.from("student-ids").remove([reg.student_id_path]);
+    await sb.from("audit_logs").insert({ actor: context.userId, action: "REGISTRATION_DELETED", entity: "registration", entity_id: reg.ref, details: { name: reg.leader_name, event_id: reg.event_id } });
+    return { ok: true };
+  });
+
 async function requireRole(supabase: SupabaseClient, userId: string, roles: Role[]) {
   for (const r of roles) {
     const { data } = await supabase.rpc("has_role", { _user_id: userId, _role: r });
