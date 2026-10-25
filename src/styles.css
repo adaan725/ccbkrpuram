@@ -112,7 +112,7 @@
   --gradient-blue-violet: linear-gradient(90deg, var(--inara-electric-blue), var(--inara-electric-violet));
   --gradient-violet-magenta: linear-gradient(90deg, var(--inara-electric-violet), var(--inara-neon-magenta));
   --gradient-cyan-magenta: linear-gradient(90deg, var(--inara-neon-cyan), var(--inara-neon-magenta));
-  --gradient-spotlight: linear-gradient(90deg, var(--inara-starlight-white), var(--inara-aurora-lavender), var(--inara-neon-magenta));
+  --gradient-spotlight: linear-gradient(90deg, var(--inara-starlight-white), var(--inara-aurora-lavender), color-mix(in oklab, var(--inara-aurora-lavender) 55%, var(--inara-starlight-white)));
   --gradient-hero-fade: linear-gradient(180deg, color-mix(in oklab, var(--inara-navy) 30%, transparent) 0%, color-mix(in oklab, var(--inara-navy) 80%, transparent) 60%, var(--background) 100%);
   --shadow-glow: 0 12px 32px -16px color-mix(in oklab, var(--inara-neon-magenta) 35%, transparent);
   --shadow-card: 0 10px 30px -15px color-mix(in oklab, var(--inara-navy) 70%, transparent);
