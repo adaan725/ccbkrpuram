@@ -57,6 +57,13 @@
       "when": 1792906729260,
       "tag": "0007_add_event_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1792927499121,
+      "tag": "0008_multi_day_event_tickets",
+      "breakpoints": true
     }
   ]
 }
