@@ -220,6 +220,53 @@ export const getStudentId = createServerFn({ method: "POST" })
     return signed.signedUrl;
   });
 
+// Builds the event registration workbook on the server and returns a short-lived
+// signed download URL (Content-Disposition: attachment). Blob downloads are
+// silently dropped inside mobile webviews, so the browser only navigates here.
+export const createSheetDownload = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((i: { all: boolean; eventId: string; search?: string }) => z.object({
+    all: z.boolean(),
+    eventId: z.union([z.literal("ALL"), z.string().uuid()]),
+    search: z.string().max(100).optional(),
+  }).parse(i))
+  .handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const { buildEventWorkbook } = await import("@/lib/event-sheets");
+    const { write } = await import("xlsx");
+    const { data: events, error: evErr } = await sb.from("events").select("id, name").order("sort_order");
+    if (evErr || !events) throw new Error("Could not load events");
+    const rows = [];
+    for (let offset = 0; ; offset += 1000) {
+      const { data: page, error } = await sb.from("registrations")
+        .select("event_id, ref, leader_name, college, usn, email, mobile, team_name, participant_count, amount, status, created_at, team_members(name, usn)")
+        .order("created_at", { ascending: false }).order("id").range(offset, offset + 999);
+      if (error) throw new Error("Could not load registrations");
+      rows.push(...(page ?? []));
+      if (!page || page.length < 1000) break;
+    }
+    const text = (data.search ?? "").toLowerCase();
+    const filtered = data.all ? rows : rows.filter((r) => (data.eventId === "ALL" || r.event_id === data.eventId) && (!text || [r.ref, r.leader_name, r.usn, r.email, r.team_name ?? ""].join(" ").toLowerCase().includes(text)));
+    const selected = data.all ? events : events.filter((e) => data.eventId === "ALL" || e.id === data.eventId);
+    const bytes = write(buildEventWorkbook(selected, filtered), { type: "array", bookType: "xlsx" }) as ArrayBuffer;
+
+    const folder = context.userId;
+    const { data: old } = await sb.storage.from("admin-exports").list(folder);
+    if (old?.length) await sb.storage.from("admin-exports").remove(old.map((f) => `${folder}/${f.name}`));
+    const path = `${folder}/${Date.now()}.xlsx`;
+    const { error: upErr } = await sb.storage.from("admin-exports").upload(path, new Uint8Array(bytes), {
+      contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      upsert: true,
+    });
+    if (upErr) throw new Error("Could not prepare the sheet");
+    const single = !data.all && data.eventId !== "ALL" ? selected[0]?.name : null;
+    const filename = data.all ? "INARA-all-event-sheets.xlsx" : single ? `INARA-${single.replace(/[^a-z0-9]+/gi, "-")}-sheet.xlsx` : "INARA-event-registration-sheet.xlsx";
+    const { data: signed, error } = await sb.storage.from("admin-exports").createSignedUrl(path, 120, { download: filename });
+    if (error || !signed) throw new Error("Could not prepare the sheet");
+    await sb.from("audit_logs").insert({ actor: context.userId, action: "SHEET_EXPORTED", entity: "event", entity_id: data.all ? "ALL" : data.eventId });
+    return { url: signed.signedUrl };
+  });
+
 const eventUpdate = z.object({
   id: z.string().uuid(),
   name: z.string().trim().min(2).max(80),
