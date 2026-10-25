@@ -9,4 +9,4 @@
 - [x] Payment verification completion — Registrations tab (17 columns, upsert per registration), TransactionIndex recheck-before-write (idempotent), "Confirm payment" with bank-checked attestation + note, "Request fix" correction flow, all decisions audited and mirrored to sheets
 - [x] Card and button colours — final choice royal-blue cards with cyan buttons (lavender category pills, solid white prices); measured contrast (labels ≥6.5:1, card/field outlines ≥3.7:1, pills 4.8:1 against the card) on home, event detail and events listing with no page errors
 
-- [ ] Retune theme to a neon palette (user: "try some neon color")
+- [x] Retune theme to a neon palette (user: "try some neon color")
