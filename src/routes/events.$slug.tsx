@@ -235,7 +235,7 @@ function EventRegistration({ ev, slug }: { ev: Awaited<ReturnType<typeof import(
               <div className="sticky bottom-3 flex items-center justify-between gap-4 rounded-xl border border-border bg-background/95 p-4 backdrop-blur">
                 <div>
                   <p className="text-xs text-muted-foreground">Total payable</p>
-                  <p className="font-display text-2xl font-bold text-spotlight">{formatINR(total)}</p>
+                  <p className="font-display text-2xl font-bold text-starlight">{formatINR(total)}</p>
                 </div>
                 <Button type="submit" variant="hero" size="lg" className="whitespace-normal" disabled={busy}>
                   {busy && <Loader2 className="animate-spin" />}{payment ? "Submit registration & payment" : "Continue to payment"}

@@ -44,7 +44,7 @@ export function EventCard({ event, index = 0 }: { event: FestEvent; index?: numb
       )}
       <div className="mt-5 flex items-end justify-between">
         <div>
-          <p className="font-display text-2xl font-bold text-spotlight">{feeLabel(event).split(" ")[0]}</p>
+          <p className="font-display text-2xl font-bold text-starlight">{feeLabel(event).split(" ")[0]}</p>
           <p className="text-xs text-muted-foreground">{feeLabel(event).split(" ").slice(1).join(" ")}</p>
         </div>
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">

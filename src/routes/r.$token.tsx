@@ -224,7 +224,7 @@ function PaymentForm({ d, token }: { d: Data; token: string }) {
         <div className="space-y-4">
           <div>
             <p className="text-xs text-muted-foreground">Amount to pay</p>
-            <p className="font-display text-4xl font-bold text-spotlight">{formatINR(r.amount)}</p>
+            <p className="font-display text-4xl font-bold text-starlight">{formatINR(r.amount)}</p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Official UPI ID · {s.upi_payee_name}</p>
