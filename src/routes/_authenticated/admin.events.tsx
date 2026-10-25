@@ -30,7 +30,7 @@ function EventsAdmin() {
   const [edit, setEdit] = useState<FestEvent | null>(null);
   const [linkFor, setLinkFor] = useState<FestEvent | null>(null);
   const sheetMap = new Map((sheetsQ.data ?? []).map((s) => [s.id, (s.google_sheet_id as string | null) ?? null]));
-  if (q.isLoading) return <Loader2 className="mx-auto mt-16 h-8 w-8 animate-spin text-primary" />;
+  if (q.isLoading) return <Loader2 className="mx-auto mt-16 h-8 w-8 animate-spin text-coral" />;
   return (
     <div className="space-y-4">
       <h1 className="text-3xl font-bold">Events</h1>
@@ -144,7 +144,7 @@ function SheetCell({ ev, sheetId, onLink }: { ev: FestEvent; sheetId: string | n
   if (sheetId) {
     return (
       <div className="flex items-center gap-1">
-        <a href={`https://docs.google.com/spreadsheets/d/${sheetId}/edit`} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-xs text-primary underline"><ExternalLink className="h-3.5 w-3.5" />Open</a>
+        <a href={`https://docs.google.com/spreadsheets/d/${sheetId}/edit`} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-xs text-coral underline"><ExternalLink className="h-3.5 w-3.5" />Open</a>
         <Button size="sm" variant="ghost" title="Copy existing registrations into the sheet" onClick={() => run(() => backfillEventSheet({ data: { id: ev.id } }), "Existing registrations added to the sheet")}><RefreshCcw className="h-3.5 w-3.5" />Backfill</Button>
         <Button size="sm" variant="ghost" onClick={() => run(() => unlinkEventSheet({ data: { id: ev.id } }), "Sheet unlinked")}><Unlink className="h-3.5 w-3.5" />Unlink</Button>
       </div>

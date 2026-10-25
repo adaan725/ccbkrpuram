@@ -41,7 +41,7 @@ function Portal() {
   if (q.isLoading)
     return (
       <PublicLayout>
-        <div className="grid min-h-[60vh] place-items-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+        <div className="grid min-h-[60vh] place-items-center"><Loader2 className="h-8 w-8 animate-spin text-coral" /></div>
       </PublicLayout>
     );
   if (q.error || !q.data)
@@ -64,7 +64,7 @@ function Portal() {
       <div className="mx-auto max-w-3xl space-y-6 px-4 py-8">
         {isNew && (
           <div className="no-print flex gap-3 rounded-xl border border-primary/40 bg-primary/10 p-4 text-sm">
-            <Bookmark className="h-5 w-5 shrink-0 text-primary" />
+            <Bookmark className="h-5 w-5 shrink-0 text-coral" />
             <p><b>Registration saved.</b> Bookmark this page — it is your private link to pay, track status and download your ticket. Note your ID <b>{r.ref}</b>; you can recover this link with your ID, email and mobile.</p>
           </div>
         )}
@@ -224,7 +224,7 @@ function PaymentForm({ d, token }: { d: Data; token: string }) {
         <div className="space-y-4">
           <div>
             <p className="text-xs text-muted-foreground">Amount to pay</p>
-            <p className="font-display text-4xl font-bold text-spotlight">{formatINR(r.amount)}</p>
+            <p className="font-display text-4xl font-bold text-starlight">{formatINR(r.amount)}</p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Official UPI ID · {s.upi_payee_name}</p>
@@ -250,7 +250,7 @@ function PaymentForm({ d, token }: { d: Data; token: string }) {
         <div className="space-y-1.5">
           <Label htmlFor="file">Payment screenshot (JPG, PNG or WebP, max 5 MB)</Label>
           <label htmlFor="file" className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-border p-4 text-sm hover:border-primary">
-            <Upload className="h-5 w-5 text-primary" />
+            <Upload className="h-5 w-5 text-coral" />
             <span className="truncate">{file ? file.name : "Tap to choose screenshot"}</span>
           </label>
           <input id="file" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />

@@ -45,7 +45,7 @@ function Lookup() {
   return (
     <PublicLayout>
       <div className="mx-auto max-w-md px-4 py-16">
-        <SearchCheck className="h-10 w-10 text-primary" />
+        <SearchCheck className="h-10 w-10 text-coral" />
         <h1 className="mt-4 text-3xl font-bold">Find my registration</h1>
         <p className="mt-2 text-sm text-muted-foreground">Enter all three details exactly as registered. For your privacy, all must match. A new private link is issued and older links stop working.</p>
         <form onSubmit={go} className="mt-8 space-y-4 rounded-2xl border border-border bg-card p-6">

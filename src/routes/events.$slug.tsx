@@ -131,7 +131,7 @@ function EventRegistration({ ev, slug }: { ev: Awaited<ReturnType<typeof import(
         <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_1.3fr]">
           <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
             {getEventImage(ev.slug) && <img src={getEventImage(ev.slug)} alt={`${ev.name} event illustration`} width={512} height={512} className="aspect-[16/10] w-full rounded-lg object-cover" />}
-            <span className="text-xs font-semibold uppercase tracking-widest text-primary">{CATEGORY_LABEL[ev.category]}</span>
+            <span className="text-xs font-semibold uppercase tracking-widest text-coral">{CATEGORY_LABEL[ev.category]}</span>
             <h1 className="text-4xl font-bold sm:text-5xl">{ev.name}</h1>
             <p className="text-muted-foreground">{ev.description}</p>
             <div className="grid grid-cols-2 gap-3">
@@ -139,11 +139,11 @@ function EventRegistration({ ev, slug }: { ev: Awaited<ReturnType<typeof import(
               <div className="rounded-xl border border-border bg-card p-4"><p className="text-xs text-muted-foreground">Team size</p><p className="mt-1 flex items-center gap-1 font-semibold"><Users className="h-4 w-4" />{participantLabel(ev)}</p></div>
             </div>
             {ev.instructions && (
-              <div className="flex gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm"><Info className="h-4 w-4 shrink-0 text-primary" /><p>{ev.instructions}</p></div>
+              <div className="flex gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm"><Info className="h-4 w-4 shrink-0 text-coral" /><p>{ev.instructions}</p></div>
             )}
             {ev.rules && (
               <div className="flex gap-3 rounded-xl border border-border bg-card p-4 text-sm">
-                <ScrollText className="h-4 w-4 shrink-0 text-primary" />
+                <ScrollText className="h-4 w-4 shrink-0 text-coral" />
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Rules &amp; regulations</p>
                   <p className="mt-1 whitespace-pre-line">{ev.rules}</p>
@@ -152,7 +152,7 @@ function EventRegistration({ ev, slug }: { ev: Awaited<ReturnType<typeof import(
             )}
             {ev.coordinator_name && (
               <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 text-sm">
-                <UserRound className="h-4 w-4 shrink-0 text-primary" />
+                <UserRound className="h-4 w-4 shrink-0 text-coral" />
                 <div>
                   <p className="text-xs text-muted-foreground">Coordinator</p>
                   <p className="font-semibold">{ev.coordinator_name}</p>
@@ -186,7 +186,7 @@ function EventRegistration({ ev, slug }: { ev: Awaited<ReturnType<typeof import(
               {isTeam && field("team_name", "Team name", { placeholder: "e.g. The Night Owls" })}
 
               <fieldset className="space-y-4">
-                <legend className="mb-2 text-sm font-semibold text-primary">{isTeam ? "Team leader" : "Your details"}</legend>
+                <legend className="mb-2 text-sm font-semibold text-coral">{isTeam ? "Team leader" : "Your details"}</legend>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {field("leader_name", "Full name", { autoComplete: "name" })}
                   {field("usn", "USN / Register number")}
@@ -199,7 +199,7 @@ function EventRegistration({ ev, slug }: { ev: Awaited<ReturnType<typeof import(
                     <Label>Division</Label>
                     <div className="flex gap-2">
                       {(["MALE", "FEMALE"] as const).map((g) => (
-                        <button type="button" key={g} onClick={() => setF({ ...f, gender: g })} className={`flex-1 rounded-lg border px-3 py-2 text-sm ${f.gender === g ? "border-primary bg-primary/10 text-primary" : "border-border"}`}>
+                        <button type="button" key={g} onClick={() => setF({ ...f, gender: g })} className={`flex-1 rounded-lg border px-3 py-2 text-sm ${f.gender === g ? "border-primary bg-primary/10 text-coral" : "border-border"}`}>
                           {g === "MALE" ? "Men" : "Women"}
                         </button>
                       ))}
@@ -228,14 +228,14 @@ function EventRegistration({ ev, slug }: { ev: Awaited<ReturnType<typeof import(
               {errors["uploads"] && <p className="text-sm text-destructive">{errors["uploads"]}</p>}
               <label className="flex items-start gap-3 text-sm">
                 <Checkbox checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
-                <span>I agree to the <Link to="/help" className="text-primary underline">event rules</Link> and understand that my registration is confirmed only after organisers verify my UPI payment. Fees are non-refundable.</span>
+                <span>I agree to the <Link to="/help" className="text-coral underline">event rules</Link> and understand that my registration is confirmed only after organisers verify my UPI payment. Fees are non-refundable.</span>
               </label>
               {errors["agree"] && <p className="-mt-4 text-xs text-destructive">{errors["agree"]}</p>}
 
               <div className="sticky bottom-3 flex items-center justify-between gap-4 rounded-xl border border-border bg-background/95 p-4 backdrop-blur">
                 <div>
                   <p className="text-xs text-muted-foreground">Total payable</p>
-                  <p className="font-display text-2xl font-bold text-spotlight">{formatINR(total)}</p>
+                  <p className="font-display text-2xl font-bold text-starlight">{formatINR(total)}</p>
                 </div>
                 <Button type="submit" variant="hero" size="lg" className="whitespace-normal" disabled={busy}>
                   {busy && <Loader2 className="animate-spin" />}{payment ? "Submit registration & payment" : "Continue to payment"}

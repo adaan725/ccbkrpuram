@@ -59,9 +59,9 @@ export function SiteFooter() {
             Organised by {s?.organizer}, {s?.college_name}.
           </p>
           <div className="mt-4 space-y-2 text-sm text-muted-foreground">
-            <p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary" />{s?.venue}</p>
-            <p className="flex items-center gap-2"><Mail className="h-4 w-4 text-primary" />{s?.contact_email}</p>
-            <p className="flex items-center gap-2"><Phone className="h-4 w-4 text-primary" />{s?.contact_phone}</p>
+            <p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-coral" />{s?.venue}</p>
+            <p className="flex items-center gap-2"><Mail className="h-4 w-4 text-coral" />{s?.contact_email}</p>
+            <p className="flex items-center gap-2"><Phone className="h-4 w-4 text-coral" />{s?.contact_phone}</p>
           </div>
         </div>
         <div>
@@ -73,7 +73,7 @@ export function SiteFooter() {
           </ul>
         </div>
         <div className="rounded-2xl border border-primary/45 bg-primary/10 p-5 shadow-glow">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-primary">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-coral">
             <ShieldCheck className="h-4 w-4" />
             Organisers
           </h3>

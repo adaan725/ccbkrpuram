@@ -56,7 +56,7 @@ function Regs() {
       <Input aria-label="Search registrations" placeholder="Search name, ID, USN" value={search} onChange={(e) => setSearch(e.target.value)} className="w-full sm:w-72" />
       <Button variant="outline" disabled={!q.data || !events.length} onClick={() => exportSheets(false)}><Download />Download sheet</Button>
     </div>
-    {q.isLoading || fest.isLoading ? <Loader2 className="mx-auto mt-16 h-8 w-8 animate-spin text-primary" /> : q.error || fest.error ? <p className="text-destructive">Could not load registration sheets. Please refresh.</p> : <div className="overflow-x-auto rounded-lg border border-border">
+    {q.isLoading || fest.isLoading ? <Loader2 className="mx-auto mt-16 h-8 w-8 animate-spin text-coral" /> : q.error || fest.error ? <p className="text-destructive">Could not load registration sheets. Please refresh.</p> : <div className="overflow-x-auto rounded-lg border border-border">
       <table className="w-full min-w-[850px] text-sm">
         <thead className="bg-secondary text-left text-xs text-muted-foreground"><tr>{["ID", "Event", "Name", "Team", "Amount", "Status", "Student ID", "Created"].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr></thead>
         <tbody>{rows.map((r) => <tr key={r.ref} className="border-t border-border">

@@ -58,9 +58,9 @@ function Auth() {
   return (
     <PublicLayout>
       <div className="mx-auto max-w-sm px-4 py-16">
-        <ScanLine className="h-9 w-9 text-primary" />
+        <ScanLine className="h-9 w-9 text-coral" />
         <h1 className="mt-4 text-3xl font-bold">Staff sign in</h1>
-        <p className="mt-2 text-sm text-muted-foreground">For gate volunteers. Students don't need an account. Organiser? Use the <a href="/admin-login" className="text-primary underline">admin login</a>.</p>
+        <p className="mt-2 text-sm text-muted-foreground">For gate volunteers. Students don't need an account. Organiser? Use the <a href="/admin-login" className="text-coral underline">admin login</a>.</p>
         <form onSubmit={go} className="mt-8 space-y-4 rounded-2xl border border-border bg-card p-6">
           <div className="space-y-1.5">
             <Label htmlFor="staffId">Staff ID</Label>

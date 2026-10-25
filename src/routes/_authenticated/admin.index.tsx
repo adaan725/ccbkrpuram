@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_authenticated/admin/")({
 function Dashboard() {
   const fn = useServerFn(getDashboard);
   const q = useQuery({ queryKey: ["dashboard"], queryFn: () => fn(), refetchInterval: 30_000 });
-  if (q.isLoading) return <Loader2 className="mx-auto mt-20 h-8 w-8 animate-spin text-primary" />;
+  if (q.isLoading) return <Loader2 className="mx-auto mt-20 h-8 w-8 animate-spin text-coral" />;
   if (q.error) return <p className="text-destructive">{(q.error as Error).message}</p>;
   const d = q.data!;
   const max = Math.max(1, ...d.byEvent.map((e) => e.count));
