@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Theme colors, gradients, shadows and overlays are centralized in `src/styles.css`; components consume semantic tokens so palette updates never alter workflows. Preserve high-contrast QR encoding and print output independently of the screen theme.
 - Event illustrations are mapped by stable event slug in a shared browser-safe module so cards and registration pages always use the same image.
 - Server functions live in `src/fns/*.functions.ts` (not `src/server/`, which the import-protection plugin treats as server-only and blocks from client graphs).
 - Students are accountless: access is via a secret token link; only its SHA-256 hash is stored in `registrations.access_token_hash`.

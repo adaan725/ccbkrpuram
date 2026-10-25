@@ -34,6 +34,7 @@
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-coral: var(--coral);
+  --color-overlay: var(--overlay);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -55,51 +56,66 @@
   --animate-glow: glow 6s ease-in-out infinite;
 }
 
-/* Midnight teal stage + marigold spotlight + coral heat */
+/* Official INARA 2026 cosmic palette, centralized for every surface. */
 :root {
+  --inara-navy: #090832;
+  --inara-royal-blue: #0A2370;
+  --inara-electric-blue: #0861B3;
+  --inara-neon-cyan: #2DB7EA;
+  --inara-electric-violet: #5232C8;
+  --inara-cosmic-purple: #53066B;
+  --inara-neon-magenta: #C20EAA;
+  --inara-aurora-lavender: #CC71EE;
+  --inara-starlight-white: #EDEEF9;
   --radius: 0.9rem;
-  --background: oklch(0.16 0.025 220);
-  --foreground: oklch(0.96 0.015 85);
-  --card: oklch(0.21 0.03 220);
-  --card-foreground: oklch(0.96 0.015 85);
-  --popover: oklch(0.21 0.03 220);
-  --popover-foreground: oklch(0.96 0.015 85);
-  --primary: oklch(0.8 0.16 75);
-  --primary-foreground: oklch(0.18 0.03 220);
-  --secondary: oklch(0.27 0.035 220);
-  --secondary-foreground: oklch(0.96 0.015 85);
-  --muted: oklch(0.25 0.03 220);
-  --muted-foreground: oklch(0.72 0.03 210);
-  --accent: oklch(0.68 0.19 35);
-  --accent-foreground: oklch(0.98 0.01 85);
-  --coral: oklch(0.68 0.19 35);
+  --background: var(--inara-navy);
+  --foreground: var(--inara-starlight-white);
+  --card: var(--inara-royal-blue);
+  --card-foreground: var(--inara-starlight-white);
+  --popover: color-mix(in oklab, var(--inara-royal-blue) 80%, var(--inara-cosmic-purple));
+  --popover-foreground: var(--inara-starlight-white);
+  --primary: var(--inara-neon-cyan);
+  --primary-foreground: var(--inara-navy);
+  --secondary: var(--inara-royal-blue);
+  --secondary-foreground: var(--inara-starlight-white);
+  --muted: color-mix(in oklab, var(--inara-royal-blue) 65%, var(--inara-navy));
+  --muted-foreground: color-mix(in oklab, var(--inara-starlight-white) 75%, var(--inara-aurora-lavender));
+  --accent: var(--inara-electric-violet);
+  --accent-foreground: var(--inara-starlight-white);
+  --coral: var(--inara-aurora-lavender);
+  --overlay: var(--inara-navy);
+  /* Semantic status exceptions: never used as general theme surfaces. */
   --destructive: oklch(0.62 0.22 25);
-  --destructive-foreground: oklch(0.98 0.01 85);
+  --destructive-foreground: var(--inara-starlight-white);
   --success: oklch(0.74 0.17 155);
-  --success-foreground: oklch(0.18 0.03 220);
+  --success-foreground: var(--inara-navy);
   --warning: oklch(0.82 0.15 85);
-  --warning-foreground: oklch(0.18 0.03 220);
-  --border: oklch(0.32 0.03 220);
-  --input: oklch(0.34 0.03 220);
-  --ring: oklch(0.8 0.16 75);
-  --chart-1: oklch(0.8 0.16 75);
-  --chart-2: oklch(0.68 0.19 35);
-  --chart-3: oklch(0.74 0.17 155);
-  --chart-4: oklch(0.7 0.12 220);
-  --chart-5: oklch(0.85 0.1 100);
-  --sidebar: oklch(0.19 0.03 220);
-  --sidebar-foreground: oklch(0.96 0.015 85);
-  --sidebar-primary: oklch(0.8 0.16 75);
-  --sidebar-primary-foreground: oklch(0.18 0.03 220);
-  --sidebar-accent: oklch(0.27 0.035 220);
-  --sidebar-accent-foreground: oklch(0.96 0.015 85);
-  --sidebar-border: oklch(0.32 0.03 220);
-  --sidebar-ring: oklch(0.8 0.16 75);
+  --warning-foreground: var(--inara-navy);
+  --border: color-mix(in oklab, var(--inara-neon-cyan) 30%, var(--inara-royal-blue));
+  --input: color-mix(in oklab, var(--inara-neon-cyan) 50%, var(--inara-royal-blue));
+  --ring: var(--inara-neon-cyan);
+  --chart-1: var(--inara-neon-cyan);
+  --chart-2: var(--inara-aurora-lavender);
+  --chart-3: var(--inara-electric-blue);
+  --chart-4: var(--inara-neon-magenta);
+  --chart-5: var(--inara-starlight-white);
+  --sidebar: var(--inara-royal-blue);
+  --sidebar-foreground: var(--inara-starlight-white);
+  --sidebar-primary: var(--inara-neon-cyan);
+  --sidebar-primary-foreground: var(--inara-navy);
+  --sidebar-accent: var(--inara-electric-violet);
+  --sidebar-accent-foreground: var(--inara-starlight-white);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--inara-neon-cyan);
 
-  --gradient-spotlight: linear-gradient(120deg, var(--primary), var(--coral));
-  --gradient-hero-fade: linear-gradient(180deg, oklch(0.16 0.025 220 / 0.2) 0%, oklch(0.16 0.025 220 / 0.75) 60%, var(--background) 100%);
-  --shadow-glow: 0 20px 60px -20px color-mix(in oklab, var(--primary) 55%, transparent);
-  --shadow-card: 0 10px 30px -15px oklch(0 0 0 / 0.6);
+  --gradient-cyan-blue: linear-gradient(90deg, var(--inara-neon-cyan), var(--inara-electric-blue));
+  --gradient-blue-violet: linear-gradient(90deg, var(--inara-electric-blue), var(--inara-electric-violet));
+  --gradient-violet-magenta: linear-gradient(90deg, var(--inara-electric-violet), var(--inara-neon-magenta));
+  --gradient-cyan-magenta: linear-gradient(90deg, var(--inara-neon-cyan), var(--inara-neon-magenta));
+  --gradient-spotlight: linear-gradient(90deg, var(--inara-starlight-white), var(--inara-aurora-lavender), var(--inara-neon-magenta));
+  --gradient-hero-fade: linear-gradient(180deg, color-mix(in oklab, var(--inara-navy) 30%, transparent) 0%, color-mix(in oklab, var(--inara-navy) 80%, transparent) 60%, var(--background) 100%);
+  --shadow-glow: 0 12px 32px -16px color-mix(in oklab, var(--inara-neon-cyan) 35%, transparent);
+  --shadow-card: 0 10px 30px -15px color-mix(in oklab, var(--inara-navy) 70%, transparent);
 }
 
 @layer base {
@@ -126,7 +142,7 @@
   color: transparent;
 }
 @utility bg-spotlight {
-  background-image: var(--gradient-spotlight);
+  background-color: var(--primary);
 }
 @utility bg-hero-fade {
   background-image: var(--gradient-hero-fade);
@@ -149,6 +165,10 @@
 @keyframes glow {
   0%, 100% { opacity: 0.55; transform: scale(1); }
   50% { opacity: 0.9; transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise, .animate-glow { animation: none; }
 }
 
 @media print {
