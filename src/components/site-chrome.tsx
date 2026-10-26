@@ -34,6 +34,9 @@ export function SiteHeader() {
           <FestMark name={s?.fest_name ?? "INARA"} logo={s?.logo_url} />
         </Link>
         <nav className="flex shrink-0 items-center gap-1 text-sm">
+          <Link to="/" className="rounded-md px-3 py-2 text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground" }}>
+            Home
+          </Link>
           <Link to="/events" className="hidden rounded-md px-3 py-2 text-muted-foreground hover:text-foreground sm:block" activeProps={{ className: "text-foreground" }}>
             Events
           </Link>
@@ -69,6 +72,7 @@ export function SiteFooter() {
         <div>
           <h3 className="text-sm font-semibold">Participants</h3>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+            <li><Link to="/" className="hover:text-foreground">Home</Link></li>
             <li><Link to="/events" className="hover:text-foreground">All events</Link></li>
             <li><Link to="/lookup" className="hover:text-foreground">Find my registration</Link></li>
             <li><Link to="/help" className="hover:text-foreground">Rules & FAQs</Link></li>

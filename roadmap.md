@@ -23,3 +23,6 @@
 - [x] Retune theme to a neon palette (user: "try some neon color")
 - [x] Professional dark-neon UI refinement (uploaded brief) — midnight navy theme (#07071B/#090832/#10143A/#11183D), cyan primary buttons, thin borders, removed glows/glassmorphism/hover lifts; tagline set to "POWER TO CREATE"; 45 tests pass, no page errors or overflow
 - [x] Two-day event tickets — per-event "Runs on both days" toggle in Admin → Events; multi-day tickets scan once per calendar day and renew at midnight (IST), single-day events stay one-scan-ever; verified with a live database test (VALID → ALREADY_USED → VALID next day); 46 tests pass
+
+- [x] Hide the organiser area from students: long-press the homepage INARA logo opens an in-page Admin/Staff sign-in with a "Back to home" button; the organiser hub page was removed, student header and footer gained a Home button, and sign-in logic was unified in one shared form; 55 tests pass and the browser check confirmed no organiser links, the overlay opening and closing, and the Home button on event pages.
+- [ ] Live event-day control room dashboard (user's chosen direction) — real-time check-in counters, capacity bars and a pending-payment queue on /admin; not started.
