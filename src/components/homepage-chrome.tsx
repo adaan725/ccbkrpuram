@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Menu, X, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FestMark } from "@/components/site-chrome";
 import type { FestSettings } from "@/lib/queries";
@@ -38,7 +38,7 @@ export function HomepageHeader({ settings }: { settings: FestSettings }) {
 export function HomepageFooter({ settings }: { settings: FestSettings }) {
   return (
     <footer className="border-t border-border bg-background">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <FestMark name="INARA 2026" logo={settings.logo_url || logoAsset.url} />
           <p className="mt-5 font-display text-lg font-bold">POWER TO CREATE</p>
