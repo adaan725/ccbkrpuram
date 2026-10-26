@@ -55,13 +55,6 @@ export function HomepageFooter({ settings }: { settings: FestSettings }) {
             <li><a href="#contact">Contact</a></li>
           </ul>
         </div>
-        <div>
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-primary"><ShieldCheck className="h-4 w-4" />Organisers</h3>
-          <ul className="mt-5 space-y-3 text-sm text-muted-foreground">
-            <li><Link to="/admin-login">Administration <span aria-hidden="true">↗</span></Link></li>
-            <li><Link to="/auth">Staff login <span aria-hidden="true">↗</span></Link></li>
-          </ul>
-        </div>
       </div>
       <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 border-t border-border px-5 py-6 text-xs text-muted-foreground">
         <p>© 2026 INARA · {settings.college_name}</p><p>Creativity. Culture. Competition.</p>
