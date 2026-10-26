@@ -17,7 +17,7 @@ export const Route = createFileRoute("/r/$token")({
   validateSearch: (s: Record<string, unknown>): { new?: number | undefined } => ({ new: s["new"] ? 1 : undefined }),
   head: () => ({
     meta: [
-      { title: "My registration — INARA" }, { property: "og:title", content: "My registration — INARA" }, { property: "og:description", content: "Private registration, payment and ticket page." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
+      { title: "My registration — Cambridge@INARA" }, { property: "og:title", content: "My registration — Cambridge@INARA" }, { property: "og:description", content: "Private registration, payment and ticket page." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Private registration, payment and ticket page." },
       { name: "robots", content: "noindex, nofollow" },
       { name: "referrer", content: "no-referrer" },

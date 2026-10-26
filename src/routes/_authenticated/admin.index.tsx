@@ -9,7 +9,7 @@ import { CATEGORY_LABEL } from "@/lib/queries";
 import { AdminWhatsappGroups } from "@/components/admin-whatsapp-groups";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
-  head: () => ({ meta: [{ title: "Admin dashboard — INARA" }, { name: "description", content: "Admin dashboard — INARA management and review." }, { property: "og:title", content: "Admin dashboard — INARA" }, { property: "og:description", content: "Admin dashboard — INARA management and review." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Admin dashboard — Cambridge@INARA" }, { name: "description", content: "Admin dashboard — Cambridge@INARA management and review." }, { property: "og:title", content: "Admin dashboard — Cambridge@INARA" }, { property: "og:description", content: "Admin dashboard — Cambridge@INARA management and review." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
   component: () => (
     <StaffShell need={["admin"]}>
       <Dashboard />

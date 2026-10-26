@@ -27,9 +27,9 @@ export const Route = createFileRoute("/events/$slug")({
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
-          { title: `${loaderData.name} — Register | INARA` },
+          { title: `${loaderData.name} — Register | Cambridge@INARA` },
           { name: "description", content: loaderData.description },
-          { property: "og:title", content: `${loaderData.name} — INARA` },
+          { property: "og:title", content: `${loaderData.name} — Cambridge@INARA` },
           { property: "og:description", content: loaderData.description },
           { property: "og:type", content: "website" },
           { name: "twitter:card", content: "summary_large_image" },

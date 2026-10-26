@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/admin/settings")({
-  head: () => ({ meta: [{ title: "Fest settings — Admin" }, { name: "description", content: "Fest settings — Admin management and review." }, { property: "og:title", content: "Fest settings — Admin" }, { property: "og:description", content: "Fest settings — Admin management and review." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Fest settings — Cambridge@INARA Admin" }, { name: "description", content: "Fest settings — Admin management and review." }, { property: "og:title", content: "Fest settings — Cambridge@INARA Admin" }, { property: "og:description", content: "Fest settings — Admin management and review." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
   component: () => (
     <StaffShell need={["admin"]}>
       <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">

@@ -16,7 +16,7 @@ export const Route = createFileRoute("/admin-login")({
   },
   head: () => ({
     meta: [
-      { title: "Admin login — INARA" }, { property: "og:title", content: "Admin login — INARA" }, { property: "og:description", content: "Sign in for fest organisers." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
+      { title: "Admin login — Cambridge@INARA" }, { property: "og:title", content: "Admin login — Cambridge@INARA" }, { property: "og:description", content: "Sign in for fest organisers." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Sign in for fest organisers." },
       { name: "robots", content: "noindex" },
     ],

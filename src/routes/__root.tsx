@@ -78,7 +78,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "INARA — Registrations & Tickets" },
+      { title: "Cambridge@INARA — Registrations & Tickets" },
+      { property: "og:site_name", content: "Cambridge@INARA" },
       { name: "description", content: "Register for college fest events, pay via UPI and get your QR entry ticket." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
