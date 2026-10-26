@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowUpRight, CalendarDays, MapPin, Mail, Phone, Mic2, Gamepad2, Trophy, Sparkles, Users, Flag, Heart } from "lucide-react";
-import hero from "@/assets/inara-home-stage.jpg";
+import pageBg from "@/assets/inara-background.png.asset.json";
 import logoAsset from "@/assets/inara_logo.png.asset.json";
 import { festQuery } from "@/lib/queries";
 import { HomepageHeader, HomepageFooter } from "@/components/homepage-chrome";
@@ -46,10 +46,10 @@ function Home() {
   const hasValue = (value: string | null | undefined) => Boolean(value?.trim() && !value.includes("["));
   return (
     <div className="inara-home">
+      <div className="inara-page-bg" aria-hidden="true"><img src={pageBg.url} alt="" width={1920} height={1080} loading="eager" className="h-full w-full object-cover" /></div>
       <HomepageHeader settings={s} />
       <main>
         <section id="home" className="home-hero relative isolate overflow-hidden">
-          <img src={hero} alt="" width={1920} height={1080} fetchPriority="high" className="absolute inset-0 -z-20 h-full w-full object-cover object-right" />
           <div className="home-hero-overlay absolute inset-0 -z-10" />
           <div className="mx-auto flex max-w-6xl flex-col justify-center px-5 py-14 lg:py-16">
             <p className="home-eyebrow text-primary">{s.college_name} presents</p>
