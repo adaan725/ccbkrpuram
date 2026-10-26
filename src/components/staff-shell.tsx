@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, LogOut, ShieldAlert } from "lucide-react";
+import { ArrowUpRight, Loader2, LogOut, ShieldAlert } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getMyRoles } from "@/fns/admin.functions";
 import { festQuery } from "@/lib/queries";
@@ -24,7 +24,7 @@ export function StaffShell({ need, children }: { need: ("admin" | "volunteer")[]
     await qc.cancelQueries();
     qc.clear();
     await supabase.auth.signOut();
-    nav({ to: "/auth", replace: true });
+    nav({ to: isAdmin ? "/admin-login" : "/auth", replace: true });
   }
 
   const allowed = roles.data?.roles.some((r) => need.includes(r));
@@ -45,7 +45,8 @@ export function StaffShell({ need, children }: { need: ("admin" | "volunteer")[]
     <div className="min-h-screen">
       <header className="no-print sticky top-0 z-40 border-b border-border bg-background/95">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4">
-          <Link to="/"><FestMark name={fest?.fest_name ?? "Staff"} logo={fest?.logo_url} /></Link>
+          <Link to={isAdmin ? "/admin" : "/scan"} aria-label={isAdmin ? "Admin dashboard" : "Staff scanner"}><FestMark name={fest?.fest_name ?? "Staff"} logo={fest?.logo_url} /></Link>
+          <span className="hidden border-l border-border pl-3 text-sm font-semibold lg:block">{isAdmin ? "Administration" : "Staff"}</span>
           <nav className="-mx-2 flex flex-1 gap-1 overflow-x-auto px-2 text-sm">
             {links.map((l) => (
               <Link key={l.to} to={l.to} activeOptions={{ exact: true }} className="shrink-0 rounded-md">
@@ -58,6 +59,7 @@ export function StaffShell({ need, children }: { need: ("admin" | "volunteer")[]
             ))}
           </nav>
           <span className="hidden text-xs text-muted-foreground md:block">{roles.data?.email}</span>
+          <Button asChild size="icon" variant="ghost"><Link to="/" aria-label="Student site" title="Student site"><ArrowUpRight /></Link></Button>
           <Button size="sm" variant="ghost" onClick={signOut} aria-label="Sign out"><LogOut /></Button>
         </div>
       </header>

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Separate student pages and admin entrance/navigation while preserving shared registrations and payments; verified student-to-admin navigation, desktop/mobile entrance, signed-in dashboard/settings, and sign-out to admin login; routing test passed and build OK.
+
 - [x] Add admin dashboard per-event WhatsApp invite editing and matching links after registration; verified 17 editable rows, save/reload/removal, public-page exclusion and a new unpaid registration displaying its matching link after refresh; seven focused tests passed. Temporary invite restored to blank after testing.
 
 - [x] Apply official INARA color tokens across existing pages and overlays, preserving functionality; verified 13 public/signed-in routes, six mobile views and event-edit dialog with no page errors or horizontal overflow; 45 existing tests passed, including database ticket approval/check-in tests. Private token-page visuals and real-camera scanning were not re-exercised for this color-only update.
