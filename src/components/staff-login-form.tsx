@@ -15,7 +15,7 @@ export type StaffLoginKind = "admin" | "staff";
  * staff accepts volunteers and admins. Used by /admin-login, /auth and the hidden
  * homepage overlay so the role rules live in exactly one place.
  */
-export function StaffLoginForm({ kind, redirect, onDone }: { kind: StaffLoginKind; redirect?: string; onDone?: () => void }) {
+export function StaffLoginForm({ kind, redirect, onDone }: { kind: StaffLoginKind; redirect?: string | undefined; onDone?: (() => void) | undefined }) {
   const nav = useNavigate();
   const isAdmin = kind === "admin";
   const [id, setId] = useState("");
