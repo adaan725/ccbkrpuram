@@ -15,6 +15,7 @@ import { Route as AdminLoginRouteImport } from './routes/admin-login'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as LookupRouteImport } from './routes/lookup'
+import { Route as OrganisersRouteImport } from './routes/organisers'
 import { Route as AuthenticatedScanRouteImport } from './routes/_authenticated/scan'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as EventsSlugRouteImport } from './routes/events.$slug'
@@ -55,6 +56,11 @@ const HelpRoute = HelpRouteImport.update({
 const LookupRoute = LookupRouteImport.update({
   id: '/lookup',
   path: '/lookup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrganisersRoute = OrganisersRouteImport.update({
+  id: '/organisers',
+  path: '/organisers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedScanRoute = AuthenticatedScanRouteImport.update({
@@ -128,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/help': typeof HelpRoute
   '/lookup': typeof LookupRoute
+  '/organisers': typeof OrganisersRoute
   '/scan': typeof AuthenticatedScanRoute
   '/events/$slug': typeof EventsSlugRoute
   '/r/$token': typeof RTokenRoute
@@ -147,6 +154,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/help': typeof HelpRoute
   '/lookup': typeof LookupRoute
+  '/organisers': typeof OrganisersRoute
   '/scan': typeof AuthenticatedScanRoute
   '/events/$slug': typeof EventsSlugRoute
   '/r/$token': typeof RTokenRoute
@@ -168,6 +176,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/help': typeof HelpRoute
   '/lookup': typeof LookupRoute
+  '/organisers': typeof OrganisersRoute
   '/_authenticated/scan': typeof AuthenticatedScanRoute
   '/events/$slug': typeof EventsSlugRoute
   '/r/$token': typeof RTokenRoute
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/help'
     | '/lookup'
+    | '/organisers'
     | '/scan'
     | '/events/$slug'
     | '/r/$token'
@@ -208,6 +218,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/help'
     | '/lookup'
+    | '/organisers'
     | '/scan'
     | '/events/$slug'
     | '/r/$token'
@@ -228,6 +239,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/help'
     | '/lookup'
+    | '/organisers'
     | '/_authenticated/scan'
     | '/events/$slug'
     | '/r/$token'
@@ -249,6 +261,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   HelpRoute: typeof HelpRoute
   LookupRoute: typeof LookupRoute
+  OrganisersRoute: typeof OrganisersRoute
   EventsSlugRoute: typeof EventsSlugRoute
   RTokenRoute: typeof RTokenRoute
   EventsIndexRoute: typeof EventsIndexRoute
@@ -299,6 +312,13 @@ declare module '@tanstack/react-router' {
       path: '/lookup'
       fullPath: '/lookup'
       preLoaderRoute: typeof LookupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organisers': {
+      id: '/organisers'
+      path: '/organisers'
+      fullPath: '/organisers'
+      preLoaderRoute: typeof OrganisersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/scan': {
@@ -416,6 +436,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   HelpRoute: HelpRoute,
   LookupRoute: LookupRoute,
+  OrganisersRoute: OrganisersRoute,
   EventsSlugRoute: EventsSlugRoute,
   RTokenRoute: RTokenRoute,
   EventsIndexRoute: EventsIndexRoute,
