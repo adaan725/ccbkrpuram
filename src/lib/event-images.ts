@@ -8,7 +8,7 @@ import facePainting from '@/assets/events/face-painting.jpg';
 import nailArt from '@/assets/events/nail-art.jpg';
 import quiz from '@/assets/events/quiz.jpg';
 import reelMaking from '@/assets/events/reel-making.jpg';
-import gaming from '@/assets/events/online-gaming.jpg';
+import debate from '@/assets/events/debate.jpg';
 import cricket from '@/assets/events/cricket.jpg';
 import volleyball from '@/assets/events/volleyball.jpg';
 import football from '@/assets/events/football.jpg';
@@ -27,7 +27,7 @@ const eventImages: Record<string, string> = {
   'nail-art': nailArt,
   quiz,
   'reel-making': reelMaking,
-  'online-gaming': gaming,
+  debate,
   cricket,
   volleyball,
   football,
