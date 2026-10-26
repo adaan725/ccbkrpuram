@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Add the professional INARA 2026 public homepage with existing events, working registration links, section navigation, FAQ and verified desktop/mobile layouts; preserve all existing workflows.
+- [x] Add professional INARA 2026 homepage with official logo, 17 live event cards, category filters, section navigation, FAQ, configured fest information and final registration CTA. Verified desktop/tablet/mobile layouts, registration form, mobile navigation and signed-in dashboard/settings/events/registrations/payments/scanner; no browser errors, build OK and all 48 tests passed. No changes to registration, authentication, payment or ticket logic; live-camera and real-payment operations were not repeated and the homepage is not published yet.
 
 - [x] Separate student pages and admin entrance/navigation while preserving shared registrations and payments; verified student-to-admin navigation, desktop/mobile entrance, signed-in dashboard/settings, and sign-out to admin login; routing test passed and build OK.
 
