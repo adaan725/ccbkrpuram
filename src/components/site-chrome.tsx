@@ -74,17 +74,6 @@ export function SiteFooter() {
             <li><Link to="/help" className="hover:text-foreground">Rules & FAQs</Link></li>
           </ul>
         </div>
-        <div>
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-coral">
-            <ShieldCheck className="h-4 w-4" />
-            Organisers
-          </h3>
-          <ul className="mt-3 space-y-2 text-sm">
-         <li><Link to="/admin-login" className="text-muted-foreground hover:text-foreground">Administration →</Link></li>
-         <li><Link to="/auth" className="text-muted-foreground hover:text-foreground">Staff login</Link></li>
-          </ul>
-          <p className="mt-3 text-xs text-foreground/70">Staff sign-in required.</p>
-        </div>
       </div>
       <p className="border-t border-border py-5 text-center text-xs text-muted-foreground">
         Payments are verified manually by organisers. Tickets are issued only after verification.
