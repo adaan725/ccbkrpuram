@@ -23,7 +23,7 @@ export function useLongPress(onLongPress: () => void, ms = HOLD_MS) {
 
   return {
     onPointerDown: (e: React.PointerEvent) => {
-      if (e.button !== 0 && e.button !== -0 && e.pointerType === "mouse" && e.button !== 0) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
       fired.current = false;
       clear();
       timer.current = setTimeout(() => {
