@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Plus, Save, Trash2, Users } from "lucide-react";
+import { Crop, Loader2, Plus, Save, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { committeeQuery } from "@/lib/committee-query";
 import type { CommitteeMember } from "@/lib/committee";
@@ -10,6 +10,7 @@ import { CommitteePhoto } from "@/components/committee-photo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { CommitteePhotoEditor } from "@/components/committee-photo-editor";
 
 export function AdminCommittee() {
   const query = useQuery(committeeQuery);
@@ -36,6 +37,21 @@ export function AdminCommittee() {
 function MemberEditor({ member }: { member: CommitteeMember }) {
   const [fields, setFields] = useState({ name: member.name, designation: member.designation, contact: member.contact, sort_order: member.sort_order });
   const [photo, setPhoto] = useState<File | null>(null);
+  const [preview, setPreview] = useState("");
+  const [cropSource, setCropSource] = useState("");
+  useEffect(() => {
+    if (!photo) { setPreview(""); return; }
+    const url = URL.createObjectURL(photo);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
+  useEffect(() => () => { if (cropSource.startsWith("blob:")) URL.revokeObjectURL(cropSource); }, [cropSource]);
+  function selectPhoto(file: File | undefined) {
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) { toast.error("Choose a JPG, PNG or WebP photo"); return; }
+    if (file.size > 2 * 1024 * 1024) { toast.error("Photo must be no larger than 2 MB"); return; }
+    setCropSource(URL.createObjectURL(file));
+  }
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const save = useServerFn(saveCommitteeMember);
@@ -60,13 +76,15 @@ function MemberEditor({ member }: { member: CommitteeMember }) {
     finally { setBusy(false); }
   }
   return <form onSubmit={submit} className="overflow-hidden rounded-lg border border-border bg-card" aria-label={`Committee member ${member.sort_order}`}>
-    <CommitteePhoto url={member.photo_url} name={member.name} />
+    <CommitteePhoto url={preview || member.photo_url} name={member.name} />
     <fieldset disabled={busy} className="space-y-3 p-4">
       {([['name', 'Name'], ['designation', 'Designation'], ['contact', 'Contact details']] as const).map(([key, label]) => <div className="space-y-1" key={key}><Label htmlFor={`${member.id}-${key}`}>{label}</Label><Input id={`${member.id}-${key}`} value={fields[key]} maxLength={key === 'name' ? 120 : key === 'designation' ? 160 : 240} required={key !== 'contact'} onChange={(e) => setFields({ ...fields, [key]: e.target.value })} /></div>)}
       <div className="space-y-1"><Label htmlFor={`${member.id}-order`}>Display order</Label><Input id={`${member.id}-order`} type="number" min={0} max={999} value={fields.sort_order} onChange={(e) => setFields({ ...fields, sort_order: Number(e.target.value) })} /></div>
-      <div className="space-y-1"><Label htmlFor={`${member.id}-photo`}>Photo (JPG, PNG, WebP · max 2 MB)</Label><Input id={`${member.id}-photo`} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} /></div>
+      <div className="space-y-1"><Label htmlFor={`${member.id}-photo`}>Photo (JPG, PNG, WebP · max 2 MB)</Label><Input id={`${member.id}-photo`} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => { selectPhoto(e.target.files?.[0]); e.target.value = ""; }} /></div>
+      {(preview || member.photo_url) && <Button type="button" variant="outline" onClick={() => setCropSource(preview || member.photo_url)}><Crop />Crop & adjust</Button>}
       <div className="flex flex-wrap items-center gap-2"><Button type="submit">{busy ? <Loader2 className="animate-spin" /> : <Save />}Save member</Button><Button type="button" variant="ghost" size="icon" title="Remove member" aria-label="Remove member" onClick={() => setConfirmDelete(true)}><Trash2 /></Button></div>
       {confirmDelete && <div className="space-y-2 border-t border-border pt-3"><p className="text-sm">Remove this member from the homepage?</p><div className="flex gap-2"><Button type="button" variant="destructive" onClick={deleteMember}>Remove</Button><Button type="button" variant="outline" onClick={() => setConfirmDelete(false)}>Cancel</Button></div></div>}
     </fieldset>
+    {cropSource && <CommitteePhotoEditor key={cropSource} source={cropSource} onClose={() => setCropSource("")} onApply={setPhoto} />}
   </form>;
 }
