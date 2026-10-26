@@ -25,3 +25,4 @@
 - Event exports build the XLSX workbook (keyed by event IDs, including empty events) on the server after an admin check, store it in the private `admin-exports` bucket and hand back a short-lived signed download URL, because blob downloads fail inside mobile webviews; sheets never include private document links.
 
 - Core committee details use a public-read-only table and admin-role-checked server functions; member photos stay in private storage and are exposed only as short-lived signed image URLs for homepage display.
+- Committee portraits are cropped client-side with react-easy-crop and exported as square JPEGs before the existing private upload; circular masking stays presentation-only so no schema or upload permission changes are needed.

@@ -140,6 +140,7 @@ html:has(.inara-home) { scroll-behavior: smooth; scroll-padding-top: 100px; }
 .home-hero > .mx-auto { padding-block: 2rem; }
 .home-hero-overlay { background: var(--home-hero-overlay); }
 .home-final { background: var(--home-final-background); }
+.committee-crop .reactEasyCrop_CropArea { color: var(--overlay); border-color: var(--primary); }
 .home-cyan .home-category-icon { color: var(--inara-neon-cyan); }
 .home-lavender .home-category-icon { color: var(--inara-aurora-lavender); }
 .home-magenta .home-category-icon { color: var(--inara-neon-magenta); }

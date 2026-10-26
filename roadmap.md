@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Make committee portraits circular and add admin crop/position controls; desktop/mobile portraits and standalone crop/zoom output verified (800×800 JPEG), four committee tests pass and build OK. Signed-in upload/readback remains blocked below.
+
 - [x] Replace homepage event listings/categories with four core committee placeholders; add admin dashboard member details, display order, photo upload, add/remove controls. Homepage desktop/mobile verified, no overflow or page errors, build OK and 52 tests pass; existing registration pages preserved.
 - [ ] Verify signed-in committee save/reload and photo upload/readback — blocked: no requesting-user account matches for automatic test sign-in; user must sign in in preview or select an account for testing.
 
