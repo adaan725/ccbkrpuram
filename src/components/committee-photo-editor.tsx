@@ -21,12 +21,12 @@ export function CommitteePhotoEditor({ source, onClose, onApply }: { source: str
     finally { setBusy(false); }
   }
   return <Dialog open onOpenChange={(open) => { if (!open && !busy) onClose(); }}>
-    <DialogContent className="max-h-[95dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto" aria-describedby={undefined}>
+    <DialogContent className="max-h-[95dvh] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto">
       <DialogHeader><DialogTitle>Adjust committee photo</DialogTitle><DialogDescription className="sr-only">Crop and position the committee portrait.</DialogDescription></DialogHeader>
       <div className="committee-crop relative aspect-square w-full overflow-hidden rounded-lg bg-muted">
-        <Cropper image={source} crop={position} zoom={zoom} aspect={1} cropShape="round" showGrid={false} onCropChange={setPosition} onZoomChange={setZoom} onCropComplete={(_, pixels) => setArea(pixels)} onMediaLoaded={() => {}} />
+        <Cropper image={source} crop={position} zoom={zoom} aspect={1} cropShape="round" showGrid={false} onCropChange={setPosition} onZoomChange={setZoom} onCropComplete={(_, pixels) => setArea(pixels)} />
       </div>
-      <div className="space-y-3"><Label htmlFor="committee-photo-zoom" className="flex items-center gap-2"><ZoomIn className="h-4 w-4" />Zoom</Label><Slider id="committee-photo-zoom" aria-label="Photo zoom" min={1} max={3} step={0.05} value={[zoom]} onValueChange={([value]) => setZoom(value)} disabled={busy} /></div>
+      <div className="space-y-3"><Label htmlFor="committee-photo-zoom" className="flex items-center gap-2"><ZoomIn className="h-4 w-4" />Zoom</Label><Slider id="committee-photo-zoom" aria-label="Photo zoom" min={1} max={3} step={0.05} value={[zoom]} onValueChange={([value]) => { if (value !== undefined) setZoom(value); }} disabled={busy} /></div>
       <DialogFooter className="gap-2">
         <Button type="button" variant="outline" disabled={busy} onClick={() => { setPosition({ x: 0, y: 0 }); setZoom(1); }}><RotateCcw />Reset</Button>
         <Button type="button" variant="outline" disabled={busy} onClick={onClose}>Cancel</Button>
