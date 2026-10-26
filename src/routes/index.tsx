@@ -71,9 +71,10 @@ function Home() {
 
         <section id="about" className="home-section border-b border-border">
           <div className="home-container grid gap-8 md:grid-cols-[1fr_1.2fr] md:gap-16">
-            <div><p className="home-eyebrow text-primary">01 / The spirit of INARA</p><h2 className="home-heading mt-4">More than a fest.<br /><span className="text-muted-foreground">A place to create.</span></h2></div>
+            <div><p className="home-eyebrow text-primary">01 / About the fest</p><h2 className="home-heading mt-4">More than a fest.<br /><span className="text-muted-foreground">A place to create.</span></h2></div>
             <div>
-              <p className="text-base leading-8 text-muted-foreground">INARA 2026 is the annual fest of {s.college_name}, bringing together creativity, culture, technology, management, and sports. It is a platform for students to showcase their talents, challenge themselves, collaborate with others, and create unforgettable experiences.</p>
+              <p className="text-base leading-8 text-muted-foreground">INARA 2026 is the annual flagship intercollegiate fest of {s.college_name}, KR Puram, Bengaluru. It serves as a dynamic platform for students to explore, express, and excel through a vibrant blend of academic, cultural, and sports events.</p>
+              <p className="mt-5 text-base leading-8 text-muted-foreground">INARA celebrates the spirit of innovation, creativity, and collaboration, providing students an avenue to showcase their talents, challenge their potential, and build lasting memories. With diverse competitions, performances, music concert and interactive sessions, INARA 2026 aims to ignite ideas, inspire excellence, and foster holistic growth among the youth community.</p>
               <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium"><span className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" />Creativity & innovation</span><span className="flex items-center gap-2"><Users className="h-4 w-4 text-primary" />Teamwork & expression</span><span className="flex items-center gap-2"><Flag className="h-4 w-4 text-primary" />Sportsmanship</span></div>
             </div>
           </div>
