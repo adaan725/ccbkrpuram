@@ -130,7 +130,7 @@
 
 /* Homepage presentation is isolated from registration and staff surfaces. */
 html:has(.inara-home) { scroll-behavior: smooth; scroll-padding-top: 100px; }
-.inara-home { letter-spacing: 0; }
+.inara-home { position: relative; isolation: isolate; letter-spacing: 0; }
 .inara-home h1, .inara-home h2, .inara-home h3 { letter-spacing: 0; }
 .inara-home a:focus-visible { outline: 2px solid var(--ring); outline-offset: 5px; }
 .home-container { max-width: 72rem; margin-inline: auto; padding-inline: 1.25rem; }
@@ -139,6 +139,14 @@ html:has(.inara-home) { scroll-behavior: smooth; scroll-padding-top: 100px; }
 .home-eyebrow { font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0; }
 .home-hero > .mx-auto { padding-block: 2rem; }
 .home-hero-overlay { background: var(--home-hero-overlay); }
+/* Uploaded INARA cosmic artwork fixed behind every homepage section. */
+.inara-page-bg { position: fixed; inset: 0; z-index: -10; overflow: hidden; }
+.inara-page-bg img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.inara-page-bg::after { content: ""; position: absolute; inset: 0; background: color-mix(in oklab, var(--inara-midnight) 80%, transparent); }
+@media (max-width: 639px) {
+  .inara-page-bg img { object-position: 28% center; }
+  .inara-page-bg::after { background: color-mix(in oklab, var(--inara-midnight) 84%, transparent); }
+}
 .home-final { background: var(--home-final-background); }
 .committee-crop .reactEasyCrop_CropArea { color: var(--overlay); border-color: var(--primary); }
 .home-cyan .home-category-icon { color: var(--inara-neon-cyan); }
