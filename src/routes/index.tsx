@@ -1,21 +1,23 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { ArrowDown, ArrowUpRight, CalendarDays, MapPin, Mail, Phone, Mic2, Palette, Lightbulb, Gamepad2, Trophy, Sparkles, Users, Flag, Heart } from "lucide-react";
+import { ArrowUpRight, CalendarDays, MapPin, Mail, Phone, Mic2, Gamepad2, Trophy, Sparkles, Users, Flag, Heart } from "lucide-react";
 import hero from "@/assets/inara-home-stage.jpg";
 import logoAsset from "@/assets/inara_logo.png.asset.json";
-import { festQuery, CATEGORY_LABEL } from "@/lib/queries";
+import { festQuery } from "@/lib/queries";
 import { HomepageHeader, HomepageFooter } from "@/components/homepage-chrome";
-import { EventCard } from "@/components/event-card";
+import { committeeQuery } from "@/lib/committee-query";
+import { CommitteePhoto } from "@/components/committee-photo";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 
 export const Route = createFileRoute("/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(festQuery),
+  loader: async ({ context }) => {
+    await Promise.all([context.queryClient.ensureQueryData(festQuery), context.queryClient.ensureQueryData(committeeQuery)]);
+  },
   head: () => ({
     meta: [
       { title: "Cambridge@INARA 2026 — POWER TO CREATE | Cambridge College" },
-      { name: "description", content: "Discover INARA 2026, the annual fest of Cambridge College. Explore cultural, art, management, technical and sports events and register online." },
+      { name: "description", content: "Meet the core committee behind Cambridge@INARA 2026 at Cambridge College, find organiser contacts and register for the fest." },
       { property: "og:title", content: "Cambridge@INARA 2026 — POWER TO CREATE" },
       { property: "og:description", content: "Celebrate creativity, explore technology and compete beyond boundaries at Cambridge College. Explore events and register for INARA 2026." },
       { property: "og:type", content: "website" },
@@ -26,14 +28,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Home,
 });
-
-const categories = [
-  { key: "CULTURAL", icon: Mic2, text: "Find your rhythm. Own the stage.", tone: "home-cyan" },
-  { key: "ART", icon: Palette, text: "Turn imagination into expression.", tone: "home-lavender" },
-  { key: "MANAGEMENT", icon: Lightbulb, text: "Think sharp. Challenge yourself.", tone: "home-cyan" },
-  { key: "TECHNICAL", icon: Gamepad2, text: "Create, connect and compete.", tone: "home-lavender" },
-  { key: "SPORTS", icon: Trophy, text: "Bring your game. Play your best.", tone: "home-magenta" },
-];
 
 const faqs = [
   ["How can I register for INARA 2026?", "Choose Register Now to browse the events, select your event, and complete the existing registration form. Keep the private registration link you receive so you can return to your payment status and ticket."],
@@ -48,8 +42,7 @@ const faqs = [
 function Home() {
   const { data } = useSuspenseQuery(festQuery);
   const s = data.settings;
-  const [category, setCategory] = useState("ALL");
-  const events = data.events.filter((event) => category === "ALL" || event.category === category);
+  const { data: committee } = useSuspenseQuery(committeeQuery);
   const hasValue = (value: string | null | undefined) => Boolean(value?.trim() && !value.includes("["));
   return (
     <div className="inara-home">
@@ -67,7 +60,7 @@ function Home() {
             <p className="mt-4 max-w-md text-sm leading-7 text-muted-foreground">The annual fest of {s.college_name}. A meeting of culture, ideas and competitive spirit — made for the talent in you.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild variant="hero" size="lg"><Link to="/events">Register Now <ArrowUpRight className="h-4 w-4" /></Link></Button>
-              <Button asChild variant="outline" size="lg"><a href="#featured-events">Explore Events <ArrowDown className="h-4 w-4" /></a></Button>
+              <Button asChild variant="outline" size="lg"><Link to="/events">Explore Events <ArrowUpRight className="h-4 w-4" /></Link></Button>
             </div>
             <div className="mt-8 flex flex-wrap gap-5 text-xs font-medium text-muted-foreground">
               <span className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-primary" />{s.event_dates}</span>
@@ -86,25 +79,21 @@ function Home() {
           </div>
         </section>
 
-        <section id="categories" className="home-section">
+        <section id="core-committee" className="home-section border-y border-border bg-muted/35">
           <div className="home-container">
-            <p className="home-eyebrow text-primary">02 / Find your arena</p><h2 className="home-heading mt-4">Five ways to make your mark.</h2>
-            <div className="mt-9 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              {categories.map((cat) => <a href="#featured-events" key={cat.key} onClick={() => setCategory(cat.key)} className={`home-category ${cat.tone} group rounded-lg border border-border bg-card p-5 transition-colors hover:border-primary/60`}>
-                <cat.icon className="home-category-icon h-7 w-7" /><h3 className="mt-6 text-base font-bold">{CATEGORY_LABEL[cat.key]} Events</h3><p className="mt-2 min-h-10 text-xs leading-5 text-muted-foreground">{cat.text}</p><span className="mt-5 flex items-center justify-between text-xs font-medium text-primary">Explore events <ArrowUpRight className="h-4 w-4" /></span>
-              </a>)}
+            <p className="home-eyebrow text-primary">02 / The people behind INARA</p>
+            <h2 className="home-heading mt-4">Core committee</h2>
+            <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {committee.map((member) => <article key={member.id} className="min-w-0 overflow-hidden rounded-lg border border-border bg-card">
+                <CommitteePhoto url={member.photo_url} name={member.name} />
+                <div className="p-5">
+                  <p className="break-words text-xs font-medium text-primary">{member.designation}</p>
+                  <h3 className="mt-2 break-words text-lg font-bold">{member.name}</h3>
+                  <p className="mt-4 flex items-start gap-2 text-sm text-muted-foreground"><Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span className="min-w-0 whitespace-pre-wrap break-words">{member.contact || "[Contact details]"}</span></p>
+                </div>
+              </article>)}
             </div>
-          </div>
-        </section>
-
-        <section id="featured-events" className="home-section border-y border-border bg-muted/35">
-          <div className="home-container">
-            <div className="flex flex-wrap items-end justify-between gap-5"><div><p className="home-eyebrow text-primary">03 / The line-up</p><h2 className="home-heading mt-4">Pick your stage.</h2><p className="mt-3 text-sm text-muted-foreground">Your next challenge starts here.</p></div><Button asChild variant="outline"><Link to="/events">View All Events <ArrowUpRight className="h-4 w-4" /></Link></Button></div>
-            <div className="mt-7 flex flex-wrap gap-2" role="group" aria-label="Filter homepage events">
-              {["ALL", ...categories.map((cat) => cat.key)].map((key) => <Button key={key} size="sm" variant={category === key ? "default" : "ghost"} aria-pressed={category === key} onClick={() => setCategory(key)}>{key === "ALL" ? "All events" : CATEGORY_LABEL[key]}</Button>)}
-            </div>
-            <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{events.map((event, i) => <EventCard key={event.id} event={event} index={i} />)}</div>
-            {events.length === 0 && <p className="py-12 text-muted-foreground">Events in this category will be announced here.</p>}
+            {committee.length === 0 && <p className="mt-8 text-muted-foreground">[Core committee to be announced]</p>}
           </div>
         </section>
 

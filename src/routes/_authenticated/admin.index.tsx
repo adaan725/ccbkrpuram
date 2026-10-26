@@ -6,6 +6,7 @@ import { StaffShell } from "@/components/staff-shell";
 import { getDashboard } from "@/fns/admin.functions";
 import { formatINR } from "@/lib/fees";
 import { CATEGORY_LABEL } from "@/lib/queries";
+import { AdminCommittee } from "@/components/admin-committee";
 import { AdminWhatsappGroups } from "@/components/admin-whatsapp-groups";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
@@ -49,6 +50,7 @@ function Dashboard() {
           return s.to ? <Link key={s.k} to={s.to} className="hover:opacity-90">{inner}</Link> : <div key={s.k}>{inner}</div>;
         })}
       </div>
+      <AdminCommittee />
       <AdminWhatsappGroups />
       <section className="rounded-2xl border border-border bg-card p-5">
         <h2 className="text-lg font-bold">Registrations by event</h2>

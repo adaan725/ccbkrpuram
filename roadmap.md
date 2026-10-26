@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Replace homepage event listings/categories with four core committee placeholders; add admin dashboard member details, display order, photo upload, add/remove controls. Homepage desktop/mobile verified, no overflow or page errors, build OK and 52 tests pass; existing registration pages preserved.
+- [ ] Verify signed-in committee save/reload and photo upload/readback — blocked: no requesting-user account matches for automatic test sign-in; user must sign in in preview or select an account for testing.
+
 - [x] Add professional INARA 2026 homepage with official logo, 17 live event cards, category filters, section navigation, FAQ, configured fest information and final registration CTA. Verified desktop/tablet/mobile layouts, registration form, mobile navigation and signed-in dashboard/settings/events/registrations/payments/scanner; no browser errors, build OK and all 48 tests passed. No changes to registration, authentication, payment or ticket logic; live-camera and real-payment operations were not repeated and the homepage is not published yet.
 
 - [x] Separate student pages and admin entrance/navigation while preserving shared registrations and payments; verified student-to-admin navigation, desktop/mobile entrance, signed-in dashboard/settings, and sign-out to admin login; routing test passed and build OK.

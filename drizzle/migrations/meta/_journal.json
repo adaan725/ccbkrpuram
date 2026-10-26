@@ -71,6 +71,13 @@
       "when": 1792938921472,
       "tag": "0009_event_whatsapp_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1793009349305,
+      "tag": "0010_add_core_committee",
+      "breakpoints": true
     }
   ]
 }

@@ -34,7 +34,7 @@ export const Route = createFileRoute("/events/$slug")({
           { property: "og:type", content: "website" },
           { name: "twitter:card", content: "summary_large_image" },
         ]
-      : [{ title: "Event unavailable" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }],
+      : [{ title: "Event unavailable — Cambridge@INARA" }, { name: "description", content: "This Cambridge@INARA event is unavailable. Browse the current fest events to register." }, { property: "og:title", content: "Event unavailable — Cambridge@INARA" }, { property: "og:description", content: "Browse current Cambridge@INARA fest events and registration options." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }],
   }),
   component: EventPage,
 });

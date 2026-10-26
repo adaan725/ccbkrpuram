@@ -76,6 +76,36 @@ export type Database = {
           },
         ]
       }
+      core_committee: {
+        Row: {
+          contact: string
+          designation: string
+          id: string
+          name: string
+          photo_url: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          contact?: string
+          designation?: string
+          id?: string
+          name?: string
+          photo_url?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          contact?: string
+          designation?: string
+          id?: string
+          name?: string
+          photo_url?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       events: {
         Row: {
           allow_duplicate: boolean
