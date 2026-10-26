@@ -12,6 +12,7 @@
 ## Architecture rules
 - Homepage-only navigation, footer and presentation stay isolated from PublicLayout and StaffShell; event cards and festQuery remain shared so the homepage cannot duplicate registration data or change protected workflows.
 - Student pages use PublicLayout; the admin entrance uses AdminLayout and protected management pages use StaffShell, sharing existing server functions and data to keep administration separate without duplicating registrations.
+- Student-facing chrome must never link to organiser routes: entry is a long-press on the homepage logo opening an in-page sign-in overlay, so students browsing the site are never handed the admin area; keep organiser sign-in reachable only through that gesture or a saved address.
 - Per-event WhatsApp invites are edited through admin-role-checked server functions and excluded from the public catalogue; registered participants read their event's invite through the existing secret-token portal.
 - Theme colors, gradients, shadows and overlays are centralized in `src/styles.css`; components consume semantic tokens so palette updates never alter workflows. Preserve high-contrast QR encoding and print output independently of the screen theme.
 - Event illustrations are mapped by stable event slug in a shared browser-safe module so cards and registration pages always use the same image.
