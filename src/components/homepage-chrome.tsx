@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Menu, X, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FestMark } from "@/components/site-chrome";
 import type { FestSettings } from "@/lib/queries";
@@ -38,7 +38,7 @@ export function HomepageHeader({ settings }: { settings: FestSettings }) {
 export function HomepageFooter({ settings }: { settings: FestSettings }) {
   return (
     <footer className="border-t border-border bg-background">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <FestMark name="INARA 2026" logo={settings.logo_url || logoAsset.url} />
           <p className="mt-5 font-display text-lg font-bold">POWER TO CREATE</p>
@@ -53,13 +53,6 @@ export function HomepageFooter({ settings }: { settings: FestSettings }) {
             <li><Link to="/lookup">My registration</Link></li>
             <li><Link to="/help">Rules & help</Link></li>
             <li><a href="#contact">Contact</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-primary"><ShieldCheck className="h-4 w-4" />Organisers</h3>
-          <ul className="mt-5 space-y-3 text-sm text-muted-foreground">
-            <li><Link to="/admin-login">Administration <span aria-hidden="true">↗</span></Link></li>
-            <li><Link to="/auth">Staff login <span aria-hidden="true">↗</span></Link></li>
           </ul>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Sparkles, Mail, Phone, MapPin, ShieldCheck } from "lucide-react";
+import { Sparkles, Mail, Phone, MapPin } from "lucide-react";
 import { festQuery } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 
@@ -54,7 +54,7 @@ export function SiteFooter() {
   const s = data?.settings;
   return (
     <footer className="no-print mt-24 border-t border-border bg-muted">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-4">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-3">
         <div className="md:col-span-2">
           <FestMark name={s?.fest_name ?? "INARA"} logo={s?.logo_url} />
           <p className="mt-3 max-w-sm text-sm text-muted-foreground">
@@ -73,17 +73,6 @@ export function SiteFooter() {
             <li><Link to="/lookup" className="hover:text-foreground">Find my registration</Link></li>
             <li><Link to="/help" className="hover:text-foreground">Rules & FAQs</Link></li>
           </ul>
-        </div>
-        <div>
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-coral">
-            <ShieldCheck className="h-4 w-4" />
-            Organisers
-          </h3>
-          <ul className="mt-3 space-y-2 text-sm">
-         <li><Link to="/admin-login" className="text-muted-foreground hover:text-foreground">Administration →</Link></li>
-         <li><Link to="/auth" className="text-muted-foreground hover:text-foreground">Staff login</Link></li>
-          </ul>
-          <p className="mt-3 text-xs text-foreground/70">Staff sign-in required.</p>
         </div>
       </div>
       <p className="border-t border-border py-5 text-center text-xs text-muted-foreground">
