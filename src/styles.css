@@ -124,6 +124,33 @@
   --gradient-spotlight: linear-gradient(90deg, var(--inara-neon-cyan), var(--inara-electric-violet));
   --gradient-hero-fade: linear-gradient(180deg, color-mix(in oklab, var(--inara-midnight) 55%, transparent) 0%, color-mix(in oklab, var(--inara-midnight) 78%, transparent) 55%, var(--inara-midnight) 100%);
   --shadow-card: 0 1px 2px rgba(3, 4, 16, 0.5);
+  --home-hero-overlay: linear-gradient(90deg, var(--inara-midnight) 0%, color-mix(in oklab, var(--inara-midnight) 90%, transparent) 32%, color-mix(in oklab, var(--inara-midnight) 25%, transparent) 100%);
+  --home-final-background: linear-gradient(110deg, var(--inara-navy), color-mix(in oklab, var(--inara-cosmic-purple) 28%, var(--inara-midnight)), var(--inara-navy));
+}
+
+/* Homepage presentation is isolated from registration and staff surfaces. */
+html:has(.inara-home) { scroll-behavior: smooth; scroll-padding-top: 100px; }
+.inara-home { letter-spacing: 0; }
+.inara-home h1, .inara-home h2, .inara-home h3 { letter-spacing: 0; }
+.inara-home a:focus-visible { outline: 2px solid var(--ring); outline-offset: 5px; }
+.home-container { max-width: 72rem; margin-inline: auto; padding-inline: 1.25rem; }
+.home-section { padding-block: 5rem; scroll-margin-top: 100px; }
+.home-heading { font-size: 2.25rem; font-weight: 700; line-height: 1.2; }
+.home-eyebrow { font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0; }
+.home-hero { scroll-margin-top: 80px; }
+.home-hero-overlay { background: var(--home-hero-overlay); }
+.home-final { background: var(--home-final-background); }
+.home-cyan .home-category-icon { color: var(--inara-neon-cyan); }
+.home-lavender .home-category-icon { color: var(--inara-aurora-lavender); }
+.home-magenta .home-category-icon { color: var(--inara-neon-magenta); }
+.inara-home .group.rounded-xl { border-radius: 0.5rem; }
+@media (max-width: 639px) {
+  .home-section { padding-block: 3.5rem; }
+  .home-heading { font-size: 1.875rem; }
+  .home-hero-overlay { background: color-mix(in oklab, var(--inara-midnight) 82%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.inara-home) { scroll-behavior: auto; }
 }
 
 @layer base {
