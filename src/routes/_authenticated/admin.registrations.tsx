@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/_authenticated/admin/registrations")({
-  head: () => ({ meta: [{ title: "Event registration sheets — INARA Admin" }, { name: "description", content: "Event registration sheets — INARA Admin management and review." }, { property: "og:title", content: "Event registration sheets — INARA Admin" }, { property: "og:description", content: "Event registration sheets — INARA Admin management and review." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Event registration sheets — Cambridge@INARA Admin" }, { name: "description", content: "Event registration sheets — Cambridge@INARA Admin management and review." }, { property: "og:title", content: "Event registration sheets — Cambridge@INARA Admin" }, { property: "og:description", content: "Event registration sheets — Cambridge@INARA Admin management and review." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
   component: () => <StaffShell need={["admin"]}><Regs /></StaffShell>,
 });
 

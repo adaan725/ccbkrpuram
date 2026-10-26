@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/admin/payments")({
-  head: () => ({ meta: [{ title: "Payment verification — Admin" }, { name: "description", content: "Payment verification — Admin management and review." }, { property: "og:title", content: "Payment verification — Admin" }, { property: "og:description", content: "Payment verification — Admin management and review." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Payment verification — Cambridge@INARA Admin" }, { name: "description", content: "Payment verification — Admin management and review." }, { property: "og:title", content: "Payment verification — Cambridge@INARA Admin" }, { property: "og:description", content: "Payment verification — Admin management and review." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }] }),
   component: () => (
     <StaffShell need={["admin"]}>
       <Payments />

@@ -14,9 +14,9 @@ export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(festQuery),
   head: () => ({
     meta: [
-      { title: "INARA 2026 — POWER TO CREATE | Cambridge College" },
+      { title: "Cambridge@INARA 2026 — POWER TO CREATE | Cambridge College" },
       { name: "description", content: "Discover INARA 2026, the annual fest of Cambridge College. Explore cultural, art, management, technical and sports events and register online." },
-      { property: "og:title", content: "INARA 2026 — POWER TO CREATE" },
+      { property: "og:title", content: "Cambridge@INARA 2026 — POWER TO CREATE" },
       { property: "og:description", content: "Celebrate creativity, explore technology and compete beyond boundaries at Cambridge College. Explore events and register for INARA 2026." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://campus-fest-passport.lovable.app/" },
