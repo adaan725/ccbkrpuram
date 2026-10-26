@@ -31,9 +31,10 @@ export const saveCommitteeMember = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertCommitteeAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { id, ...fields } = data;
     const result = data.id
-      ? await supabaseAdmin.from("core_committee").update({ ...data, updated_at: new Date().toISOString() }).eq("id", data.id).select("id").single()
-      : await supabaseAdmin.from("core_committee").insert(data).select("id").single();
+      ? await supabaseAdmin.from("core_committee").update({ ...fields, updated_at: new Date().toISOString() }).eq("id", data.id).select("id").single()
+      : await supabaseAdmin.from("core_committee").insert(fields).select("id").single();
     if (result.error) throw new Error("Could not save committee member");
     await supabaseAdmin.from("audit_logs").insert({ actor: context.userId, action: "COMMITTEE_SAVED", entity: "core_committee", entity_id: result.data.id });
     return result.data;
