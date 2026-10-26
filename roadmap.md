@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Separate student pages and admin entrance/navigation while preserving shared registrations and payments; verify both areas.
+- [x] Separate student pages and admin entrance/navigation while preserving shared registrations and payments; verified student-to-admin navigation, desktop/mobile entrance, signed-in dashboard/settings, and sign-out to admin login; routing test passed and build OK.
 
 - [x] Add admin dashboard per-event WhatsApp invite editing and matching links after registration; verified 17 editable rows, save/reload/removal, public-page exclusion and a new unpaid registration displaying its matching link after refresh; seven focused tests passed. Temporary invite restored to blank after testing.
 
