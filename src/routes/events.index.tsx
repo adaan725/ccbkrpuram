@@ -6,6 +6,8 @@ import { festQuery, CATEGORY_LABEL } from "@/lib/queries";
 import { PublicLayout } from "@/components/site-chrome";
 import { EventCard } from "@/components/event-card";
 import { Input } from "@/components/ui/input";
+import { pageText } from "@/lib/page-content";
+import { PageImage } from "@/components/page-image";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/events/")({
@@ -35,8 +37,8 @@ function Events() {
   return (
     <PublicLayout>
       <div className="mx-auto max-w-6xl px-4 py-12">
-        <h1 className="text-4xl font-bold sm:text-5xl">Events</h1>
-        <p className="mt-2 text-muted-foreground">Choose an event to see the rules and register.</p>
+        <PageImage content={data.settings.page_content} page="events" /><h1 className="text-4xl font-bold sm:text-5xl">{pageText(data.settings.page_content, "events", "title", "Events")}</h1>
+        <p className="mt-2 text-muted-foreground">{pageText(data.settings.page_content, "events", "intro", "Choose an event to see the rules and register.")}</p>
         <div className="mt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
             {["ALL", ...Object.keys(CATEGORY_LABEL)].map((c) => (

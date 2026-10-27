@@ -118,6 +118,7 @@ export type Database = {
           fee_unit: Database["public"]["Enums"]["fee_unit"]
           google_sheet_id: string | null
           id: string
+          image_url: string
           instructions: string
           is_team: boolean
           max_participants: number
@@ -126,6 +127,7 @@ export type Database = {
           name: string
           needs_confirmation: boolean
           registration_open: boolean
+          removed_at: string | null
           requires_gender: boolean
           rules: string | null
           slug: string
@@ -144,6 +146,7 @@ export type Database = {
           fee_unit: Database["public"]["Enums"]["fee_unit"]
           google_sheet_id?: string | null
           id?: string
+          image_url?: string
           instructions?: string
           is_team?: boolean
           max_participants: number
@@ -152,6 +155,7 @@ export type Database = {
           name: string
           needs_confirmation?: boolean
           registration_open?: boolean
+          removed_at?: string | null
           requires_gender?: boolean
           rules?: string | null
           slug: string
@@ -170,6 +174,7 @@ export type Database = {
           fee_unit?: Database["public"]["Enums"]["fee_unit"]
           google_sheet_id?: string | null
           id?: string
+          image_url?: string
           instructions?: string
           is_team?: boolean
           max_participants?: number
@@ -178,6 +183,7 @@ export type Database = {
           name?: string
           needs_confirmation?: boolean
           registration_open?: boolean
+          removed_at?: string | null
           requires_gender?: boolean
           rules?: string | null
           slug?: string
@@ -200,6 +206,7 @@ export type Database = {
           id: number
           logo_url: string | null
           organizer: string
+          page_content: Json
           payment_qr_url: string | null
           rules: string
           tagline: string
@@ -220,6 +227,7 @@ export type Database = {
           id?: number
           logo_url?: string | null
           organizer?: string
+          page_content?: Json
           payment_qr_url?: string | null
           rules?: string
           tagline?: string
@@ -240,6 +248,7 @@ export type Database = {
           id?: number
           logo_url?: string | null
           organizer?: string
+          page_content?: Json
           payment_qr_url?: string | null
           rules?: string
           tagline?: string
@@ -534,6 +543,10 @@ export type Database = {
       reject_payment: {
         Args: { _admin: string; _reason: string; _submission_id: string }
         Returns: Json
+      }
+      save_page_content: {
+        Args: { _fields: Json; _page: string }
+        Returns: undefined
       }
     }
     Enums: {

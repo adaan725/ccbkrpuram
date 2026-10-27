@@ -4,6 +4,7 @@ import { z } from "zod";
 import { registrationSchema } from "@/lib/registration-schema";
 import { calculateFee, validateParticipantCount } from "@/lib/fees";
 import { publicEvent } from "@/lib/event-whatsapp";
+import { activeEvents } from "@/lib/event-editor";
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -22,6 +23,16 @@ async function ip() {
   return clientIp(new Headers(getRequestHeaders() as unknown as HeadersInit));
 }
 
+async function resolvePageContent(sb: Awaited<ReturnType<typeof admin>>, content: unknown) {
+  return Object.fromEntries(await Promise.all(Object.entries((content ?? {}) as Record<string, Record<string, string>>).map(async ([page, fields]) => [page, Object.fromEntries(await Promise.all(Object.entries(fields).map(async ([key, value]) => {
+    if (["image", "background"].includes(key) && value.startsWith("site-image:")) {
+      const { data } = await sb.storage.from("site-images").createSignedUrl(value.slice(11), 3600);
+      return [key, data?.signedUrl ?? ""];
+    }
+    return [key, value];
+  })))])));
+}
+
 export const getFestData = createServerFn({ method: "GET" }).handler(async () => {
   const sb = await admin();
   const [s, e] = await Promise.all([
@@ -29,7 +40,14 @@ export const getFestData = createServerFn({ method: "GET" }).handler(async () =>
     sb.from("events").select("*").order("sort_order"),
   ]);
   if (s.error || e.error) throw new Error("Could not load fest data");
-  return { settings: s.data, events: e.data.map(publicEvent) };
+  const resolveImage = async (value: string) => {
+    if (!value.startsWith("site-image:")) return value;
+    const { data } = await sb.storage.from("site-images").createSignedUrl(value.slice(11), 3600);
+    return data?.signedUrl ?? "";
+  };
+  const resolvedContent = await resolvePageContent(sb, s.data.page_content);
+  const events = await Promise.all(activeEvents(e.data).map(async (event) => ({ ...publicEvent(event), image_url: await resolveImage(event.image_url) })));
+  return { settings: { ...s.data, page_content: resolvedContent }, events };
 });
 
 export const createRegistration = createServerFn({ method: "POST" })
@@ -39,7 +57,7 @@ export const createRegistration = createServerFn({ method: "POST" })
     await rateLimit(`reg:${await ip()}`, 15, 3600);
     const sb = await admin();
     const { data: ev } = await sb.from("events").select("*").eq("slug", data.event_slug).maybeSingle();
-    if (!ev) throw new Error("Event not found");
+    if (!ev || ev.removed_at) throw new Error("Event not found");
     if (!ev.registration_open) throw new Error("Registrations for this event are closed");
 
     const count = 1 + data.members.length;
@@ -168,7 +186,7 @@ export const getRegistrationByToken = createServerFn({ method: "POST" })
       members: members.data ?? [],
       submissions: subs.data ?? [],
       ticket: ticket.data ? { ...ticket.data, checked_in_at: checkedInAt } : null,
-      settings: settings.data,
+      settings: settings.data ? { ...settings.data, page_content: await resolvePageContent(sb, settings.data.page_content) } : null,
     };
   });
 

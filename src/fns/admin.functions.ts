@@ -4,6 +4,9 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { whatsappInviteSchema } from "@/lib/event-whatsapp";
+import { eventCreateSchema, eventEditSchema } from "@/lib/event-editor";
+import { pageSaveSchema } from "@/lib/page-content";
+import { committeePhotoType } from "@/lib/committee";
 
 type Role = "admin" | "volunteer";
 
@@ -294,30 +297,35 @@ export const createSheetDownload = createServerFn({ method: "POST" })
     return { url: signed.signedUrl };
   });
 
-const eventUpdate = z.object({
-  id: z.string().uuid(),
-  name: z.string().trim().min(2).max(80),
-  description: z.string().trim().max(500),
-  instructions: z.string().trim().max(1000),
-  min_participants: z.number().int().min(1).max(50),
-  max_participants: z.number().int().min(1).max(50),
-  fee_amount: z.number().int().min(0).max(100000),
-  fee_unit: z.enum(["PER_PERSON", "PER_TEAM"]),
-  registration_open: z.boolean(),
-  requires_gender: z.boolean(),
-  needs_confirmation: z.boolean(),
-  multi_day: z.boolean().default(false),
-  capacity: z.number().int().min(1).max(10000).nullable(),
-  coordinator_name: z.string().trim().max(80).default(""),
-  coordinator_contact: z.string().trim().max(120).default(""),
-  rules: z.string().trim().max(4000).default(""),
+export const getAdminEvents = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+  const { data, error } = await sb.from("events").select("*").order("sort_order");
+  if (error) throw new Error("Could not load events");
+  return data ?? [];
 });
+
+export const createEvent = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => eventCreateSchema.parse(i)).handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const { data: last } = await sb.from("events").select("sort_order").order("sort_order", { ascending: false }).limit(1).maybeSingle();
+    const { data: event, error } = await sb.from("events").insert({ ...data, is_team: data.max_participants > 1, sort_order: (last?.sort_order ?? 0) + 1 }).select("id").single();
+    if (error || !event) throw new Error(error?.code === "23505" ? "That event address already exists. Choose another." : "Could not add event");
+    await sb.from("audit_logs").insert({ actor: context.userId, action: "EVENT_CREATED", entity: "event", entity_id: event.id });
+    return event;
+  });
+
+export const removeEvent = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => z.object({ id: z.string().uuid(), restore: z.boolean().default(false) }).parse(i)).handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const { error } = await sb.from("events").update({ removed_at: data.restore ? null : new Date().toISOString(), registration_open: false }).eq("id", data.id);
+    if (error) throw new Error("Could not update event");
+    await sb.from("audit_logs").insert({ actor: context.userId, action: data.restore ? "EVENT_RESTORED" : "EVENT_REMOVED", entity: "event", entity_id: data.id });
+    return { ok: true };
+  });
 
 export const updateEvent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((i: z.infer<typeof eventUpdate>) =>
-    eventUpdate.refine((v) => v.max_participants >= v.min_participants, "Max must be ≥ min").parse(i),
-  )
+  .inputValidator((i: unknown) => eventEditSchema.parse(i))
   .handler(async ({ data, context }) => {
     const sb = await requireRole(context.supabase, context.userId, ["admin"]);
     const { id, ...rest } = data;
@@ -328,6 +336,33 @@ export const updateEvent = createServerFn({ method: "POST" })
     if (error) throw new Error("Could not save event");
     await sb.from("audit_logs").insert({ actor: context.userId, action: "EVENT_UPDATED", entity: "event", entity_id: id, details: rest });
     return { ok: true };
+  });
+
+export const getAdminPages = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+  const { data, error } = await sb.from("fest_settings").select("page_content").eq("id", 1).single();
+  if (error) throw new Error("Could not load page content");
+  return data.page_content;
+});
+export const saveAdminPage = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => pageSaveSchema.parse(i)).handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const { error } = await sb.rpc("save_page_content", { _page: data.page, _fields: data.fields });
+    if (error) throw new Error("Could not save page");
+    await sb.from("audit_logs").insert({ actor: context.userId, action: "PAGE_UPDATED", entity: "page", entity_id: data.page });
+    return { ok: true };
+  });
+export const uploadSiteImage = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((i: FormData) => i).handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const file = data.get("image");
+    if (!(file instanceof File) || !file.size || file.size > 5 * 1024 * 1024) throw new Error("Choose a JPG or PNG smaller than 5 MB");
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const contentType = committeePhotoType(bytes);
+    const path = `pages/${crypto.randomUUID()}`;
+    const { error } = await sb.storage.from("site-images").upload(path, bytes, { contentType });
+    if (error) throw new Error("Could not upload image");
+    return { value: `site-image:${path}` };
   });
 
 const settingsSchema = z.object({

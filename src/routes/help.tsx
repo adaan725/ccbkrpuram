@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { pageText, pageFaqs } from "@/lib/page-content";
+import { PageImage } from "@/components/page-image";
 import { festQuery } from "@/lib/queries";
 import { PublicLayout } from "@/components/site-chrome";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -32,7 +34,7 @@ function Help() {
   return (
     <PublicLayout>
       <div className="mx-auto max-w-3xl px-4 py-12">
-        <h1 className="text-4xl font-bold">Rules & FAQs</h1>
+        <PageImage content={s.page_content} page="help" /><h1 className="text-4xl font-bold">{pageText(s.page_content, "help", "title", "Rules & FAQs")}</h1><p className="mt-3 whitespace-pre-line text-muted-foreground">{pageText(s.page_content, "help", "intro")}</p>
         <section className="mt-8 rounded-2xl border border-border bg-card p-6">
           <h2 className="text-xl font-bold">General rules</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
@@ -42,8 +44,8 @@ function Help() {
         <section className="mt-8">
           <h2 className="text-xl font-bold">FAQs</h2>
           <Accordion type="single" collapsible className="mt-3">
-            {FAQ.map(([q, a]) => (
-              <AccordionItem key={q} value={q!}><AccordionTrigger>{q}</AccordionTrigger><AccordionContent className="text-muted-foreground">{a}</AccordionContent></AccordionItem>
+            {pageFaqs(s.page_content, "help", FAQ).map(([q, a]) => (
+              <AccordionItem key={q} value={q ?? "faq"}><AccordionTrigger>{q}</AccordionTrigger><AccordionContent className="text-muted-foreground">{a}</AccordionContent></AccordionItem>
             ))}
           </Accordion>
         </section>

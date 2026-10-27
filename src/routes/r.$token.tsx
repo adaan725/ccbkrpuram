@@ -1,3 +1,5 @@
+import { pageText } from "@/lib/page-content";
+import { PageImage } from "@/components/page-image";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -62,6 +64,9 @@ function Portal() {
   return (
     <PublicLayout>
       <div className="mx-auto max-w-3xl space-y-6 px-4 py-8">
+        <PageImage content={d.settings?.page_content} page="portal" />
+        {pageText(d.settings?.page_content, "portal", "title") && <h1 className="text-3xl font-bold">{pageText(d.settings?.page_content, "portal", "title")}</h1>}
+        <p className="whitespace-pre-line text-sm text-muted-foreground">{pageText(d.settings?.page_content, "portal", "intro")}</p>
         {isNew && (
           <div className="no-print flex gap-3 rounded-xl border border-primary/40 bg-primary/10 p-4 text-sm">
             <Bookmark className="h-5 w-5 shrink-0 text-coral" />

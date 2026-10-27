@@ -3,10 +3,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ExternalLink, Link2, Loader2, Pencil, Plus, RefreshCcw, Unlink } from "lucide-react";
+import { ExternalLink, Link2, Loader2, Pencil, Plus, RefreshCcw, Unlink, Trash2, Undo2 } from "lucide-react";
 import { StaffShell } from "@/components/staff-shell";
 import { festQuery, CATEGORY_LABEL, type FestEvent } from "@/lib/queries";
 import { updateEvent, getEventSheets, createEventSheet, linkEventSheet, unlinkEventSheet, backfillEventSheet } from "@/fns/admin.functions";
+import { createEvent, getAdminEvents, removeEvent } from "@/fns/admin.functions";
+import { AdminImageInput } from "@/components/admin-image-input";
 import { feeLabel, participantLabel } from "@/lib/fees";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,7 +27,11 @@ export const Route = createFileRoute("/_authenticated/admin/events")({
 });
 
 function EventsAdmin() {
-  const q = useQuery(festQuery);
+  const q = useQuery({ queryKey: ["admin-events"], queryFn: () => getAdminEvents() });
+  const qc = useQueryClient();
+  const remove = useServerFn(removeEvent);
+  const [adding, setAdding] = useState(false);
+  const [busyId, setBusyId] = useState("");
   const sheetsQ = useQuery({ queryKey: ["event-sheets"], queryFn: getEventSheets });
   const [edit, setEdit] = useState<FestEvent | null>(null);
   const [linkFor, setLinkFor] = useState<FestEvent | null>(null);
@@ -33,43 +39,48 @@ function EventsAdmin() {
   if (q.isLoading) return <Loader2 className="mx-auto mt-16 h-8 w-8 animate-spin text-coral" />;
   return (
     <div className="space-y-4">
-      <h1 className="text-3xl font-bold">Events</h1>
+      <div className="flex items-center justify-between gap-3"><h1 className="text-3xl font-bold">Events</h1><Button onClick={() => setAdding(true)}><Plus />Add event</Button></div>
       <div className="overflow-x-auto rounded-2xl border border-border">
         <table className="w-full min-w-[760px] text-sm">
           <thead className="bg-muted text-left text-xs text-muted-foreground"><tr>{["Event", "Category", "Fee", "Team size", "Capacity", "Status", "Google Sheet", ""].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr></thead>
           <tbody>
-            {q.data!.events.map((e) => (
+            {(q.data ?? []).map((e) => (
               <tr key={e.id} className="border-t border-border">
                 <td className="px-3 py-2 font-medium">{e.name}</td>
                 <td className="px-3 py-2">{CATEGORY_LABEL[e.category]}</td>
                 <td className="px-3 py-2">{feeLabel(e)}</td>
                 <td className="px-3 py-2">{participantLabel(e)}</td>
                 <td className="px-3 py-2">{e.capacity ?? "∞"}</td>
-                <td className="px-3 py-2">{e.registration_open ? <span className="text-success">Open</span> : <span className="text-destructive">Closed</span>}</td>
+                <td className="px-3 py-2">{e.removed_at ? <span className="text-muted-foreground">Removed</span> : e.registration_open ? <span className="text-success">Open</span> : <span className="text-destructive">Closed</span>}</td>
                 <td className="px-3 py-2"><SheetCell ev={e} sheetId={sheetMap.get(e.id) ?? null} onLink={setLinkFor} /></td>
-                <td className="px-3 py-2"><Button size="sm" variant="ghost" onClick={() => setEdit(e)}><Pencil />Edit</Button></td>
+                <td className="px-3 py-2"><div className="flex gap-1"><Button size="sm" variant="ghost" onClick={() => setEdit(e)} disabled={!!e.removed_at}><Pencil />Edit</Button><Button size="sm" variant="ghost" disabled={busyId === e.id} onClick={async () => {
+                  if (!window.confirm(e.removed_at ? `Restore ${e.name}? Registrations stay closed until you reopen them.` : `Remove ${e.name} from the website? Existing registrations, tickets and sheets will be kept.`)) return;
+                  setBusyId(e.id); try { await remove({ data: { id: e.id, restore: !!e.removed_at } }); await Promise.all([qc.invalidateQueries({ queryKey: ["admin-events"] }), qc.invalidateQueries({ queryKey: ["fest"] })]); toast.success(e.removed_at ? "Event restored" : "Event removed"); } catch (err) { toast.error(err instanceof Error ? err.message : "Action failed"); } finally { setBusyId(""); }
+                }}>{e.removed_at ? <Undo2 /> : <Trash2 />}{e.removed_at ? "Restore" : "Remove"}</Button></div></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       {edit && <EditDialog ev={edit} onClose={() => setEdit(null)} />}
+      {adding && <EditDialog onClose={() => setAdding(false)} />}
       {linkFor && <LinkSheetDialog ev={linkFor} onClose={() => setLinkFor(null)} />}
     </div>
   );
 }
 
-function EditDialog({ ev, onClose }: { ev: FestEvent; onClose: () => void }) {
+function EditDialog({ ev, onClose }: { ev?: FestEvent; onClose: () => void }) {
   const save = useServerFn(updateEvent);
+  const add = useServerFn(createEvent);
   const qc = useQueryClient();
-  const [f, setF] = useState({ ...ev, capacity: ev.capacity as number | null });
+  const [f, setF] = useState(ev ?? { id: "", slug: "", name: "", category: "CULTURAL" as FestEvent["category"], description: "", instructions: "", min_participants: 1, max_participants: 1, fee_amount: 0, fee_unit: "PER_PERSON" as "PER_PERSON" | "PER_TEAM", registration_open: true, requires_gender: false, needs_confirmation: false, multi_day: false, capacity: null as number | null, coordinator_name: "", coordinator_contact: "", rules: "", image_url: "" });
   const [busy, setBusy] = useState(false);
   async function go() {
     setBusy(true);
     try {
-      await save({
+      await (ev ? save : add)({
         data: {
-          id: f.id, name: f.name, description: f.description, instructions: f.instructions,
+          id: f.id, slug: f.slug, category: f.category, image_url: f.image_url, name: f.name, description: f.description, instructions: f.instructions,
           min_participants: Number(f.min_participants), max_participants: Number(f.max_participants),
           fee_amount: Number(f.fee_amount), fee_unit: f.fee_unit, registration_open: f.registration_open,
           requires_gender: f.requires_gender, needs_confirmation: f.needs_confirmation, multi_day: f.multi_day,
@@ -80,6 +91,7 @@ function EditDialog({ ev, onClose }: { ev: FestEvent; onClose: () => void }) {
       });
       toast.success("Event saved");
       qc.invalidateQueries({ queryKey: ["fest"] });
+      qc.invalidateQueries({ queryKey: ["admin-events"] });
       onClose();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Save failed");
@@ -93,9 +105,12 @@ function EditDialog({ ev, onClose }: { ev: FestEvent; onClose: () => void }) {
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
-        <DialogHeader><DialogTitle>Edit {ev.name}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{ev ? `Edit ${ev.name}` : "Add event"}</DialogTitle></DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1"><Label className="text-xs">Name</Label><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
+          {!ev && <div className="space-y-1"><Label htmlFor="event-slug">Event address</Label><Input id="event-slug" placeholder="e.g. photography" value={f.slug} onChange={(e) => setF({ ...f, slug: e.target.value.toLowerCase() })} /></div>}
+          <div className="space-y-1"><Label htmlFor="event-category">Category</Label><select id="event-category" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value as FestEvent["category"] })}>{Object.entries(CATEGORY_LABEL).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></div>
+          <div className="space-y-1"><Label>Event image</Label><AdminImageInput value={f.image_url} onChange={(v) => setF({ ...f, image_url: v })} /></div>
           <div className="space-y-1"><Label className="text-xs">Description</Label><Textarea value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></div>
           <div className="space-y-1"><Label className="text-xs">Instructions</Label><Textarea value={f.instructions} onChange={(e) => setF({ ...f, instructions: e.target.value })} /></div>
           <div className="space-y-1"><Label className="text-xs">Rules &amp; regulations</Label><Textarea rows={4} value={f.rules ?? ""} onChange={(e) => setF({ ...f, rules: e.target.value })} placeholder="One rule per line — shown on the event card and event page" /></div>
