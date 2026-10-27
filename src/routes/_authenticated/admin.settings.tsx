@@ -28,6 +28,7 @@ const FIELDS = [
   ["fest_name", "Fest name"], ["tagline", "Theme / tagline"], ["college_name", "Host college"], ["logo_url", "Logo image URL"],
   ["event_dates", "Event dates"], ["venue", "Venue"], ["upi_id", "Official UPI ID"], ["upi_payee_name", "UPI payee name"],
   ["payment_qr_url", "Payment QR image URL (optional — otherwise auto-generated from UPI ID)"],
+  ["home_qr_url", "Homepage QR image URL (optional — shown above the footer)"], ["home_qr_caption", "Homepage QR caption (optional)"],
   ["contact_email", "Contact email"], ["contact_phone", "Contact phone"], ["organizer", "Organising committee"],
 ] as const;
 
