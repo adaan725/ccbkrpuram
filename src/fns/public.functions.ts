@@ -23,6 +23,16 @@ async function ip() {
   return clientIp(new Headers(getRequestHeaders() as unknown as HeadersInit));
 }
 
+async function resolvePageContent(sb: Awaited<ReturnType<typeof admin>>, content: unknown) {
+  return Object.fromEntries(await Promise.all(Object.entries((content ?? {}) as Record<string, Record<string, string>>).map(async ([page, fields]) => [page, Object.fromEntries(await Promise.all(Object.entries(fields).map(async ([key, value]) => {
+    if (["image", "background"].includes(key) && value.startsWith("site-image:")) {
+      const { data } = await sb.storage.from("site-images").createSignedUrl(value.slice(11), 3600);
+      return [key, data?.signedUrl ?? ""];
+    }
+    return [key, value];
+  })))])));
+}
+
 export const getFestData = createServerFn({ method: "GET" }).handler(async () => {
   const sb = await admin();
   const [s, e] = await Promise.all([
@@ -35,8 +45,7 @@ export const getFestData = createServerFn({ method: "GET" }).handler(async () =>
     const { data } = await sb.storage.from("site-images").createSignedUrl(value.slice(11), 3600);
     return data?.signedUrl ?? "";
   };
-  const content = s.data.page_content as Record<string, Record<string, string>>;
-  const resolvedContent = Object.fromEntries(await Promise.all(Object.entries(content).map(async ([page, fields]) => [page, Object.fromEntries(await Promise.all(Object.entries(fields).map(async ([key, value]) => [key, ["image", "background"].includes(key) ? await resolveImage(value) : value])))])));
+  const resolvedContent = await resolvePageContent(sb, s.data.page_content);
   const events = await Promise.all(activeEvents(e.data).map(async (event) => ({ ...publicEvent(event), image_url: await resolveImage(event.image_url) })));
   return { settings: { ...s.data, page_content: resolvedContent }, events };
 });
@@ -177,7 +186,7 @@ export const getRegistrationByToken = createServerFn({ method: "POST" })
       members: members.data ?? [],
       submissions: subs.data ?? [],
       ticket: ticket.data ? { ...ticket.data, checked_in_at: checkedInAt } : null,
-      settings: settings.data,
+      settings: settings.data ? { ...settings.data, page_content: await resolvePageContent(sb, settings.data.page_content) } : null,
     };
   });
 
