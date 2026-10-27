@@ -195,6 +195,8 @@ export type Database = {
           contact_phone: string
           event_dates: string
           fest_name: string
+          home_qr_caption: string
+          home_qr_url: string | null
           id: number
           logo_url: string | null
           organizer: string
@@ -213,6 +215,8 @@ export type Database = {
           contact_phone?: string
           event_dates?: string
           fest_name?: string
+          home_qr_caption?: string
+          home_qr_url?: string | null
           id?: number
           logo_url?: string | null
           organizer?: string
@@ -231,6 +235,8 @@ export type Database = {
           contact_phone?: string
           event_dates?: string
           fest_name?: string
+          home_qr_caption?: string
+          home_qr_url?: string | null
           id?: number
           logo_url?: string | null
           organizer?: string
