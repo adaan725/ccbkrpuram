@@ -12,6 +12,7 @@ import { registrationSchema, utrSchema, ALLOWED_PROOF_TYPES, MAX_PROOF_BYTES, va
 import { RegistrationUploads } from "@/components/registration-uploads";
 import { QrImage } from "@/components/qr-image";
 import { createRegistration } from "@/fns/public.functions";
+import { compressImage } from "@/lib/image-compression";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -85,13 +86,21 @@ function EventRegistration({ ev, slug, settings }: { ev: Awaited<ReturnType<type
     if (!parsed.success) for (const i of parsed.error.issues) errs[i.path.join(".")] ??= i.message;
     if (isTeam && !f.team_name.trim()) errs["team_name"] = "Team name is required";
     if (ev.requires_gender && !f.gender) errs["gender"] = "Select a division";
-    if (studentId) {
-      const invalid = validateStudentId(new Uint8Array(await studentId.arrayBuffer()), studentId.size, studentId.type);
+    let compressedId = studentId;
+    if (compressedId) {
+      compressedId = await compressImage(compressedId, { maxWidth: 1600, maxHeight: 1600, quality: 0.82, mimeType: "image/jpeg" });
+      const invalid = validateStudentId(new Uint8Array(await compressedId.arrayBuffer()), compressedId.size, compressedId.type);
       if (invalid) errs["uploads"] = invalid;
     }
-    if (payment && (!(ALLOWED_PROOF_TYPES as readonly string[]).includes(payment.type) || payment.size > MAX_PROOF_BYTES)) errs["uploads"] = "Payment screenshot must be JPG, PNG or WebP, max 5 MB";
-    if (payment && !utrSchema.safeParse(utr).success) errs["uploads"] = "Enter a valid UTR with your payment screenshot";
-    if (utr.trim() && !payment) errs["uploads"] = "Attach your payment screenshot with the UTR";
+    let compressedPayment = payment;
+    if (compressedPayment) {
+      compressedPayment = await compressImage(compressedPayment, { maxWidth: 1600, maxHeight: 1600, quality: 0.85, mimeType: "image/jpeg" });
+      if ((!(ALLOWED_PROOF_TYPES as readonly string[]).includes(compressedPayment.type) || compressedPayment.size > MAX_PROOF_BYTES)) {
+        errs["uploads"] = "Payment screenshot must be JPG, PNG or WebP, max 5 MB";
+      }
+    }
+    if (compressedPayment && !utrSchema.safeParse(utr).success) errs["uploads"] = "Enter a valid UTR with your payment screenshot";
+    if (utr.trim() && !compressedPayment) errs["uploads"] = "Attach your payment screenshot with the UTR";
     setErrors(errs);
     if (!parsed.success || Object.keys(errs).length) {
       toast.error("Please fix the highlighted fields");
@@ -102,7 +111,7 @@ function EventRegistration({ ev, slug, settings }: { ev: Awaited<ReturnType<type
       const res = await submit({ data: parsed.data });
       try { localStorage.setItem(`fest-reg-${res.ref}`, res.token); } catch { /* ignore */ }
       try {
-        for (const upload of [{ file: studentId, url: "/api/public/student-id" }, { file: payment, url: "/api/public/payment-proof" }]) {
+        for (const upload of [{ file: compressedId, url: "/api/public/student-id" }, { file: compressedPayment, url: "/api/public/payment-proof" }]) {
           if (!upload.file) continue;
           const fd = new FormData(); fd.set("token", res.token); fd.set("file", upload.file);
           if (upload.url.endsWith("payment-proof")) fd.set("utr", utr.trim());

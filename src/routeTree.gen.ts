@@ -8,137 +8,133 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from "./routes/__root"
-import { Route as IndexRouteImport } from "./routes/index"
-import { Route as HelpRouteImport } from "./routes/help"
-import { Route as LookupRouteImport } from "./routes/lookup"
-import { Route as EventsIndexRouteImport } from "./routes/events.index"
-import { Route as EventsSlugRouteImport } from "./routes/events.$slug"
-import { Route as RTokenRouteImport } from "./routes/r.$token"
-import { Route as ApiPublicPaymentProofRouteImport } from "./routes/api/public/payment-proof"
-import { Route as ApiPublicStudentIdRouteImport } from "./routes/api/public/student-id"
-import { Route as ApiPublicTicketPdfRouteImport } from "./routes/api/public/ticket-pdf"
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
+import { Route as HelpRouteImport } from './routes/help'
+import { Route as LookupRouteImport } from './routes/lookup'
+import { Route as EventsIndexRouteImport } from './routes/events.index'
+import { Route as EventsSlugRouteImport } from './routes/events.$slug'
+import { Route as RTokenRouteImport } from './routes/r.$token'
+import { Route as ApiPublicPaymentProofRouteImport } from './routes/api/public/payment-proof'
+import { Route as ApiPublicStudentIdRouteImport } from './routes/api/public/student-id'
+import { Route as ApiPublicTicketPdfRouteImport } from './routes/api/public/ticket-pdf'
 
 const IndexRoute = IndexRouteImport.update({
-  id: "/",
-  path: "/",
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HelpRoute = HelpRouteImport.update({
-  id: "/help",
-  path: "/help",
+  id: '/help',
+  path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LookupRoute = LookupRouteImport.update({
-  id: "/lookup",
-  path: "/lookup",
+  id: '/lookup',
+  path: '/lookup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventsIndexRoute = EventsIndexRouteImport.update({
-  id: "/events/",
-  path: "/events/",
+  id: '/events/',
+  path: '/events/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventsSlugRoute = EventsSlugRouteImport.update({
-  id: "/events/$slug",
-  path: "/events/$slug",
+  id: '/events/$slug',
+  path: '/events/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RTokenRoute = RTokenRouteImport.update({
-  id: "/r/$token",
-  path: "/r/$token",
+  id: '/r/$token',
+  path: '/r/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicPaymentProofRoute = ApiPublicPaymentProofRouteImport.update({
-  id: "/api/public/payment-proof",
-  path: "/api/public/payment-proof",
+  id: '/api/public/payment-proof',
+  path: '/api/public/payment-proof',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicStudentIdRoute = ApiPublicStudentIdRouteImport.update({
-  id: "/api/public/student-id",
-  path: "/api/public/student-id",
+  id: '/api/public/student-id',
+  path: '/api/public/student-id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicTicketPdfRoute = ApiPublicTicketPdfRouteImport.update({
-  id: "/api/public/ticket-pdf",
-  path: "/api/public/ticket-pdf",
+  id: '/api/public/ticket-pdf',
+  path: '/api/public/ticket-pdf',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
-  "/": typeof IndexRoute
-  "/help": typeof HelpRoute
-  "/lookup": typeof LookupRoute
-  "/events/$slug": typeof EventsSlugRoute
-  "/r/$token": typeof RTokenRoute
-  "/events/": typeof EventsIndexRoute
-  "/api/public/payment-proof": typeof ApiPublicPaymentProofRoute
-  "/api/public/student-id": typeof ApiPublicStudentIdRoute
-  "/api/public/ticket-pdf": typeof ApiPublicTicketPdfRoute
+  '/': typeof IndexRoute
+  '/help': typeof HelpRoute
+  '/lookup': typeof LookupRoute
+  '/events/$slug': typeof EventsSlugRoute
+  '/r/$token': typeof RTokenRoute
+  '/events/': typeof EventsIndexRoute
+  '/api/public/payment-proof': typeof ApiPublicPaymentProofRoute
+  '/api/public/student-id': typeof ApiPublicStudentIdRoute
+  '/api/public/ticket-pdf': typeof ApiPublicTicketPdfRoute
 }
-
 export interface FileRoutesByTo {
-  "/": typeof IndexRoute
-  "/help": typeof HelpRoute
-  "/lookup": typeof LookupRoute
-  "/events/$slug": typeof EventsSlugRoute
-  "/r/$token": typeof RTokenRoute
-  "/events": typeof EventsIndexRoute
-  "/api/public/payment-proof": typeof ApiPublicPaymentProofRoute
-  "/api/public/student-id": typeof ApiPublicStudentIdRoute
-  "/api/public/ticket-pdf": typeof ApiPublicTicketPdfRoute
+  '/': typeof IndexRoute
+  '/help': typeof HelpRoute
+  '/lookup': typeof LookupRoute
+  '/events/$slug': typeof EventsSlugRoute
+  '/r/$token': typeof RTokenRoute
+  '/events': typeof EventsIndexRoute
+  '/api/public/payment-proof': typeof ApiPublicPaymentProofRoute
+  '/api/public/student-id': typeof ApiPublicStudentIdRoute
+  '/api/public/ticket-pdf': typeof ApiPublicTicketPdfRoute
 }
-
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  "/": typeof IndexRoute
-  "/help": typeof HelpRoute
-  "/lookup": typeof LookupRoute
-  "/events/$slug": typeof EventsSlugRoute
-  "/r/$token": typeof RTokenRoute
-  "/events/": typeof EventsIndexRoute
-  "/api/public/payment-proof": typeof ApiPublicPaymentProofRoute
-  "/api/public/student-id": typeof ApiPublicStudentIdRoute
-  "/api/public/ticket-pdf": typeof ApiPublicTicketPdfRoute
+  '/': typeof IndexRoute
+  '/help': typeof HelpRoute
+  '/lookup': typeof LookupRoute
+  '/events/$slug': typeof EventsSlugRoute
+  '/r/$token': typeof RTokenRoute
+  '/events/': typeof EventsIndexRoute
+  '/api/public/payment-proof': typeof ApiPublicPaymentProofRoute
+  '/api/public/student-id': typeof ApiPublicStudentIdRoute
+  '/api/public/ticket-pdf': typeof ApiPublicTicketPdfRoute
 }
-
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | "/"
-    | "/help"
-    | "/lookup"
-    | "/events/$slug"
-    | "/r/$token"
-    | "/events/"
-    | "/api/public/payment-proof"
-    | "/api/public/student-id"
-    | "/api/public/ticket-pdf"
+    | '/'
+    | '/help'
+    | '/lookup'
+    | '/events/$slug'
+    | '/r/$token'
+    | '/events/'
+    | '/api/public/payment-proof'
+    | '/api/public/student-id'
+    | '/api/public/ticket-pdf'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | "/"
-    | "/help"
-    | "/lookup"
-    | "/events/$slug"
-    | "/r/$token"
-    | "/events"
-    | "/api/public/payment-proof"
-    | "/api/public/student-id"
-    | "/api/public/ticket-pdf"
+    | '/'
+    | '/help'
+    | '/lookup'
+    | '/events/$slug'
+    | '/r/$token'
+    | '/events'
+    | '/api/public/payment-proof'
+    | '/api/public/student-id'
+    | '/api/public/ticket-pdf'
   id:
-    | "__root__"
-    | "/"
-    | "/help"
-    | "/lookup"
-    | "/events/$slug"
-    | "/r/$token"
-    | "/events/"
-    | "/api/public/payment-proof"
-    | "/api/public/student-id"
-    | "/api/public/ticket-pdf"
+    | '__root__'
+    | '/'
+    | '/help'
+    | '/lookup'
+    | '/events/$slug'
+    | '/r/$token'
+    | '/events/'
+    | '/api/public/payment-proof'
+    | '/api/public/student-id'
+    | '/api/public/ticket-pdf'
   fileRoutesById: FileRoutesById
 }
-
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   HelpRoute: typeof HelpRoute
@@ -149,6 +145,74 @@ export interface RootRouteChildren {
   ApiPublicPaymentProofRoute: typeof ApiPublicPaymentProofRoute
   ApiPublicStudentIdRoute: typeof ApiPublicStudentIdRoute
   ApiPublicTicketPdfRoute: typeof ApiPublicTicketPdfRoute
+}
+
+declare module '@tanstack/react-router' {
+  interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lookup': {
+      id: '/lookup'
+      path: '/lookup'
+      fullPath: '/lookup'
+      preLoaderRoute: typeof LookupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events/': {
+      id: '/events/'
+      path: '/events'
+      fullPath: '/events/'
+      preLoaderRoute: typeof EventsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events/$slug': {
+      id: '/events/$slug'
+      path: '/events/$slug'
+      fullPath: '/events/$slug'
+      preLoaderRoute: typeof EventsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/r/$token': {
+      id: '/r/$token'
+      path: '/r/$token'
+      fullPath: '/r/$token'
+      preLoaderRoute: typeof RTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/payment-proof': {
+      id: '/api/public/payment-proof'
+      path: '/api/public/payment-proof'
+      fullPath: '/api/public/payment-proof'
+      preLoaderRoute: typeof ApiPublicPaymentProofRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/student-id': {
+      id: '/api/public/student-id'
+      path: '/api/public/student-id'
+      fullPath: '/api/public/student-id'
+      preLoaderRoute: typeof ApiPublicStudentIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ticket-pdf': {
+      id: '/api/public/ticket-pdf'
+      path: '/api/public/ticket-pdf'
+      fullPath: '/api/public/ticket-pdf'
+      preLoaderRoute: typeof ApiPublicTicketPdfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+  }
 }
 
 const rootRouteChildren: RootRouteChildren = {
@@ -162,14 +226,13 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicStudentIdRoute: ApiPublicStudentIdRoute,
   ApiPublicTicketPdfRoute: ApiPublicTicketPdfRoute,
 }
-
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
-import type { getRouter } from "./router.tsx"
-import type { startInstance } from "./start.ts"
-declare module "@tanstack/react-start" {
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>

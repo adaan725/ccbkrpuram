@@ -11,6 +11,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { QrImage } from "@/components/qr-image";
 import { formatINR } from "@/lib/fees";
 import { ALLOWED_PROOF_TYPES, MAX_PROOF_BYTES, utrSchema, validateStudentId } from "@/lib/registration-schema";
+import { compressImage, formatBytes } from "@/lib/image-compression";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -136,17 +137,45 @@ function Portal() {
 
 function StudentIdForm({ uploaded, token }: { uploaded: boolean; token: string }) {
   const [file, setFile] = useState<File | null>(null);
+  const [compressing, setCompressing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const qc = useQueryClient();
+
+  async function handleFileSelect(selected: File | null) {
+    if (!selected) {
+      setFile(null);
+      return;
+    }
+    setCompressing(true);
+    setError("");
+    try {
+      const compressed = await compressImage(selected, {
+        maxWidth: 1600,
+        maxHeight: 1600,
+        quality: 0.82,
+        mimeType: "image/jpeg",
+      });
+      setFile(compressed);
+    } catch {
+      setFile(selected);
+    } finally {
+      setCompressing(false);
+    }
+  }
+
   async function save(e: React.FormEvent) {
     e.preventDefault(); setError("");
     if (!file) return setError("Choose a student ID JPG");
-    const invalid = validateStudentId(new Uint8Array(await file.arrayBuffer()), file.size, file.type);
+    let uploadFile = file;
+    try {
+      uploadFile = await compressImage(uploadFile, { maxWidth: 1600, maxHeight: 1600, quality: 0.82, mimeType: "image/jpeg" });
+    } catch { /* proceed with file */ }
+    const invalid = validateStudentId(new Uint8Array(await uploadFile.arrayBuffer()), uploadFile.size, uploadFile.type);
     if (invalid) return setError(invalid);
     setBusy(true);
     try {
-      const fd = new FormData(); fd.set("token", token); fd.set("file", file);
+      const fd = new FormData(); fd.set("token", token); fd.set("file", uploadFile);
       const response = await fetch("/api/public/student-id", { method: "POST", body: fd });
       const body = await response.json() as { error?: string };
       if (!response.ok) throw new Error(body.error ?? "Upload failed");
@@ -158,10 +187,14 @@ function StudentIdForm({ uploaded, token }: { uploaded: boolean; token: string }
   return <form onSubmit={save} className="no-print space-y-3 border-b border-border pb-5">
     <h2 className="text-xl font-bold">Student ID</h2>
     {uploaded && <p className="text-sm text-success">Student ID uploaded</p>}
-    <Label htmlFor="portal-student-id">Student ID (JPG, max 5 MB)</Label>
-    <Input id="portal-student-id" type="file" accept="image/jpeg,.jpg,.jpeg" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+    <Label htmlFor="portal-student-id" className="flex items-center justify-between">
+      <span>Student ID (JPG, max 5 MB)</span>
+      {compressing && <span className="flex items-center gap-1 text-xs text-coral"><Loader2 className="h-3 w-3 animate-spin" />Compressing...</span>}
+    </Label>
+    <Input id="portal-student-id" type="file" accept="image/jpeg,.jpg,.jpeg" disabled={compressing || busy} onChange={(e) => handleFileSelect(e.target.files?.[0] ?? null)} />
+    {file && !compressing && <p className="text-xs text-success">{file.name} ({formatBytes(file.size)} - ready)</p>}
     {error && <p className="text-sm text-destructive">{error}</p>}
-    <Button type="submit" disabled={busy || !file} variant="outline">{busy ? <Loader2 className="animate-spin" /> : <Upload />}{uploaded ? "Replace student ID" : "Upload student ID"}</Button>
+    <Button type="submit" disabled={busy || compressing || !file} variant="outline">{busy ? <Loader2 className="animate-spin" /> : <Upload />}{uploaded ? "Replace student ID" : "Upload student ID"}</Button>
   </form>;
 }
 
@@ -187,10 +220,33 @@ function PaymentForm({ d, token }: { d: Data; token: string }) {
   const qc = useQueryClient();
   const [utr, setUtr] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [compressing, setCompressing] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const upiConfigured = !s.upi_id.startsWith("[");
   const upiLink = `upi://pay?pa=${encodeURIComponent(s.upi_id)}&pn=${encodeURIComponent(s.upi_payee_name)}&am=${r.amount}&cu=INR&tn=${encodeURIComponent(r.ref)}`;
+
+  async function handleFileSelect(selected: File | null) {
+    if (!selected) {
+      setFile(null);
+      return;
+    }
+    setCompressing(true);
+    setErr(null);
+    try {
+      const compressed = await compressImage(selected, {
+        maxWidth: 1600,
+        maxHeight: 1600,
+        quality: 0.85,
+        mimeType: "image/jpeg",
+      });
+      setFile(compressed);
+    } catch {
+      setFile(selected);
+    } finally {
+      setCompressing(false);
+    }
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -198,14 +254,18 @@ function PaymentForm({ d, token }: { d: Data; token: string }) {
     const u = utrSchema.safeParse(utr);
     if (!u.success) return setErr(u.error.issues[0]?.message ?? "Invalid UTR");
     if (!file) return setErr("Attach your payment screenshot");
-    if (!(ALLOWED_PROOF_TYPES as readonly string[]).includes(file.type)) return setErr("Only JPG, PNG or WebP images");
-    if (file.size > MAX_PROOF_BYTES) return setErr("Screenshot must be 5 MB or smaller");
+    let uploadFile = file;
+    try {
+      uploadFile = await compressImage(uploadFile, { maxWidth: 1600, maxHeight: 1600, quality: 0.85, mimeType: "image/jpeg" });
+    } catch { /* proceed */ }
+    if (!(ALLOWED_PROOF_TYPES as readonly string[]).includes(uploadFile.type)) return setErr("Only JPG, PNG or WebP images");
+    if (uploadFile.size > MAX_PROOF_BYTES) return setErr("Screenshot must be 5 MB or smaller");
     setBusy(true);
     try {
       const fd = new FormData();
       fd.set("token", token);
       fd.set("utr", u.data);
-      fd.set("file", file);
+      fd.set("file", uploadFile);
       const res = await fetch("/api/public/payment-proof", { method: "POST", body: fd });
       const body = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(body.error ?? "Upload failed");
@@ -259,15 +319,18 @@ function PaymentForm({ d, token }: { d: Data; token: string }) {
           <Input id="utr" value={utr} onChange={(e) => setUtr(e.target.value.replace(/\s/g, ""))} placeholder="12-digit UTR from your UPI app" inputMode="text" />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="file">Payment screenshot (JPG, PNG or WebP, max 5 MB)</Label>
+          <Label htmlFor="file" className="flex items-center justify-between">
+            <span>Payment screenshot (JPG, PNG or WebP, max 5 MB)</span>
+            {compressing && <span className="flex items-center gap-1 text-xs text-coral"><Loader2 className="h-3 w-3 animate-spin" />Compressing...</span>}
+          </Label>
           <label htmlFor="file" className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-border p-4 text-sm hover:border-primary">
-            <Upload className="h-5 w-5 text-coral" />
-            <span className="truncate">{file ? file.name : "Tap to choose screenshot"}</span>
+            {compressing ? <Loader2 className="h-5 w-5 animate-spin text-coral" /> : <Upload className="h-5 w-5 text-coral" />}
+            <span className="truncate">{file ? `${file.name} (${formatBytes(file.size)} - ready)` : "Tap to choose screenshot"}</span>
           </label>
-          <input id="file" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          <input id="file" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={compressing || busy} onChange={(e) => handleFileSelect(e.target.files?.[0] ?? null)} />
         </div>
         {err && <p className="text-sm text-destructive">{err}</p>}
-        <Button type="submit" variant="hero" size="lg" className="w-full" disabled={busy}>
+        <Button type="submit" variant="hero" size="lg" className="w-full" disabled={busy || compressing}>
           {busy && <Loader2 className="animate-spin" />}Submit payment proof
         </Button>
       </form>
