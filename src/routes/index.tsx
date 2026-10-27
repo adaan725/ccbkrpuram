@@ -13,15 +13,17 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
-    await Promise.all([context.queryClient.ensureQueryData(festQuery), context.queryClient.ensureQueryData(committeeQuery)]);
+    const [fest] = await Promise.all([context.queryClient.ensureQueryData(festQuery), context.queryClient.ensureQueryData(committeeQuery)]);
+    return { image: pageText(fest.settings.page_content, "home", "background", pageBg.url) };
   },
-  head: () => ({
+  head: ({ loaderData }) => ({
     meta: [
       { title: "Cambridge@INARA 2026 — POWER TO CREATE | Cambridge College" },
       { name: "description", content: "Meet the core committee behind Cambridge@INARA 2026 at Cambridge College, find organiser contacts and register for the fest." },
       { property: "og:title", content: "Cambridge@INARA 2026 — POWER TO CREATE" },
       { property: "og:description", content: "Celebrate creativity, explore technology and compete beyond boundaries at Cambridge College. Explore events and register for INARA 2026." },
       { property: "og:type", content: "website" },
+      ...(loaderData?.image.startsWith("https://") ? [{ property: "og:image", content: loaderData.image }, { name: "twitter:image", content: loaderData.image }] : []),
       { property: "og:url", content: "https://campus-fest-passport.lovable.app/" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
