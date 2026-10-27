@@ -18,7 +18,10 @@ export const Route = createFileRoute("/_authenticated/admin/settings")({
     <StaffShell need={["admin"]}>
       <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
         <SettingsForm />
-        <Staff />
+        <div className="space-y-8">
+          <ChangePassword />
+          <Staff />
+        </div>
       </div>
     </StaffShell>
   ),
@@ -135,5 +138,69 @@ function Staff() {
         ))}
       </ul>
     </div>
+  );
+}
+
+function ChangePassword() {
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function update(e: React.FormEvent) {
+    e.preventDefault();
+    if (newPassword.length < 6) {
+      toast.error("Password must be at least 6 characters");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error("Passwords do not match");
+      return;
+    }
+    setBusy(true);
+    try {
+      const { supabase } = await import("@/integrations/supabase/client");
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) throw error;
+      toast.success("Password updated successfully! Keep your new password safe.");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to change password");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={update} className="space-y-4 rounded-2xl border border-border bg-card p-6">
+      <h2 className="text-2xl font-bold">Change password</h2>
+      <p className="text-sm text-muted-foreground">
+        Set a new private password for this admin account.
+      </p>
+      <div className="space-y-3">
+        <div className="space-y-1">
+          <Label className="text-xs">New password</Label>
+          <Input
+            placeholder="New password (min 6 characters)"
+            type="password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+          />
+        </div>
+        <div className="space-y-1">
+          <Label className="text-xs">Confirm new password</Label>
+          <Input
+            placeholder="Confirm new password"
+            type="password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+          />
+        </div>
+        <Button type="submit" disabled={!newPassword || busy}>
+          {busy && <Loader2 className="animate-spin mr-2 h-4 w-4" />}
+          Update password
+        </Button>
+      </div>
+    </form>
   );
 }
