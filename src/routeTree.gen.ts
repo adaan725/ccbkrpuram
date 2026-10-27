@@ -8,257 +8,139 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
-import { Route as AdminLoginRouteImport } from './routes/admin-login'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as HelpRouteImport } from './routes/help'
-import { Route as LookupRouteImport } from './routes/lookup'
-import { Route as AuthenticatedScanRouteImport } from './routes/_authenticated/scan'
-import { Route as EventsIndexRouteImport } from './routes/events.index'
-import { Route as EventsSlugRouteImport } from './routes/events.$slug'
-import { Route as RTokenRouteImport } from './routes/r.$token'
-import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
-import { Route as AuthenticatedAdminEventsRouteImport } from './routes/_authenticated/admin.events'
-import { Route as AuthenticatedAdminPagesRouteImport } from './routes/_authenticated/admin.pages'
-import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated/admin.payments'
-import { Route as AuthenticatedAdminRegistrationsRouteImport } from './routes/_authenticated/admin.registrations'
-import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
-import { Route as ApiPublicPaymentProofRouteImport } from './routes/api/public/payment-proof'
-import { Route as ApiPublicStudentIdRouteImport } from './routes/api/public/student-id'
-import { Route as ApiPublicTicketPdfRouteImport } from './routes/api/public/ticket-pdf'
+import { Route as rootRouteImport } from "./routes/__root"
+import { Route as IndexRouteImport } from "./routes/index"
+import { Route as HelpRouteImport } from "./routes/help"
+import { Route as LookupRouteImport } from "./routes/lookup"
+import { Route as EventsIndexRouteImport } from "./routes/events.index"
+import { Route as EventsSlugRouteImport } from "./routes/events.$slug"
+import { Route as RTokenRouteImport } from "./routes/r.$token"
+import { Route as ApiPublicPaymentProofRouteImport } from "./routes/api/public/payment-proof"
+import { Route as ApiPublicStudentIdRouteImport } from "./routes/api/public/student-id"
+import { Route as ApiPublicTicketPdfRouteImport } from "./routes/api/public/ticket-pdf"
 
 const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminLoginRoute = AdminLoginRouteImport.update({
-  id: '/admin-login',
-  path: '/admin-login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
+  id: "/",
+  path: "/",
   getParentRoute: () => rootRouteImport,
 } as any)
 const HelpRoute = HelpRouteImport.update({
-  id: '/help',
-  path: '/help',
+  id: "/help",
+  path: "/help",
   getParentRoute: () => rootRouteImport,
 } as any)
 const LookupRoute = LookupRouteImport.update({
-  id: '/lookup',
-  path: '/lookup',
+  id: "/lookup",
+  path: "/lookup",
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedScanRoute = AuthenticatedScanRouteImport.update({
-  id: '/scan',
-  path: '/scan',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const EventsIndexRoute = EventsIndexRouteImport.update({
-  id: '/events/',
-  path: '/events/',
+  id: "/events/",
+  path: "/events/",
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventsSlugRoute = EventsSlugRouteImport.update({
-  id: '/events/$slug',
-  path: '/events/$slug',
+  id: "/events/$slug",
+  path: "/events/$slug",
   getParentRoute: () => rootRouteImport,
 } as any)
 const RTokenRoute = RTokenRouteImport.update({
-  id: '/r/$token',
-  path: '/r/$token',
+  id: "/r/$token",
+  path: "/r/$token",
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
-  id: '/admin/',
-  path: '/admin/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAdminEventsRoute =
-  AuthenticatedAdminEventsRouteImport.update({
-    id: '/admin/events',
-    path: '/admin/events',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminPagesRoute = AuthenticatedAdminPagesRouteImport.update({
-  id: '/admin/pages',
-  path: '/admin/pages',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAdminPaymentsRoute =
-  AuthenticatedAdminPaymentsRouteImport.update({
-    id: '/admin/payments',
-    path: '/admin/payments',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminRegistrationsRoute =
-  AuthenticatedAdminRegistrationsRouteImport.update({
-    id: '/admin/registrations',
-    path: '/admin/registrations',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminSettingsRoute =
-  AuthenticatedAdminSettingsRouteImport.update({
-    id: '/admin/settings',
-    path: '/admin/settings',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const ApiPublicPaymentProofRoute = ApiPublicPaymentProofRouteImport.update({
-  id: '/api/public/payment-proof',
-  path: '/api/public/payment-proof',
+  id: "/api/public/payment-proof",
+  path: "/api/public/payment-proof",
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicStudentIdRoute = ApiPublicStudentIdRouteImport.update({
-  id: '/api/public/student-id',
-  path: '/api/public/student-id',
+  id: "/api/public/student-id",
+  path: "/api/public/student-id",
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicTicketPdfRoute = ApiPublicTicketPdfRouteImport.update({
-  id: '/api/public/ticket-pdf',
-  path: '/api/public/ticket-pdf',
+  id: "/api/public/ticket-pdf",
+  path: "/api/public/ticket-pdf",
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/admin-login': typeof AdminLoginRoute
-  '/auth': typeof AuthRoute
-  '/help': typeof HelpRoute
-  '/lookup': typeof LookupRoute
-  '/scan': typeof AuthenticatedScanRoute
-  '/events/$slug': typeof EventsSlugRoute
-  '/r/$token': typeof RTokenRoute
-  '/events/': typeof EventsIndexRoute
-  '/admin/events': typeof AuthenticatedAdminEventsRoute
-  '/admin/pages': typeof AuthenticatedAdminPagesRoute
-  '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
-  '/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
-  '/admin/settings': typeof AuthenticatedAdminSettingsRoute
-  '/api/public/payment-proof': typeof ApiPublicPaymentProofRoute
-  '/api/public/student-id': typeof ApiPublicStudentIdRoute
-  '/api/public/ticket-pdf': typeof ApiPublicTicketPdfRoute
-  '/admin/': typeof AuthenticatedAdminIndexRoute
+  "/": typeof IndexRoute
+  "/help": typeof HelpRoute
+  "/lookup": typeof LookupRoute
+  "/events/$slug": typeof EventsSlugRoute
+  "/r/$token": typeof RTokenRoute
+  "/events/": typeof EventsIndexRoute
+  "/api/public/payment-proof": typeof ApiPublicPaymentProofRoute
+  "/api/public/student-id": typeof ApiPublicStudentIdRoute
+  "/api/public/ticket-pdf": typeof ApiPublicTicketPdfRoute
 }
+
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/admin-login': typeof AdminLoginRoute
-  '/auth': typeof AuthRoute
-  '/help': typeof HelpRoute
-  '/lookup': typeof LookupRoute
-  '/scan': typeof AuthenticatedScanRoute
-  '/events/$slug': typeof EventsSlugRoute
-  '/r/$token': typeof RTokenRoute
-  '/events': typeof EventsIndexRoute
-  '/admin/events': typeof AuthenticatedAdminEventsRoute
-  '/admin/pages': typeof AuthenticatedAdminPagesRoute
-  '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
-  '/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
-  '/admin/settings': typeof AuthenticatedAdminSettingsRoute
-  '/api/public/payment-proof': typeof ApiPublicPaymentProofRoute
-  '/api/public/student-id': typeof ApiPublicStudentIdRoute
-  '/api/public/ticket-pdf': typeof ApiPublicTicketPdfRoute
-  '/admin': typeof AuthenticatedAdminIndexRoute
+  "/": typeof IndexRoute
+  "/help": typeof HelpRoute
+  "/lookup": typeof LookupRoute
+  "/events/$slug": typeof EventsSlugRoute
+  "/r/$token": typeof RTokenRoute
+  "/events": typeof EventsIndexRoute
+  "/api/public/payment-proof": typeof ApiPublicPaymentProofRoute
+  "/api/public/student-id": typeof ApiPublicStudentIdRoute
+  "/api/public/ticket-pdf": typeof ApiPublicTicketPdfRoute
 }
+
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
-  '/admin-login': typeof AdminLoginRoute
-  '/auth': typeof AuthRoute
-  '/help': typeof HelpRoute
-  '/lookup': typeof LookupRoute
-  '/_authenticated/scan': typeof AuthenticatedScanRoute
-  '/events/$slug': typeof EventsSlugRoute
-  '/r/$token': typeof RTokenRoute
-  '/events/': typeof EventsIndexRoute
-  '/_authenticated/admin/events': typeof AuthenticatedAdminEventsRoute
-  '/_authenticated/admin/pages': typeof AuthenticatedAdminPagesRoute
-  '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRoute
-  '/_authenticated/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
-  '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
-  '/api/public/payment-proof': typeof ApiPublicPaymentProofRoute
-  '/api/public/student-id': typeof ApiPublicStudentIdRoute
-  '/api/public/ticket-pdf': typeof ApiPublicTicketPdfRoute
-  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  "/": typeof IndexRoute
+  "/help": typeof HelpRoute
+  "/lookup": typeof LookupRoute
+  "/events/$slug": typeof EventsSlugRoute
+  "/r/$token": typeof RTokenRoute
+  "/events/": typeof EventsIndexRoute
+  "/api/public/payment-proof": typeof ApiPublicPaymentProofRoute
+  "/api/public/student-id": typeof ApiPublicStudentIdRoute
+  "/api/public/ticket-pdf": typeof ApiPublicTicketPdfRoute
 }
+
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
-    | '/admin-login'
-    | '/auth'
-    | '/help'
-    | '/lookup'
-    | '/scan'
-    | '/events/$slug'
-    | '/r/$token'
-    | '/events/'
-    | '/admin/events'
-    | '/admin/pages'
-    | '/admin/payments'
-    | '/admin/registrations'
-    | '/admin/settings'
-    | '/api/public/payment-proof'
-    | '/api/public/student-id'
-    | '/api/public/ticket-pdf'
-    | '/admin/'
+    | "/"
+    | "/help"
+    | "/lookup"
+    | "/events/$slug"
+    | "/r/$token"
+    | "/events/"
+    | "/api/public/payment-proof"
+    | "/api/public/student-id"
+    | "/api/public/ticket-pdf"
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
-    | '/admin-login'
-    | '/auth'
-    | '/help'
-    | '/lookup'
-    | '/scan'
-    | '/events/$slug'
-    | '/r/$token'
-    | '/events'
-    | '/admin/events'
-    | '/admin/pages'
-    | '/admin/payments'
-    | '/admin/registrations'
-    | '/admin/settings'
-    | '/api/public/payment-proof'
-    | '/api/public/student-id'
-    | '/api/public/ticket-pdf'
-    | '/admin'
+    | "/"
+    | "/help"
+    | "/lookup"
+    | "/events/$slug"
+    | "/r/$token"
+    | "/events"
+    | "/api/public/payment-proof"
+    | "/api/public/student-id"
+    | "/api/public/ticket-pdf"
   id:
-    | '__root__'
-    | '/'
-    | '/_authenticated'
-    | '/admin-login'
-    | '/auth'
-    | '/help'
-    | '/lookup'
-    | '/_authenticated/scan'
-    | '/events/$slug'
-    | '/r/$token'
-    | '/events/'
-    | '/_authenticated/admin/events'
-    | '/_authenticated/admin/pages'
-    | '/_authenticated/admin/payments'
-    | '/_authenticated/admin/registrations'
-    | '/_authenticated/admin/settings'
-    | '/api/public/payment-proof'
-    | '/api/public/student-id'
-    | '/api/public/ticket-pdf'
-    | '/_authenticated/admin/'
+    | "__root__"
+    | "/"
+    | "/help"
+    | "/lookup"
+    | "/events/$slug"
+    | "/r/$token"
+    | "/events/"
+    | "/api/public/payment-proof"
+    | "/api/public/student-id"
+    | "/api/public/ticket-pdf"
   fileRoutesById: FileRoutesById
 }
+
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
-  AdminLoginRoute: typeof AdminLoginRoute
-  AuthRoute: typeof AuthRoute
   HelpRoute: typeof HelpRoute
   LookupRoute: typeof LookupRoute
   EventsSlugRoute: typeof EventsSlugRoute
@@ -269,172 +151,8 @@ export interface RootRouteChildren {
   ApiPublicTicketPdfRoute: typeof ApiPublicTicketPdfRoute
 }
 
-declare module '@tanstack/react-router' {
-  interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated': {
-      id: '/_authenticated'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-login': {
-      id: '/admin-login'
-      path: '/admin-login'
-      fullPath: '/admin-login'
-      preLoaderRoute: typeof AdminLoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/help': {
-      id: '/help'
-      path: '/help'
-      fullPath: '/help'
-      preLoaderRoute: typeof HelpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/lookup': {
-      id: '/lookup'
-      path: '/lookup'
-      fullPath: '/lookup'
-      preLoaderRoute: typeof LookupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/scan': {
-      id: '/_authenticated/scan'
-      path: '/scan'
-      fullPath: '/scan'
-      preLoaderRoute: typeof AuthenticatedScanRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/events/': {
-      id: '/events/'
-      path: '/events'
-      fullPath: '/events/'
-      preLoaderRoute: typeof EventsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/events/$slug': {
-      id: '/events/$slug'
-      path: '/events/$slug'
-      fullPath: '/events/$slug'
-      preLoaderRoute: typeof EventsSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/r/$token': {
-      id: '/r/$token'
-      path: '/r/$token'
-      fullPath: '/r/$token'
-      preLoaderRoute: typeof RTokenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/admin/': {
-      id: '/_authenticated/admin/'
-      path: '/admin'
-      fullPath: '/admin/'
-      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/events': {
-      id: '/_authenticated/admin/events'
-      path: '/admin/events'
-      fullPath: '/admin/events'
-      preLoaderRoute: typeof AuthenticatedAdminEventsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/pages': {
-      id: '/_authenticated/admin/pages'
-      path: '/admin/pages'
-      fullPath: '/admin/pages'
-      preLoaderRoute: typeof AuthenticatedAdminPagesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/payments': {
-      id: '/_authenticated/admin/payments'
-      path: '/admin/payments'
-      fullPath: '/admin/payments'
-      preLoaderRoute: typeof AuthenticatedAdminPaymentsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/registrations': {
-      id: '/_authenticated/admin/registrations'
-      path: '/admin/registrations'
-      fullPath: '/admin/registrations'
-      preLoaderRoute: typeof AuthenticatedAdminRegistrationsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/settings': {
-      id: '/_authenticated/admin/settings'
-      path: '/admin/settings'
-      fullPath: '/admin/settings'
-      preLoaderRoute: typeof AuthenticatedAdminSettingsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/api/public/payment-proof': {
-      id: '/api/public/payment-proof'
-      path: '/api/public/payment-proof'
-      fullPath: '/api/public/payment-proof'
-      preLoaderRoute: typeof ApiPublicPaymentProofRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/student-id': {
-      id: '/api/public/student-id'
-      path: '/api/public/student-id'
-      fullPath: '/api/public/student-id'
-      preLoaderRoute: typeof ApiPublicStudentIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/ticket-pdf': {
-      id: '/api/public/ticket-pdf'
-      path: '/api/public/ticket-pdf'
-      fullPath: '/api/public/ticket-pdf'
-      preLoaderRoute: typeof ApiPublicTicketPdfRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-  }
-}
-
-interface AuthenticatedRouteRouteChildren {
-  AuthenticatedScanRoute: typeof AuthenticatedScanRoute
-  AuthenticatedAdminEventsRoute: typeof AuthenticatedAdminEventsRoute
-  AuthenticatedAdminPagesRoute: typeof AuthenticatedAdminPagesRoute
-  AuthenticatedAdminPaymentsRoute: typeof AuthenticatedAdminPaymentsRoute
-  AuthenticatedAdminRegistrationsRoute: typeof AuthenticatedAdminRegistrationsRoute
-  AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
-  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
-}
-
-const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedScanRoute: AuthenticatedScanRoute,
-  AuthenticatedAdminEventsRoute: AuthenticatedAdminEventsRoute,
-  AuthenticatedAdminPagesRoute: AuthenticatedAdminPagesRoute,
-  AuthenticatedAdminPaymentsRoute: AuthenticatedAdminPaymentsRoute,
-  AuthenticatedAdminRegistrationsRoute: AuthenticatedAdminRegistrationsRoute,
-  AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
-  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
-}
-
-const AuthenticatedRouteRouteWithChildren =
-  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
-  AdminLoginRoute: AdminLoginRoute,
-  AuthRoute: AuthRoute,
   HelpRoute: HelpRoute,
   LookupRoute: LookupRoute,
   EventsSlugRoute: EventsSlugRoute,
@@ -444,13 +162,14 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicStudentIdRoute: ApiPublicStudentIdRoute,
   ApiPublicTicketPdfRoute: ApiPublicTicketPdfRoute,
 }
+
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
+import type { getRouter } from "./router.tsx"
+import type { startInstance } from "./start.ts"
+declare module "@tanstack/react-start" {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>

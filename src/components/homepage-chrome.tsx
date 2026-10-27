@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { FestMark } from "@/components/site-chrome";
 import type { FestSettings } from "@/lib/queries";
 import logoAsset from "@/assets/inara_logo.png.asset.json";
-import { OrganiserAccess, useLongPress } from "@/components/organiser-access";
 
 const sections = [
   ["Home", "home"], ["About the Fest", "about"], ["Core Committee", "core-committee"], ["Contact", "contact"],
@@ -13,13 +12,10 @@ const sections = [
 
 export function HomepageHeader({ settings }: { settings: FestSettings }) {
   const [open, setOpen] = useState(false);
-  const [access, setAccess] = useState(false);
-  const holdLogo = useLongPress(() => setAccess(true));
   return (
-    <>
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-3 px-5">
-        <Link to="/" aria-label="INARA homepage" className="select-none" {...holdLogo}><FestMark name="INARA 2026" logo={settings.logo_url || logoAsset.url} /></Link>
+        <Link to="/" aria-label="INARA homepage" className="select-none"><FestMark name="INARA 2026" logo={settings.logo_url || logoAsset.url} /></Link>
         <nav aria-label="Homepage navigation" className="hidden items-center gap-5 text-xs font-medium lg:flex">
           {sections.map(([label, id]) => <a key={id} href={`#${id}`} className="text-muted-foreground transition-colors hover:text-primary">{label}</a>)}
         </nav>
@@ -36,8 +32,6 @@ export function HomepageHeader({ settings }: { settings: FestSettings }) {
         </div>
       </nav>}
     </header>
-      <OrganiserAccess open={access} onClose={() => setAccess(false)} />
-    </>
   );
 }
 
