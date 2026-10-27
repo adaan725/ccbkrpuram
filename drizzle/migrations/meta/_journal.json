@@ -85,6 +85,13 @@
       "when": 1793086005178,
       "tag": "0011_add_homepage_qr_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1793090809461,
+      "tag": "0012_admin_page_content_and_event_removal",
+      "breakpoints": true
     }
   ]
 }
