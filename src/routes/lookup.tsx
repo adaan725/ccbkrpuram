@@ -1,3 +1,7 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { festQuery } from "@/lib/queries";
+import { pageText } from "@/lib/page-content";
+import { PageImage } from "@/components/page-image";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -9,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/lookup")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(festQuery),
   head: () => ({
     meta: [
       { title: "Find my registration — Cambridge@INARA" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
@@ -21,6 +26,8 @@ export const Route = createFileRoute("/lookup")({
 });
 
 function Lookup() {
+  const { data } = useSuspenseQuery(festQuery);
+  const content = data.settings.page_content;
   const nav = useNavigate();
   const lookup = useServerFn(lookupRegistration);
   const [f, setF] = useState({ ref: "", email: "", mobile: "" });
@@ -45,9 +52,10 @@ function Lookup() {
   return (
     <PublicLayout>
       <div className="mx-auto max-w-md px-4 py-16">
+        <PageImage content={content} page="lookup" />
         <SearchCheck className="h-10 w-10 text-coral" />
-        <h1 className="mt-4 text-3xl font-bold">Find my registration</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Enter all three details exactly as registered. For your privacy, all must match. A new private link is issued and older links stop working.</p>
+        <h1 className="mt-4 text-3xl font-bold">{pageText(content, "lookup", "title", "Find my registration")}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{pageText(content, "lookup", "intro", "Enter all three details exactly as registered. For your privacy, all must match. A new private link is issued and older links stop working.")}</p>
         <form onSubmit={go} className="mt-8 space-y-4 rounded-2xl border border-border bg-card p-6">
           <div className="space-y-1.5"><Label htmlFor="ref">Registration ID</Label><Input id="ref" placeholder="REG-XXXXXXXX" value={f.ref} onChange={(e) => setF({ ...f, ref: e.target.value.toUpperCase() })} /></div>
           <div className="space-y-1.5"><Label htmlFor="email">Email</Label><Input id="email" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
