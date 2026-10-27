@@ -92,6 +92,13 @@
       "when": 1793090809461,
       "tag": "0012_admin_page_content_and_event_removal",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1793090853961,
+      "tag": "0013_atomic_admin_page_content",
+      "breakpoints": true
     }
   ]
 }

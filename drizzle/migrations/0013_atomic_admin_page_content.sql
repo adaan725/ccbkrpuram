@@ -1,0 +1,3 @@
+CREATE OR REPLACE FUNCTION public.save_page_content(_page text, _fields jsonb) RETURNS void LANGUAGE sql SET search_path = public AS $$ UPDATE public.fest_settings SET page_content = jsonb_set(page_content, ARRAY[_page], _fields, true), updated_at = now() WHERE id = 1; $$;
+REVOKE ALL ON FUNCTION public.save_page_content(text,jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.save_page_content(text,jsonb) TO service_role;

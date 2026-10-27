@@ -35,6 +35,7 @@ export function StaffShell({ need, children }: { need: ("admin" | "volunteer")[]
           { to: "/admin/payments", label: "Payments" },
           { to: "/admin/registrations", label: "Registrations" },
           { to: "/admin/events", label: "Events" },
+          { to: "/admin/pages", label: "Pages" },
           { to: "/admin/settings", label: "Settings" },
         ]
       : []),

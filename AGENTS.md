@@ -10,6 +10,9 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Page text and images use a validated field registry and atomic per-page settings updates; layouts and security/payment rules are not editable content.
+- Event removal is reversible soft removal: hide from the public catalogue and block new registrations while preserving historical registrations, tickets and linked sheets.
+- Editorial images use admin-authorized uploads to private site-images storage and short-lived URLs on public reads.
 - Homepage-only navigation, footer and presentation stay isolated from PublicLayout and StaffShell; event cards and festQuery remain shared so the homepage cannot duplicate registration data or change protected workflows.
 - Student pages use PublicLayout; the admin entrance uses AdminLayout and protected management pages use StaffShell, sharing existing server functions and data to keep administration separate without duplicating registrations.
 - Student-facing chrome must never link to organiser routes: entry is a long-press on the homepage logo opening an in-page sign-in overlay, so students browsing the site are never handed the admin area; keep organiser sign-in reachable only through that gesture or a saved address.

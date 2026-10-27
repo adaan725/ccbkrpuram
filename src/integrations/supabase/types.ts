@@ -544,6 +544,10 @@ export type Database = {
         Args: { _admin: string; _reason: string; _submission_id: string }
         Returns: Json
       }
+      save_page_content: {
+        Args: { _fields: Json; _page: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "volunteer"
