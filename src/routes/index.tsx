@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowUpRight, CalendarDays, MapPin, Mail, Phone, Mic2, Gamepad2, Trophy, Sparkles, Users, Flag, Heart } from "lucide-react";
 import pageBg from "@/assets/inara-background.png.asset.json";
 import logoAsset from "@/assets/inara_logo.png.asset.json";
+import { pageText, pageFaqs } from "@/lib/page-content";
 import { festQuery } from "@/lib/queries";
 import { HomepageHeader, HomepageFooter } from "@/components/homepage-chrome";
 import { committeeQuery } from "@/lib/committee-query";
@@ -42,11 +43,12 @@ const faqs = [
 function Home() {
   const { data } = useSuspenseQuery(festQuery);
   const s = data.settings;
+  const text = (key: string, fallback: string) => pageText(s.page_content, "home", key, fallback);
   const { data: committee } = useSuspenseQuery(committeeQuery);
   const hasValue = (value: string | null | undefined) => Boolean(value?.trim() && !value.includes("["));
   return (
     <div className="inara-home">
-      <div className="inara-page-bg" aria-hidden="true"><img src={pageBg.url} alt="" width={1920} height={1080} loading="eager" className="h-full w-full object-cover" /></div>
+      <div className="inara-page-bg" aria-hidden="true"><img src={text("background", pageBg.url)} alt="" width={1920} height={1080} loading="eager" className="h-full w-full object-cover" /></div>
       <HomepageHeader settings={s} />
       <main>
         <section id="home" className="home-hero relative isolate overflow-hidden">
@@ -54,9 +56,9 @@ function Home() {
           <div className="mx-auto flex max-w-6xl flex-col justify-center px-5 py-14 lg:py-16">
             <p className="home-eyebrow text-primary">{s.college_name} presents</p>
             <img src={s.logo_url || logoAsset.url} alt="Official INARA 2026 logo" width={180} height={180} className="mt-5 h-24 w-24 object-contain sm:h-28 sm:w-28" />
-            <h1 className="mt-4 text-5xl font-extrabold sm:text-7xl lg:text-8xl">INARA <span className="text-primary">2026</span></h1>
-            <p className="mt-4 font-display text-lg font-bold text-starlight sm:text-xl">POWER TO CREATE</p>
-            <p className="mt-6 max-w-lg text-xl font-medium leading-relaxed sm:text-2xl">Celebrate Creativity.<br />Explore Technology.<br />Compete Beyond Boundaries.</p>
+            <h1 className="mt-4 text-5xl font-extrabold sm:text-7xl lg:text-8xl">{text("title", "INARA 2026")}</h1>
+            <p className="mt-4 font-display text-lg font-bold text-starlight sm:text-xl">{s.tagline}</p>
+            <p className="mt-6 max-w-lg text-xl font-medium leading-relaxed sm:text-2xl">{text("intro", "Celebrate Creativity. Explore Technology. Compete Beyond Boundaries.")}</p>
             <p className="mt-4 max-w-md text-sm leading-7 text-muted-foreground">The annual fest of {s.college_name}. A meeting of culture, ideas and competitive spirit — made for the talent in you.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild variant="hero" size="lg"><Link to="/events">Register Now <ArrowUpRight className="h-4 w-4" /></Link></Button>
@@ -71,10 +73,11 @@ function Home() {
 
         <section id="about" className="home-section border-b border-border">
           <div className="home-container grid gap-8 md:grid-cols-[1fr_1.2fr] md:gap-16">
-            <div><p className="home-eyebrow text-primary">01 / About the fest</p><h2 className="home-heading mt-4">More than a fest.<br /><span className="text-muted-foreground">A place to create.</span></h2></div>
+            <div><p className="home-eyebrow text-primary">01 / About the fest</p><h2 className="home-heading mt-4">{text("about_heading", "More than a fest. A place to create.")}</h2></div>
             <div>
-              <p className="text-base leading-8 text-muted-foreground">INARA 2026 is the annual flagship intercollegiate fest of {s.college_name}, KR Puram, Bengaluru. It serves as a dynamic platform for students to explore, express, and excel through a vibrant blend of academic, cultural, and sports events.</p>
-              <p className="mt-5 text-base leading-8 text-muted-foreground">INARA celebrates the spirit of innovation, creativity, and collaboration, providing students an avenue to showcase their talents, challenge their potential, and build lasting memories. With diverse competitions, performances, music concert and interactive sessions, INARA 2026 aims to ignite ideas, inspire excellence, and foster holistic growth among the youth community.</p>
+              <p className="whitespace-pre-line text-base leading-8 text-muted-foreground">{text("about", `INARA 2026 is the annual flagship intercollegiate fest of ${s.college_name}, KR Puram, Bengaluru. It serves as a dynamic platform for students to explore, express, and excel through a vibrant blend of academic, cultural, and sports events.
+
+INARA celebrates the spirit of innovation, creativity, and collaboration, providing students an avenue to showcase their talents, challenge their potential, and build lasting memories. With diverse competitions, performances, music concert and interactive sessions, INARA 2026 aims to ignite ideas, inspire excellence, and foster holistic growth among the youth community.`)}</p>
               <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium"><span className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" />Creativity & innovation</span><span className="flex items-center gap-2"><Users className="h-4 w-4 text-primary" />Teamwork & expression</span><span className="flex items-center gap-2"><Flag className="h-4 w-4 text-primary" />Sportsmanship</span></div>
             </div>
           </div>
@@ -83,7 +86,7 @@ function Home() {
         <section id="core-committee" className="home-section border-y border-border bg-muted/35">
           <div className="home-container">
             <p className="home-eyebrow text-primary">02 / The people behind INARA</p>
-            <h2 className="home-heading mt-4">Core committee</h2>
+            <h2 className="home-heading mt-4">{text("committee_heading", "Core committee")}</h2>
             <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {committee.map((member) => <article key={member.id} className="min-w-0 overflow-hidden rounded-lg border border-border bg-card">
                 <CommitteePhoto url={member.photo_url} name={member.name} />
@@ -100,13 +103,13 @@ function Home() {
 
         <section className="home-section">
           <div className="home-container grid gap-9 md:grid-cols-[1fr_1.2fr] md:gap-16">
-            <div><p className="home-eyebrow text-primary">04 / Make it yours</p><h2 className="home-heading mt-4">Bring your talent.<br />Leave with memories.</h2></div>
-            <div className="divide-y divide-border">{[{ icon: Mic2, text: "Showcase your talent" }, { icon: Trophy, text: "Compete with other students" }, { icon: Gamepad2, text: "Explore cultural and technical activities" }, { icon: Users, text: "Collaborate with your team" }, { icon: Heart, text: "Celebrate creativity and campus life" }].map((item) => <div key={item.text} className="flex items-center gap-4 py-4 first:pt-0"><item.icon className="h-5 w-5 shrink-0 text-primary" /><p className="text-sm font-medium">{item.text}</p></div>)}</div>
+            <div><p className="home-eyebrow text-primary">04 / Make it yours</p><h2 className="home-heading mt-4">{text("features_heading", "Bring your talent. Leave with memories.")}</h2></div>
+            <div className="divide-y divide-border">{[{ icon: Mic2, text: "Showcase your talent" }, { icon: Trophy, text: "Compete with other students" }, { icon: Gamepad2, text: "Explore cultural and technical activities" }, { icon: Users, text: "Collaborate with your team" }, { icon: Heart, text: "Celebrate creativity and campus life" }].map((item) => <div key={item.text} className="flex items-center gap-4 py-4 first:pt-0"><item.icon className="h-5 w-5 shrink-0 text-primary" /><p className="text-sm font-medium">{text("features", "").split("\n").filter(Boolean)[[{ icon: Mic2, text: "Showcase your talent" }, { icon: Trophy, text: "Compete with other students" }, { icon: Gamepad2, text: "Explore cultural and technical activities" }, { icon: Users, text: "Collaborate with your team" }, { icon: Heart, text: "Celebrate creativity and campus life" }].findIndex((v) => v.text === item.text)] || item.text}</p></div>)}</div>
           </div>
         </section>
 
         <section id="contact" className="home-section border-y border-border bg-muted/35">
-          <div className="home-container"><p className="home-eyebrow text-primary">05 / Save the dates</p><h2 className="home-heading mt-4">Meet us at INARA.</h2>
+          <div className="home-container"><p className="home-eyebrow text-primary">05 / Save the dates</p><h2 className="home-heading mt-4">{text("contact_heading", "Meet us at INARA.")}</h2>
             <dl className="mt-9 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {[{ icon: CalendarDays, label: "Fest dates", value: s.event_dates }, { icon: MapPin, label: "College", value: s.college_name }, { icon: MapPin, label: "Venue", value: hasValue(s.venue) ? s.venue : "[Venue to be announced]" }, { icon: Mail, label: "Organiser email", value: hasValue(s.contact_email) ? s.contact_email : "[Contact email to be announced]" }, { icon: Phone, label: "Contact phone", value: hasValue(s.contact_phone) ? s.contact_phone : "[Contact number to be announced]" }].map((info) => <div key={info.label} className="min-w-0"><dt className="flex items-center gap-2 text-xs text-muted-foreground"><info.icon className="h-4 w-4 text-primary" />{info.label}</dt><dd className="mt-3 break-words text-sm font-semibold">{info.value}</dd></div>)}
             </dl>
@@ -114,13 +117,13 @@ function Home() {
         </section>
 
         <section id="faq" className="home-section">
-          <div className="home-container grid gap-8 md:grid-cols-[1fr_1.2fr] md:gap-16"><div><p className="home-eyebrow text-primary">06 / Good to know</p><h2 className="home-heading mt-4">A few answers.<br />Before you begin.</h2><Button asChild variant="link" className="mt-5 px-0"><Link to="/help">Rules & help <ArrowUpRight className="h-4 w-4" /></Link></Button></div>
-            <Accordion type="single" collapsible>{faqs.map(([question, answer], i) => <AccordionItem value={`faq-${i}`} key={question}><AccordionTrigger className="gap-5 py-5 focus-visible:outline-2 focus-visible:outline-ring">{question}</AccordionTrigger><AccordionContent className="pr-6 leading-7 text-muted-foreground">{answer}</AccordionContent></AccordionItem>)}</Accordion>
+          <div className="home-container grid gap-8 md:grid-cols-[1fr_1.2fr] md:gap-16"><div><p className="home-eyebrow text-primary">06 / Good to know</p><h2 className="home-heading mt-4">{text("faq_heading", "A few answers. Before you begin.")}</h2><Button asChild variant="link" className="mt-5 px-0"><Link to="/help">Rules & help <ArrowUpRight className="h-4 w-4" /></Link></Button></div>
+            <Accordion type="single" collapsible>{pageFaqs(s.page_content, "home", faqs).map(([question, answer], i) => <AccordionItem value={`faq-${i}`} key={question}><AccordionTrigger className="gap-5 py-5 focus-visible:outline-2 focus-visible:outline-ring">{question}</AccordionTrigger><AccordionContent className="pr-6 leading-7 text-muted-foreground">{answer}</AccordionContent></AccordionItem>)}</Accordion>
           </div>
         </section>
 
         <section className="home-final border-t border-border">
-          <div className="home-container py-16 text-center sm:py-20"><p className="home-eyebrow text-primary">Your moment starts here</p><h2 className="mx-auto mt-5 max-w-3xl text-3xl font-extrabold leading-tight sm:text-5xl">READY TO BE PART OF<br />INARA 2026?</h2><p className="mx-auto mt-5 max-w-lg text-sm leading-7 text-muted-foreground">Bring your talent, team up with your friends, and be part of the celebration.</p><Button asChild variant="hero" size="lg" className="mt-7"><Link to="/events">REGISTER NOW <ArrowUpRight className="h-4 w-4" /></Link></Button></div>
+          <div className="home-container py-16 text-center sm:py-20"><p className="home-eyebrow text-primary">Your moment starts here</p><h2 className="mx-auto mt-5 max-w-3xl text-3xl font-extrabold leading-tight sm:text-5xl">{text("closing_heading", "READY TO BE PART OF INARA 2026?")}</h2><p className="mx-auto mt-5 max-w-lg text-sm leading-7 text-muted-foreground">{text("closing", "Bring your talent, team up with your friends, and be part of the celebration.")}</p><Button asChild variant="hero" size="lg" className="mt-7"><Link to="/events">REGISTER NOW <ArrowUpRight className="h-4 w-4" /></Link></Button></div>
         </section>
 
         {s.home_qr_url && (
