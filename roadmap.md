@@ -26,3 +26,5 @@
 
 - [x] Hide the organiser area from students: long-press the homepage INARA logo opens an in-page Admin/Staff sign-in with a "Back to home" button; the organiser hub page was removed, student header and footer gained a Home button, and sign-in logic was unified in one shared form; 55 tests pass and the browser check confirmed no organiser links, the overlay opening and closing, and the Home button on event pages.
 - [ ] Live event-day control room dashboard (user's chosen direction) — real-time check-in counters, capacity bars and a pending-payment queue on /admin; not started.
+
+- [ ] Add admin text/image page editing and safe event add/remove controls.
