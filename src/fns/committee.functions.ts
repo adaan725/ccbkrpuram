@@ -6,23 +6,36 @@ import { assertCommitteeAdmin, committeeMemberSchema, committeePhotoType } from 
 import type { Database } from "@/integrations/supabase/types";
 
 export const getCommittee = createServerFn({ method: "GET" }).handler(async () => {
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-  const url = process.env["SUPABASE_URL"];
-  if (!key || !url) throw new Error("Committee temporarily unavailable");
-  const client = createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: (input, init) => {
-    const headers = new Headers(init?.headers);
-    if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) headers.delete("Authorization");
-    headers.set("apikey", key);
-    return fetch(input, { ...init, headers });
-  } } });
-  const { data, error } = await client.from("core_committee").select("id,name,designation,contact,photo_url,sort_order").order("sort_order").order("id");
-  if (error) throw new Error("Could not load core committee");
-  return Promise.all((data ?? []).map(async (member) => {
-    if (!member.photo_url.startsWith(`${member.id}/`)) return { ...member, photo_url: "" };
+  try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const signed = await supabaseAdmin.storage.from("committee-photos").createSignedUrl(member.photo_url, 3600);
-    return { ...member, photo_url: signed.data?.signedUrl ?? "" };
-  }));
+    const { data, error } = await supabaseAdmin
+      .from("core_committee")
+      .select("id,name,designation,contact,photo_url,sort_order")
+      .order("sort_order")
+      .order("id");
+    if (error || !data) {
+      console.warn("Could not load core committee from DB:", error);
+      return [];
+    }
+    return Promise.all(
+      data.map(async (member) => {
+        if (!member.photo_url || !member.photo_url.startsWith(`${member.id}/`)) {
+          return { ...member, photo_url: "" };
+        }
+        try {
+          const signed = await supabaseAdmin.storage
+            .from("committee-photos")
+            .createSignedUrl(member.photo_url, 3600);
+          return { ...member, photo_url: signed.data?.signedUrl ?? "" };
+        } catch {
+          return { ...member, photo_url: "" };
+        }
+      })
+    );
+  } catch (err) {
+    console.warn("Error in getCommittee:", err);
+    return [];
+  }
 });
 
 export const saveCommitteeMember = createServerFn({ method: "POST" })
