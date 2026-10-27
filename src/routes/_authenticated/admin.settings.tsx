@@ -28,6 +28,7 @@ const FIELDS = [
   ["fest_name", "Fest name"], ["tagline", "Theme / tagline"], ["college_name", "Host college"], ["logo_url", "Logo image URL"],
   ["event_dates", "Event dates"], ["venue", "Venue"], ["upi_id", "Official UPI ID"], ["upi_payee_name", "UPI payee name"],
   ["payment_qr_url", "Payment QR image URL (optional — otherwise auto-generated from UPI ID)"],
+  ["home_qr_url", "Homepage QR image URL (optional — shown above the footer)"], ["home_qr_caption", "Homepage QR caption (optional)"],
   ["contact_email", "Contact email"], ["contact_phone", "Contact phone"], ["organizer", "Organising committee"],
 ] as const;
 
@@ -63,7 +64,7 @@ function SettingsForm() {
       <p className="text-sm text-muted-foreground">Placeholders in [brackets] must be replaced with official details before going live.</p>
       <div className="grid gap-3 sm:grid-cols-2">
         {FIELDS.map(([k, l]) => (
-          <div key={k} className={`space-y-1 ${k === "payment_qr_url" ? "sm:col-span-2" : ""}`}><Label className="text-xs">{l}</Label><Input value={f[k] ?? ""} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></div>
+          <div key={k} className={`space-y-1 ${k === "payment_qr_url" || k === "home_qr_url" ? "sm:col-span-2" : ""}`}><Label className="text-xs">{l}</Label><Input value={f[k] ?? ""} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></div>
         ))}
       </div>
       <label className="flex items-start gap-3 rounded-xl border border-border p-3 text-sm">

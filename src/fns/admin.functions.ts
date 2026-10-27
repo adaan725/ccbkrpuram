@@ -340,6 +340,8 @@ const settingsSchema = z.object({
   upi_id: z.string().trim().max(100),
   upi_payee_name: z.string().trim().max(100),
   payment_qr_url: z.string().trim().max(500).refine((v) => v === "" || /^(https?:\/\/|\/)/.test(v), "Must be a web link or site path").nullable().or(z.literal("").transform(() => null)),
+  home_qr_url: z.string().trim().max(500).refine((v) => v === "" || /^(https?:\/\/|\/)/.test(v), "Must be a web link or site path").nullable().or(z.literal("").transform(() => null)),
+  home_qr_caption: z.string().trim().max(200),
   contact_email: z.string().trim().max(200),
   contact_phone: z.string().trim().max(100),
   organizer: z.string().trim().max(200),
