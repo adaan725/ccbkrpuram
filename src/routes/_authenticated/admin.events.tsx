@@ -73,7 +73,7 @@ function EditDialog({ ev, onClose }: { ev?: FestEvent; onClose: () => void }) {
   const save = useServerFn(updateEvent);
   const add = useServerFn(createEvent);
   const qc = useQueryClient();
-  const [f, setF] = useState(ev ?? { id: "", slug: "", name: "", category: "CULTURAL" as FestEvent["category"], description: "", instructions: "", min_participants: 1, max_participants: 1, fee_amount: 0, fee_unit: "PER_PERSON" as const, registration_open: true, requires_gender: false, needs_confirmation: false, multi_day: false, capacity: null as number | null, coordinator_name: "", coordinator_contact: "", rules: "", image_url: "" });
+  const [f, setF] = useState(ev ?? { id: "", slug: "", name: "", category: "CULTURAL" as FestEvent["category"], description: "", instructions: "", min_participants: 1, max_participants: 1, fee_amount: 0, fee_unit: "PER_PERSON" as "PER_PERSON" | "PER_TEAM", registration_open: true, requires_gender: false, needs_confirmation: false, multi_day: false, capacity: null as number | null, coordinator_name: "", coordinator_contact: "", rules: "", image_url: "" });
   const [busy, setBusy] = useState(false);
   async function go() {
     setBusy(true);
