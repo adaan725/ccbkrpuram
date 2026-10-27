@@ -122,6 +122,18 @@ function Home() {
         <section className="home-final border-t border-border">
           <div className="home-container py-16 text-center sm:py-20"><p className="home-eyebrow text-primary">Your moment starts here</p><h2 className="mx-auto mt-5 max-w-3xl text-3xl font-extrabold leading-tight sm:text-5xl">READY TO BE PART OF<br />INARA 2026?</h2><p className="mx-auto mt-5 max-w-lg text-sm leading-7 text-muted-foreground">Bring your talent, team up with your friends, and be part of the celebration.</p><Button asChild variant="hero" size="lg" className="mt-7"><Link to="/events">REGISTER NOW <ArrowUpRight className="h-4 w-4" /></Link></Button></div>
         </section>
+
+        {s.home_qr_url && (
+          <section className="home-section border-t border-border bg-muted/35">
+            <div className="home-container flex flex-col items-center gap-8 text-center sm:flex-row sm:gap-10 sm:text-left">
+              <img src={s.home_qr_url} alt="INARA 2026 QR code" width={160} height={160} loading="lazy" className="h-40 w-40 shrink-0 rounded-xl border border-border bg-background object-contain p-2" />
+              <div>
+                <p className="home-eyebrow text-primary">Scan the code</p>
+                <h2 className="home-heading mt-2 text-3xl sm:text-4xl">{hasValue(s.home_qr_caption) ? s.home_qr_caption : "Scan to stay connected with INARA"}</h2>
+              </div>
+            </div>
+          </section>
+        )}
       </main>
       <HomepageFooter settings={s} />
     </div>
