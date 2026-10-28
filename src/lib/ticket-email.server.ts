@@ -3,8 +3,132 @@ import { randomHex, sha256Hex } from "@/lib/server-utils";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const RESEND_API_KEY = process.env.RESEND_API_KEY || "re_X3dW7WYz_9fbWgtQu6gEW4i2t1T1eRgTS";
+export const BREVO_API_KEY = process.env.BREVO_API_KEY || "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";
 export const SENDER_EMAIL = process.env.SENDER_EMAIL || "Cambridge@INARA 2026 <vineethbpawar@gigtic.in>";
 export const REPLY_TO_EMAIL = "vineethbpawar@gigtic.in";
+
+async function dispatchEmailViaResend({
+  to,
+  subject,
+  html,
+  attachments,
+}: {
+  to: string;
+  subject: string;
+  html: string;
+  attachments?: Array<{ filename: string; content: string }>;
+}): Promise<{ ok: boolean; id?: string; error?: string; isLimitReached?: boolean }> {
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: SENDER_EMAIL,
+        to: [to],
+        reply_to: REPLY_TO_EMAIL,
+        subject,
+        html,
+        attachments: attachments ?? [],
+      }),
+    });
+    const body = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
+    if (!res.ok) {
+      const msg = body.message || "Resend error";
+      const isLimit = res.status === 429 || msg.toLowerCase().includes("daily") || msg.toLowerCase().includes("limit") || msg.toLowerCase().includes("quota");
+      return { ok: false, error: msg, isLimitReached: isLimit };
+    }
+    return { ok: true, id: body.id };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Resend network error" };
+  }
+}
+
+async function dispatchEmailViaBrevo({
+  to,
+  name,
+  subject,
+  html,
+  attachments,
+}: {
+  to: string;
+  name: string;
+  subject: string;
+  html: string;
+  attachments?: Array<{ filename: string; content: string }>;
+}): Promise<{ ok: boolean; id?: string; error?: string; isLimitReached?: boolean }> {
+  try {
+    const payload: Record<string, any> = {
+      sender: { name: "Cambridge@INARA 2026", email: "vineethbpawar@gigtic.in" },
+      to: [{ email: to, name: name || "Participant" }],
+      replyTo: { email: REPLY_TO_EMAIL, name: "Cambridge@INARA 2026" },
+      subject,
+      htmlContent: html,
+    };
+    if (attachments && attachments.length > 0) {
+      payload.attachment = attachments.map((a) => ({
+        name: a.filename,
+        content: a.content,
+      }));
+    }
+    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "api-key": BREVO_API_KEY,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+    const body = (await res.json().catch(() => ({}))) as { messageId?: string; message?: string };
+    if (!res.ok) {
+      const msg = body.message || "Brevo error";
+      const isLimit = res.status === 429 || res.status === 402 || msg.toLowerCase().includes("limit") || msg.toLowerCase().includes("credit") || msg.toLowerCase().includes("quota");
+      return { ok: false, error: msg, isLimitReached: isLimit };
+    }
+    return { ok: true, id: body.messageId };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Brevo network error" };
+  }
+}
+
+async function dispatchEmailWithFailover({
+  to,
+  name,
+  subject,
+  html,
+  attachments,
+}: {
+  to: string;
+  name: string;
+  subject: string;
+  html: string;
+  attachments?: Array<{ filename: string; content: string }>;
+}): Promise<{ ok: boolean; id?: string; provider: "resend" | "brevo"; error?: string; isLimitReached?: boolean }> {
+  // 1. Try Resend (Primary, 100 emails/day)
+  const resendResult = await dispatchEmailViaResend({ to, subject, html, attachments });
+  if (resendResult.ok) {
+    return { ok: true, id: resendResult.id, provider: "resend" };
+  }
+
+  console.warn("Primary provider (Resend) failed (" + resendResult.error + "). Seamlessly failing over to Brevo...");
+
+  // 2. Failover to Brevo (Secondary, 300 emails/day)
+  const brevoResult = await dispatchEmailViaBrevo({ to, name, subject, html, attachments });
+  if (brevoResult.ok) {
+    return { ok: true, id: brevoResult.id, provider: "brevo" };
+  }
+
+  console.warn("Secondary provider (Brevo) failed (" + brevoResult.error + ").");
+
+  return {
+    ok: false,
+    provider: "resend",
+    error: brevoResult.error || resendResult.error || "All email providers exhausted",
+    isLimitReached: Boolean(resendResult.isLimitReached && brevoResult.isLimitReached),
+  };
+}
 
 export async function sendTicketEmail({
   registrationId,
@@ -208,32 +332,22 @@ export async function sendTicketEmail({
 </html>
     `.trim();
 
-    // 10. Send via Resend REST API
-    const resendResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: SENDER_EMAIL,
-        to: [reg.email],
-        reply_to: REPLY_TO_EMAIL,
-        subject: `🎟️ Ticket Confirmed: ${eventName} — ${festName}`,
-        html,
-        attachments: [
-          {
-            filename: `INARA-ticket-${ticket.ticket_code}.pdf`,
-            content: base64Pdf,
-          },
-        ],
-      }),
+    // 10. Send via Resend (Primary) with automated failover to Brevo (Secondary)
+    const sendResult = await dispatchEmailWithFailover({
+      to: reg.email,
+      name: reg.leader_name,
+      subject: `🎟️ Ticket Confirmed: ${eventName} — ${festName}`,
+      html,
+      attachments: [
+        {
+          filename: `INARA-ticket-${ticket.ticket_code}.pdf`,
+          content: base64Pdf,
+        },
+      ],
     });
 
-    const resendBody = (await resendResponse.json().catch(() => ({}))) as { id?: string; message?: string };
-
-    if (!resendResponse.ok) {
-      console.error("Resend API error:", resendBody);
+    if (!sendResult.ok) {
+      console.error("All email providers failed:", sendResult.error);
       if (!isRetry) {
         // Enqueue email for automatic next-day delivery
         const { data: existing } = await sb
@@ -256,15 +370,14 @@ export async function sendTicketEmail({
               email: reg.email,
               event: eventName,
               status: "PENDING",
-              http_status: resendResponse.status,
-              error: resendBody.message ?? "Daily quota limit reached",
+              error: sendResult.error ?? "Daily quota limit reached on all providers",
               attempts: 1,
               queued_at: new Date().toISOString(),
             },
           });
         }
       }
-      return { ok: false, error: resendBody.message ?? "Email delivery delayed (queued for next-day retry)" };
+      return { ok: false, error: sendResult.error ?? "Email delivery delayed (queued for next-day retry)" };
     }
 
     // Mark any existing queued entry as DELIVERED
@@ -284,7 +397,8 @@ export async function sendTicketEmail({
               ...qDetails,
               status: "DELIVERED",
               delivered_at: new Date().toISOString(),
-              resend_id: resendBody.id,
+              message_id: sendResult.id,
+              provider: sendResult.provider,
             },
           })
           .eq("id", qItem.id);
@@ -300,12 +414,13 @@ export async function sendTicketEmail({
       details: {
         registration_id: reg.id,
         email: reg.email,
-        resend_id: resendBody.id,
+        message_id: sendResult.id,
+        provider: sendResult.provider,
         event: eventName,
       },
     });
 
-    return { ok: true, id: resendBody.id };
+    return { ok: true, id: sendResult.id };
   } catch (err) {
     console.error("sendTicketEmail error:", err);
     return { ok: false, error: err instanceof Error ? err.message : "Failed to send email" };
@@ -451,26 +566,16 @@ export async function sendPaymentRejectionEmail({
 </html>
     `.trim();
 
-    // 5. Send via Resend
-    const resendResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: SENDER_EMAIL,
-        to: [reg.email],
-        reply_to: REPLY_TO_EMAIL,
-        subject: `⚠️ Action Required: Payment Update for ${eventName} — ${festName}`,
-        html,
-      }),
+    // 5. Send via Resend (Primary) with automated failover to Brevo (Secondary)
+    const sendResult = await dispatchEmailWithFailover({
+      to: reg.email,
+      name: reg.leader_name,
+      subject: `⚠️ Action Required: Payment Update for ${eventName} — ${festName}`,
+      html,
     });
 
-    const resendBody = (await resendResponse.json().catch(() => ({}))) as { id?: string; message?: string };
-
-    if (!resendResponse.ok) {
-      console.error("Resend API rejection email error:", resendBody);
+    if (!sendResult.ok) {
+      console.error("All email providers failed for rejection notice:", sendResult.error);
       if (!isRetry) {
         const { data: existing } = await sb
           .from("audit_logs")
@@ -494,15 +599,14 @@ export async function sendPaymentRejectionEmail({
               email: reg.email,
               event: eventName,
               status: "PENDING",
-              http_status: resendResponse.status,
-              error: resendBody.message ?? "Daily quota limit reached",
+              error: sendResult.error ?? "Daily quota limit reached on all providers",
               attempts: 1,
               queued_at: new Date().toISOString(),
             },
           });
         }
       }
-      return { ok: false, error: resendBody.message ?? "Email delivery delayed (queued for next-day retry)" };
+      return { ok: false, error: sendResult.error ?? "Email delivery delayed (queued for next-day retry)" };
     }
 
     // Mark any existing queued entry as DELIVERED
@@ -522,7 +626,8 @@ export async function sendPaymentRejectionEmail({
               ...qDetails,
               status: "DELIVERED",
               delivered_at: new Date().toISOString(),
-              resend_id: resendBody.id,
+              message_id: sendResult.id,
+              provider: sendResult.provider,
             },
           })
           .eq("id", qItem.id);
@@ -537,13 +642,14 @@ export async function sendPaymentRejectionEmail({
       entity_id: reg.id,
       details: {
         email: reg.email,
-        resend_id: resendBody.id,
+        message_id: sendResult.id,
+        provider: sendResult.provider,
         reason,
         kind,
       },
     });
 
-    return { ok: true, id: resendBody.id };
+    return { ok: true, id: sendResult.id };
   } catch (err) {
     console.error("sendPaymentRejectionEmail error:", err);
     return { ok: false, error: err instanceof Error ? err.message : "Failed to send email" };
@@ -628,7 +734,7 @@ export async function processQueuedEmails(sb: SupabaseClient): Promise<{
               ...details,
               status: "DELIVERED",
               delivered_at: new Date().toISOString(),
-              resend_id: res.id,
+              message_id: res.id,
             },
           })
           .eq("id", log.id);
