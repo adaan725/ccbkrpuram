@@ -264,3 +264,184 @@ export async function sendTicketEmail({
     return { ok: false, error: err instanceof Error ? err.message : "Failed to send email" };
   }
 }
+
+export async function sendPaymentRejectionEmail({
+  registrationId,
+  reason,
+  kind = "REJECT",
+  sb,
+  origin = "https://ccbkrpuram.in",
+}: {
+  registrationId: string;
+  reason: string;
+  kind?: "REJECT" | "CORRECTION";
+  sb: SupabaseClient;
+  origin?: string;
+}): Promise<{ ok: boolean; id?: string; error?: string }> {
+  try {
+    // 1. Fetch registration
+    const { data: reg, error: regErr } = await sb
+      .from("registrations")
+      .select("id, ref, leader_name, email, mobile, amount, events(id, name)")
+      .eq("id", registrationId)
+      .maybeSingle();
+
+    if (regErr || !reg || !reg.email) {
+      return { ok: false, error: "Registration or student email not found" };
+    }
+
+    // 2. Fetch fest settings
+    const { data: settings } = await sb
+      .from("fest_settings")
+      .select("fest_name, upi_id, upi_payee_name, college_name")
+      .eq("id", 1)
+      .single();
+
+    // 3. Generate a fresh access token for direct resubmission
+    const token = randomHex(32);
+    await sb
+      .from("registrations")
+      .update({ access_token_hash: await sha256Hex(token) })
+      .eq("id", reg.id);
+
+    const uploadUrl = `${origin}/r/${token}`;
+    const lookupUrl = `${origin}/lookup`;
+    const ev = Array.isArray(reg.events) ? reg.events[0] : reg.events;
+    const eventName = ev?.name ?? "your event";
+    const festName = settings?.fest_name ?? "Cambridge@INARA 2026";
+    const collegeName = settings?.college_name ?? "Cambridge Institute of Technology";
+    const isCorrection = kind === "CORRECTION";
+
+    const title = isCorrection ? "Correction Needed for Your Payment" : "Payment Verification Update";
+    const badgeColor = isCorrection ? "#f59e0b" : "#ef4444";
+    const badgeText = isCorrection ? "⚠️ Correction Requested" : "❌ Payment Not Confirmed";
+
+    // 4. HTML Email template
+    const html = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${title} — ${festName}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #08071a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #f3f4f6;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #08071a; padding: 30px 15px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" style="max-width: 600px; background-color: #11102b; border: 1px solid #272556; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+          <!-- Header -->
+          <tr>
+            <td style="background: linear-gradient(135deg, #1e1b4b, #312e81); padding: 30px 25px; text-align: center;">
+              <h1 style="margin: 0; color: #ffffff; font-size: 24px; font-weight: 800;">${festName}</h1>
+              <p style="margin: 4px 0 0 0; color: #c7d2fe; font-size: 12px;">${collegeName}</p>
+            </td>
+          </tr>
+
+          <!-- Main Content -->
+          <tr>
+            <td style="padding: 30px 25px;">
+              <div style="background-color: rgba(${isCorrection ? "245, 158, 11" : "239, 68, 68"}, 0.1); border: 1px solid ${badgeColor}; border-radius: 10px; padding: 12px 18px; margin-bottom: 24px; text-align: center;">
+                <span style="color: ${badgeColor}; font-weight: bold; font-size: 15px;">${badgeText}</span>
+              </div>
+
+              <h2 style="margin: 0 0 12px 0; color: #ffffff; font-size: 19px;">Hey ${reg.leader_name}! 👋</h2>
+              <p style="margin: 0 0 20px 0; color: #9ca3af; font-size: 14px; line-height: 1.6;">
+                Our fest coordinators reviewed your payment submission for <strong>${eventName}</strong> (Ref: <code style="color: #fb7185;">${reg.ref}</code>), but were unable to verify it.
+              </p>
+
+              <!-- Reason Box -->
+              <div style="background-color: #18163b; border-left: 4px solid ${badgeColor}; border-radius: 8px; padding: 16px; margin-bottom: 24px;">
+                <p style="margin: 0; color: #e5e7eb; font-size: 13px; font-weight: 600;">Coordinator's Note:</p>
+                <p style="margin: 6px 0 0 0; color: #fca5a5; font-size: 14px; line-height: 1.5; font-family: sans-serif;">
+                  "${reason}"
+                </p>
+              </div>
+
+              <!-- Action instructions -->
+              <p style="margin: 0 0 20px 0; color: #d1d5db; font-size: 14px; line-height: 1.6;">
+                Don't worry! Your registration slot is saved. Please check your payment details and upload a clear screenshot of your UPI receipt with the 12-digit UTR/reference number clearly visible.
+              </p>
+
+              <!-- Big Button -->
+              <div style="text-align: center; margin: 30px 0;">
+                <a href="${uploadUrl}" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 10px; font-weight: bold; font-size: 15px; display: inline-block; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);">
+                  📤 Click Here to Resubmit Payment Screenshot
+                </a>
+                <p style="margin: 10px 0 0 0; color: #6b7280; font-size: 12px;">Direct link: <a href="${uploadUrl}" style="color: #818cf8; text-decoration: underline;">${uploadUrl}</a></p>
+              </div>
+
+              <!-- Official UPI Details Reminder -->
+              ${settings?.upi_id ? `
+              <div style="background-color: #131131; border: 1px solid #272556; border-radius: 10px; padding: 14px 16px; margin-bottom: 24px; font-size: 13px;">
+                <p style="margin: 0 0 6px 0; color: #9ca3af; font-size: 12px; text-transform: uppercase;">Official Fest Payment Details:</p>
+                <p style="margin: 0; color: #ffffff;"><strong>UPI ID:</strong> <code style="color: #38bdf8;">${settings.upi_id}</code></p>
+                ${settings.upi_payee_name ? `<p style="margin: 4px 0 0 0; color: #9ca3af;"><strong>Payee:</strong> ${settings.upi_payee_name}</p>` : ""}
+                <p style="margin: 4px 0 0 0; color: #10b981;"><strong>Expected Fee:</strong> ₹${reg.amount}</p>
+              </div>` : ""}
+
+              <!-- Footer note -->
+              <div style="border-top: 1px solid #272556; padding-top: 18px; font-size: 12px; color: #9ca3af; line-height: 1.6;">
+                You can also find your registration anytime at <a href="${lookupUrl}" style="color: #818cf8; text-decoration: underline;">${lookupUrl}</a> by entering your mobile (${reg.mobile}) or reference code (${reg.ref}).
+              </div>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background-color: #0b0a1d; padding: 18px; text-align: center; border-top: 1px solid #1f1d42; font-size: 11px; color: #6b7280;">
+              <p style="margin: 0;">${festName} · ${collegeName}</p>
+              <p style="margin: 4px 0 0 0;">Questions? Reply directly to this email.</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+    `.trim();
+
+    // 5. Send via Resend
+    const resendResponse = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: SENDER_EMAIL,
+        to: [reg.email],
+        reply_to: REPLY_TO_EMAIL,
+        subject: `⚠️ Action Required: Payment Update for ${eventName} — ${festName}`,
+        html,
+      }),
+    });
+
+    const resendBody = (await resendResponse.json().catch(() => ({}))) as { id?: string; message?: string };
+
+    if (!resendResponse.ok) {
+      console.error("Resend API rejection email error:", resendBody);
+      return { ok: false, error: resendBody.message ?? "Email delivery failed" };
+    }
+
+    // 6. Audit log
+    await sb.from("audit_logs").insert({
+      actor: "system",
+      action: "PAYMENT_REJECTION_EMAIL_SENT",
+      entity: "registration",
+      entity_id: reg.id,
+      details: {
+        email: reg.email,
+        resend_id: resendBody.id,
+        reason,
+        kind,
+      },
+    });
+
+    return { ok: true, id: resendBody.id };
+  } catch (err) {
+    console.error("sendPaymentRejectionEmail error:", err);
+    return { ok: false, error: err instanceof Error ? err.message : "Failed to send email" };
+  }
+}
