@@ -575,3 +575,25 @@ export const backfillEventSheet = createServerFn({ method: "POST" })
     await sb.from("audit_logs").insert({ actor: context.userId, action: "SHEET_BACKFILLED", entity: "event", entity_id: ev.id, details: { added } });
     return { added };
   });
+
+export const getQueuedEmailStatus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin", "volunteer"]);
+    const { getQueuedEmailsCount, processQueuedEmails } = await import("@/lib/ticket-email.server");
+    const count = await getQueuedEmailsCount(sb);
+    if (count > 0) {
+      await processQueuedEmails(sb).catch(() => null);
+    }
+    const finalCount = await getQueuedEmailsCount(sb);
+    return { count: finalCount };
+  });
+
+export const retryQueuedEmails = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin", "volunteer"]);
+    const { processQueuedEmails } = await import("@/lib/ticket-email.server");
+    const result = await processQueuedEmails(sb);
+    return result;
+  });

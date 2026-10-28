@@ -10,10 +10,12 @@ export async function sendTicketEmail({
   registrationId,
   sb,
   origin = "https://ccbkrpuram.in",
+  isRetry = false,
 }: {
   registrationId: string;
   sb: SupabaseClient;
   origin?: string;
+  isRetry?: boolean;
 }): Promise<{ ok: boolean; id?: string; error?: string }> {
   try {
     // 1. Fetch registration details
@@ -232,7 +234,61 @@ export async function sendTicketEmail({
 
     if (!resendResponse.ok) {
       console.error("Resend API error:", resendBody);
-      return { ok: false, error: resendBody.message ?? "Email delivery failed" };
+      if (!isRetry) {
+        // Enqueue email for automatic next-day delivery
+        const { data: existing } = await sb
+          .from("audit_logs")
+          .select("id, details")
+          .eq("action", "EMAIL_QUEUED")
+          .eq("entity_id", reg.id)
+          .limit(1);
+
+        const alreadyPending = existing?.some((l) => (l.details as Record<string, any>)?.status === "PENDING");
+        if (!alreadyPending) {
+          await sb.from("audit_logs").insert({
+            actor: "system",
+            action: "EMAIL_QUEUED",
+            entity: "registration",
+            entity_id: reg.id,
+            details: {
+              type: "TICKET",
+              registration_id: reg.id,
+              email: reg.email,
+              event: eventName,
+              status: "PENDING",
+              http_status: resendResponse.status,
+              error: resendBody.message ?? "Daily quota limit reached",
+              attempts: 1,
+              queued_at: new Date().toISOString(),
+            },
+          });
+        }
+      }
+      return { ok: false, error: resendBody.message ?? "Email delivery delayed (queued for next-day retry)" };
+    }
+
+    // Mark any existing queued entry as DELIVERED
+    const { data: existingQueue } = await sb
+      .from("audit_logs")
+      .select("id, details")
+      .eq("action", "EMAIL_QUEUED")
+      .eq("entity_id", reg.id);
+
+    for (const qItem of existingQueue ?? []) {
+      const qDetails = (qItem.details as Record<string, any>) || {};
+      if (qDetails.status === "PENDING") {
+        await sb
+          .from("audit_logs")
+          .update({
+            details: {
+              ...qDetails,
+              status: "DELIVERED",
+              delivered_at: new Date().toISOString(),
+              resend_id: resendBody.id,
+            },
+          })
+          .eq("id", qItem.id);
+      }
     }
 
     // 11. Log success to audit_logs
@@ -262,12 +318,14 @@ export async function sendPaymentRejectionEmail({
   kind = "REJECT",
   sb,
   origin = "https://ccbkrpuram.in",
+  isRetry = false,
 }: {
   registrationId: string;
   reason: string;
   kind?: "REJECT" | "CORRECTION";
   sb: SupabaseClient;
   origin?: string;
+  isRetry?: boolean;
 }): Promise<{ ok: boolean; id?: string; error?: string }> {
   try {
     // 1. Fetch registration
@@ -413,7 +471,62 @@ export async function sendPaymentRejectionEmail({
 
     if (!resendResponse.ok) {
       console.error("Resend API rejection email error:", resendBody);
-      return { ok: false, error: resendBody.message ?? "Email delivery failed" };
+      if (!isRetry) {
+        const { data: existing } = await sb
+          .from("audit_logs")
+          .select("id, details")
+          .eq("action", "EMAIL_QUEUED")
+          .eq("entity_id", reg.id)
+          .limit(1);
+
+        const alreadyPending = existing?.some((l) => (l.details as Record<string, any>)?.status === "PENDING");
+        if (!alreadyPending) {
+          await sb.from("audit_logs").insert({
+            actor: "system",
+            action: "EMAIL_QUEUED",
+            entity: "registration",
+            entity_id: reg.id,
+            details: {
+              type: "REJECTION",
+              registration_id: reg.id,
+              reason,
+              kind,
+              email: reg.email,
+              event: eventName,
+              status: "PENDING",
+              http_status: resendResponse.status,
+              error: resendBody.message ?? "Daily quota limit reached",
+              attempts: 1,
+              queued_at: new Date().toISOString(),
+            },
+          });
+        }
+      }
+      return { ok: false, error: resendBody.message ?? "Email delivery delayed (queued for next-day retry)" };
+    }
+
+    // Mark any existing queued entry as DELIVERED
+    const { data: existingQueue } = await sb
+      .from("audit_logs")
+      .select("id, details")
+      .eq("action", "EMAIL_QUEUED")
+      .eq("entity_id", reg.id);
+
+    for (const qItem of existingQueue ?? []) {
+      const qDetails = (qItem.details as Record<string, any>) || {};
+      if (qDetails.status === "PENDING") {
+        await sb
+          .from("audit_logs")
+          .update({
+            details: {
+              ...qDetails,
+              status: "DELIVERED",
+              delivered_at: new Date().toISOString(),
+              resend_id: resendBody.id,
+            },
+          })
+          .eq("id", qItem.id);
+      }
     }
 
     // 6. Audit log
@@ -434,5 +547,120 @@ export async function sendPaymentRejectionEmail({
   } catch (err) {
     console.error("sendPaymentRejectionEmail error:", err);
     return { ok: false, error: err instanceof Error ? err.message : "Failed to send email" };
+  }
+}
+
+export async function getQueuedEmailsCount(sb: SupabaseClient): Promise<number> {
+  try {
+    const { data: logs } = await sb
+      .from("audit_logs")
+      .select("id, details")
+      .eq("action", "EMAIL_QUEUED")
+      .limit(200);
+
+    if (!logs) return 0;
+    return logs.filter((l) => (l.details as Record<string, any>)?.status === "PENDING").length;
+  } catch {
+    return 0;
+  }
+}
+
+export async function processQueuedEmails(sb: SupabaseClient): Promise<{
+  processed: number;
+  success: number;
+  failed: number;
+  remaining: number;
+}> {
+  try {
+    const { data: logs, error } = await sb
+      .from("audit_logs")
+      .select("id, entity_id, details")
+      .eq("action", "EMAIL_QUEUED")
+      .order("created_at", { ascending: true })
+      .limit(100);
+
+    if (error || !logs) {
+      return { processed: 0, success: 0, failed: 0, remaining: 0 };
+    }
+
+    const pendingLogs = logs.filter((log) => {
+      const details = log.details as Record<string, any> | null;
+      return details && details.status === "PENDING";
+    });
+
+    if (pendingLogs.length === 0) {
+      return { processed: 0, success: 0, failed: 0, remaining: 0 };
+    }
+
+    let success = 0;
+    let failed = 0;
+
+    for (const log of pendingLogs) {
+      const details = (log.details as Record<string, any>) || {};
+      const regId = (log.entity_id || details.registration_id) as string;
+
+      if (!regId) continue;
+
+      let res: { ok: boolean; id?: string; error?: string };
+
+      if (details.type === "REJECTION") {
+        res = await sendPaymentRejectionEmail({
+          registrationId: regId,
+          reason: details.reason || "Payment details could not be verified",
+          kind: details.kind || "REJECT",
+          sb,
+          isRetry: true,
+        });
+      } else {
+        res = await sendTicketEmail({
+          registrationId: regId,
+          sb,
+          isRetry: true,
+        });
+      }
+
+      if (res.ok) {
+        success++;
+        await sb
+          .from("audit_logs")
+          .update({
+            details: {
+              ...details,
+              status: "DELIVERED",
+              delivered_at: new Date().toISOString(),
+              resend_id: res.id,
+            },
+          })
+          .eq("id", log.id);
+      } else {
+        failed++;
+        await sb
+          .from("audit_logs")
+          .update({
+            details: {
+              ...details,
+              attempts: (details.attempts || 1) + 1,
+              last_retry_at: new Date().toISOString(),
+              last_error: res.error,
+            },
+          })
+          .eq("id", log.id);
+
+        const errLower = (res.error || "").toLowerCase();
+        if (errLower.includes("daily") || errLower.includes("limit") || errLower.includes("quota") || errLower.includes("429")) {
+          break;
+        }
+      }
+    }
+
+    return {
+      processed: success + failed,
+      success,
+      failed,
+      remaining: pendingLogs.length - success,
+    };
+  } catch (err) {
+    console.error("processQueuedEmails error:", err);
+    return { processed: 0, success: 0, failed: 0, remaining: 0 };
   }
 }
