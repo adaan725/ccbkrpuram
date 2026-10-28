@@ -15,6 +15,7 @@ import { Route as LookupRouteImport } from './routes/lookup'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as EventsSlugRouteImport } from './routes/events.$slug'
 import { Route as RTokenRouteImport } from './routes/r.$token'
+import { Route as ApiPublicCronEmailsRouteImport } from './routes/api/public/cron-emails'
 import { Route as ApiPublicPaymentProofRouteImport } from './routes/api/public/payment-proof'
 import { Route as ApiPublicStudentIdRouteImport } from './routes/api/public/student-id'
 import { Route as ApiPublicTicketPdfRouteImport } from './routes/api/public/ticket-pdf'
@@ -49,6 +50,11 @@ const RTokenRoute = RTokenRouteImport.update({
   path: '/r/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCronEmailsRoute = ApiPublicCronEmailsRouteImport.update({
+  id: '/api/public/cron-emails',
+  path: '/api/public/cron-emails',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPaymentProofRoute = ApiPublicPaymentProofRouteImport.update({
   id: '/api/public/payment-proof',
   path: '/api/public/payment-proof',
@@ -72,6 +78,7 @@ export interface FileRoutesByFullPath {
   '/events/$slug': typeof EventsSlugRoute
   '/r/$token': typeof RTokenRoute
   '/events/': typeof EventsIndexRoute
+  '/api/public/cron-emails': typeof ApiPublicCronEmailsRoute
   '/api/public/payment-proof': typeof ApiPublicPaymentProofRoute
   '/api/public/student-id': typeof ApiPublicStudentIdRoute
   '/api/public/ticket-pdf': typeof ApiPublicTicketPdfRoute
@@ -83,6 +90,7 @@ export interface FileRoutesByTo {
   '/events/$slug': typeof EventsSlugRoute
   '/r/$token': typeof RTokenRoute
   '/events': typeof EventsIndexRoute
+  '/api/public/cron-emails': typeof ApiPublicCronEmailsRoute
   '/api/public/payment-proof': typeof ApiPublicPaymentProofRoute
   '/api/public/student-id': typeof ApiPublicStudentIdRoute
   '/api/public/ticket-pdf': typeof ApiPublicTicketPdfRoute
@@ -95,6 +103,7 @@ export interface FileRoutesById {
   '/events/$slug': typeof EventsSlugRoute
   '/r/$token': typeof RTokenRoute
   '/events/': typeof EventsIndexRoute
+  '/api/public/cron-emails': typeof ApiPublicCronEmailsRoute
   '/api/public/payment-proof': typeof ApiPublicPaymentProofRoute
   '/api/public/student-id': typeof ApiPublicStudentIdRoute
   '/api/public/ticket-pdf': typeof ApiPublicTicketPdfRoute
@@ -108,6 +117,7 @@ export interface FileRouteTypes {
     | '/events/$slug'
     | '/r/$token'
     | '/events/'
+    | '/api/public/cron-emails'
     | '/api/public/payment-proof'
     | '/api/public/student-id'
     | '/api/public/ticket-pdf'
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
     | '/events/$slug'
     | '/r/$token'
     | '/events'
+    | '/api/public/cron-emails'
     | '/api/public/payment-proof'
     | '/api/public/student-id'
     | '/api/public/ticket-pdf'
@@ -130,6 +141,7 @@ export interface FileRouteTypes {
     | '/events/$slug'
     | '/r/$token'
     | '/events/'
+    | '/api/public/cron-emails'
     | '/api/public/payment-proof'
     | '/api/public/student-id'
     | '/api/public/ticket-pdf'
@@ -142,6 +154,7 @@ export interface RootRouteChildren {
   EventsSlugRoute: typeof EventsSlugRoute
   RTokenRoute: typeof RTokenRoute
   EventsIndexRoute: typeof EventsIndexRoute
+  ApiPublicCronEmailsRoute: typeof ApiPublicCronEmailsRoute
   ApiPublicPaymentProofRoute: typeof ApiPublicPaymentProofRoute
   ApiPublicStudentIdRoute: typeof ApiPublicStudentIdRoute
   ApiPublicTicketPdfRoute: typeof ApiPublicTicketPdfRoute
@@ -191,6 +204,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cron-emails': {
+      id: '/api/public/cron-emails'
+      path: '/api/public/cron-emails'
+      fullPath: '/api/public/cron-emails'
+      preLoaderRoute: typeof ApiPublicCronEmailsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payment-proof': {
       id: '/api/public/payment-proof'
       path: '/api/public/payment-proof'
@@ -222,6 +242,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventsSlugRoute: EventsSlugRoute,
   RTokenRoute: RTokenRoute,
   EventsIndexRoute: EventsIndexRoute,
+  ApiPublicCronEmailsRoute: ApiPublicCronEmailsRoute,
   ApiPublicPaymentProofRoute: ApiPublicPaymentProofRoute,
   ApiPublicStudentIdRoute: ApiPublicStudentIdRoute,
   ApiPublicTicketPdfRoute: ApiPublicTicketPdfRoute,
