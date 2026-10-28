@@ -318,4 +318,11 @@ export async function screenPaymentSubmission(sb: SupabaseClient, submissionId: 
   await sb.from("payment_submissions").update({ auto_confirmed: true, screening_reason: auto.reason }).eq("id", sub.id);
   await sb.from("audit_logs").insert({ action: "PAYMENT_AUTO_CONFIRMED", entity: "payment_submission", entity_id: sub.id, details: { ticket_code: r.ticket_code, reason: auto.reason, authenticity_score: ocr.authenticity_score } });
   await syncPaymentToSheet(sb, sub.id, "PAYMENT_CONFIRMED", auto.reason, "system");
+
+  try {
+    const { sendTicketEmail } = await import("@/lib/ticket-email.server");
+    await sendTicketEmail({ registrationId: sub.registration_id, sb });
+  } catch (e) {
+    console.warn("Failed to dispatch ticket email during auto-confirm:", e);
+  }
 }

@@ -1,0 +1,266 @@
+import { buildTicketPdf } from "@/lib/ticket-pdf";
+import { randomHex, sha256Hex } from "@/lib/server-utils";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+export const RESEND_API_KEY = process.env.RESEND_API_KEY || "re_X3dW7WYz_9fbWgtQu6gEW4i2t1T1eRgTS";
+export const SENDER_EMAIL = process.env.SENDER_EMAIL || "Cambridge@INARA 2026 <vineethbpawar@gigtic.in>";
+export const REPLY_TO_EMAIL = "vineethbpawar@gigtic.in";
+
+export async function sendTicketEmail({
+  registrationId,
+  sb,
+  origin = "https://ccbkrpuram.in",
+}: {
+  registrationId: string;
+  sb: SupabaseClient;
+  origin?: string;
+}): Promise<{ ok: boolean; id?: string; error?: string }> {
+  try {
+    // 1. Fetch registration details
+    const { data: reg, error: regErr } = await sb
+      .from("registrations")
+      .select("id, ref, leader_name, email, mobile, team_name, amount, participant_count, status, event_id, events(id, name, instructions, whatsapp_group_url)")
+      .eq("id", registrationId)
+      .maybeSingle();
+
+    if (regErr || !reg) {
+      return { ok: false, error: "Registration not found" };
+    }
+
+    if (!reg.email) {
+      return { ok: false, error: "No email address found for this registration" };
+    }
+
+    // 2. Fetch active ticket
+    const { data: ticket, error: ticketErr } = await sb
+      .from("tickets")
+      .select("ticket_code, token, status")
+      .eq("registration_id", reg.id)
+      .eq("status", "ACTIVE")
+      .maybeSingle();
+
+    if (ticketErr || !ticket) {
+      return { ok: false, error: "No active ticket found for this registration" };
+    }
+
+    // 3. Fetch fest settings
+    const { data: settings } = await sb
+      .from("fest_settings")
+      .select("fest_name, event_dates, venue, college_name, logo_url")
+      .eq("id", 1)
+      .single();
+
+    // 4. Fetch team members
+    const { data: members } = await sb
+      .from("team_members")
+      .select("name")
+      .eq("registration_id", reg.id)
+      .order("position");
+
+    // 5. Generate a fresh, active access token for direct 1-click ticket link
+    const token = randomHex(32);
+    await sb
+      .from("registrations")
+      .update({ access_token_hash: await sha256Hex(token) })
+      .eq("id", reg.id);
+
+    const ticketUrl = `${origin}/r/${token}`;
+    const lookupUrl = `${origin}/lookup`;
+
+    // 6. Generate QR Code matrix
+    const QR = await import("qrcode");
+    const qr = QR.create(ticket.token, { errorCorrectionLevel: "M" });
+
+    // 7. Load logo bytes if available
+    let logoBytes: Uint8Array | null = null;
+    if (settings?.logo_url) {
+      try {
+        const logoRes = await fetch(new URL(settings.logo_url, origin));
+        if (logoRes.ok) logoBytes = new Uint8Array(await logoRes.arrayBuffer());
+      } catch {
+        /* optional logo */
+      }
+    }
+
+    // 8. Build the official A4 Ticket PDF
+    const ev = Array.isArray(reg.events) ? reg.events[0] : reg.events;
+    const eventName = ev?.name ?? "Event";
+
+    const pdfBytes = await buildTicketPdf({
+      festName: settings?.fest_name ?? "Cambridge@INARA 2026",
+      dates: settings?.event_dates ?? "May 2026",
+      venue: settings?.venue ?? "Campus Grounds",
+      logoBytes,
+      eventName,
+      leaderName: reg.leader_name,
+      teamName: reg.team_name,
+      ref: reg.ref,
+      ticketCode: ticket.ticket_code,
+      participants: reg.participant_count,
+      qrModules: { size: qr.modules.size, data: qr.modules.data },
+      members: [reg.leader_name, ...(members ?? []).map((m) => m.name)],
+      instructions: ev?.instructions ?? "",
+    });
+
+    const base64Pdf = Buffer.from(pdfBytes).toString("base64");
+    const festName = settings?.fest_name ?? "Cambridge@INARA 2026";
+    const collegeName = settings?.college_name ?? "Cambridge Institute of Technology";
+    const venue = settings?.venue ?? "College Campus";
+    const dates = settings?.event_dates ?? "";
+
+    // 9. Compose Festive, Professional HTML Email
+    const html = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Ticket for ${eventName} — ${festName}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #08071a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #f3f4f6;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #08071a; padding: 30px 15px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" style="max-width: 600px; background-color: #11102b; border: 1px solid #272556; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+          <!-- Header Banner -->
+          <tr>
+            <td style="background: linear-gradient(135deg, #2b1055, #7597de); padding: 35px 25px; text-align: center;">
+              <h1 style="margin: 0; color: #ffffff; font-size: 26px; font-weight: 800; letter-spacing: 1px;">${festName}</h1>
+              <p style="margin: 6px 0 0 0; color: #e0e7ff; font-size: 13px; text-transform: uppercase; letter-spacing: 2px;">POWER TO CREATE</p>
+              <p style="margin: 4px 0 0 0; color: #c7d2fe; font-size: 12px;">${collegeName}</p>
+            </td>
+          </tr>
+
+          <!-- Main Content -->
+          <tr>
+            <td style="padding: 30px 25px;">
+              <div style="background-color: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; border-radius: 10px; padding: 12px 18px; margin-bottom: 24px; text-align: center;">
+                <span style="color: #10b981; font-weight: bold; font-size: 15px;">✅ Payment Verified & Registration Confirmed</span>
+              </div>
+
+              <h2 style="margin: 0 0 12px 0; color: #ffffff; font-size: 20px;">Hey ${reg.leader_name}! 👋</h2>
+              <p style="margin: 0 0 20px 0; color: #9ca3af; font-size: 14px; line-height: 1.6;">
+                Great news! Your payment has been confirmed by fest coordinators. Your official festival entry ticket is ready below.
+              </p>
+
+              <!-- Ticket Info Box -->
+              <table role="presentation" width="100%" style="background-color: #18163b; border: 1px solid #2c2966; border-radius: 12px; margin-bottom: 24px;" cellpadding="14">
+                <tr>
+                  <td style="border-bottom: 1px solid #2c2966; color: #9ca3af; font-size: 13px;">Event</td>
+                  <td style="border-bottom: 1px solid #2c2966; color: #ffffff; font-weight: bold; font-size: 14px; text-align: right;">${eventName}</td>
+                </tr>
+                <tr>
+                  <td style="border-bottom: 1px solid #2c2966; color: #9ca3af; font-size: 13px;">Booking Ref</td>
+                  <td style="border-bottom: 1px solid #2c2966; font-family: monospace; color: #fb7185; font-weight: bold; font-size: 15px; text-align: right;">${reg.ref}</td>
+                </tr>
+                <tr>
+                  <td style="border-bottom: 1px solid #2c2966; color: #9ca3af; font-size: 13px;">Ticket Code</td>
+                  <td style="border-bottom: 1px solid #2c2966; font-family: monospace; color: #38bdf8; font-weight: bold; font-size: 14px; text-align: right;">${ticket.ticket_code}</td>
+                </tr>
+                ${reg.team_name ? `<tr><td style="border-bottom: 1px solid #2c2966; color: #9ca3af; font-size: 13px;">Team Name</td><td style="border-bottom: 1px solid #2c2966; color: #ffffff; text-align: right;">${reg.team_name}</td></tr>` : ""}
+                <tr>
+                  <td style="color: #9ca3af; font-size: 13px;">Amount Paid</td>
+                  <td style="color: #10b981; font-weight: bold; font-size: 15px; text-align: right;">₹${reg.amount}</td>
+                </tr>
+              </table>
+
+              <!-- Big Action Button -->
+              <div style="text-align: center; margin: 30px 0;">
+                <a href="${ticketUrl}" style="background: linear-gradient(135deg, #f43f5e, #fb7185); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 10px; font-weight: bold; font-size: 16px; display: inline-block; box-shadow: 0 4px 15px rgba(244, 63, 94, 0.4);">
+                  🎟️ View Your QR Entry Pass
+                </a>
+                <p style="margin: 10px 0 0 0; color: #6b7280; font-size: 12px;">Link: <a href="${ticketUrl}" style="color: #818cf8; text-decoration: underline;">${ticketUrl}</a></p>
+              </div>
+
+              <!-- PDF Attachment Notice -->
+              <div style="background-color: #1e1b4b; border-left: 4px solid #6366f1; border-radius: 8px; padding: 14px 16px; margin-bottom: 24px;">
+                <p style="margin: 0; color: #c7d2fe; font-size: 13px; font-weight: 600;">📎 PDF Ticket Attached</p>
+                <p style="margin: 4px 0 0 0; color: #a5b4fc; font-size: 12px; line-height: 1.5;">
+                  Your official pass (<strong>INARA-ticket-${ticket.ticket_code}.pdf</strong>) is attached to this email. You can present either the live QR screen or the downloaded PDF at the gate.
+                </p>
+              </div>
+
+              ${ev?.whatsapp_group_url ? `
+              <!-- WhatsApp Group -->
+              <div style="text-align: center; margin-bottom: 24px; padding: 16px; background-color: rgba(37, 211, 102, 0.08); border: 1px dashed rgba(37, 211, 102, 0.4); border-radius: 10px;">
+                <p style="margin: 0 0 10px 0; color: #25d366; font-size: 13px; font-weight: 600;">💬 Connect with other participants & coordinators</p>
+                <a href="${ev.whatsapp_group_url}" style="background-color: #25d366; color: #ffffff; text-decoration: none; padding: 10px 22px; border-radius: 8px; font-weight: bold; font-size: 13px; display: inline-block;">
+                  Join ${eventName} WhatsApp Group
+                </a>
+              </div>` : ""}
+
+              <!-- Important Instructions -->
+              <div style="border-top: 1px solid #272556; padding-top: 20px; font-size: 12px; color: #9ca3af; line-height: 1.6;">
+                <strong style="color: #ffffff;">Important Reminders:</strong><br>
+                • <strong>Dates:</strong> ${dates || "See schedule on website"}<br>
+                • <strong>Venue:</strong> ${venue}<br>
+                • All participants must carry a valid College ID Card along with this entry pass.<br>
+                • You can also recover your ticket anytime at <a href="${lookupUrl}" style="color: #818cf8; text-decoration: underline;">${lookupUrl}</a> using your registered mobile number (${reg.mobile}) or reference code (${reg.ref}).
+              </div>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background-color: #0b0a1d; padding: 20px; text-align: center; border-top: 1px solid #1f1d42; font-size: 11px; color: #6b7280;">
+              <p style="margin: 0;">${festName} · ${collegeName}</p>
+              <p style="margin: 4px 0 0 0;">Questions? Reply to this email or visit <a href="${origin}/help" style="color: #9ca3af; text-decoration: underline;">Help & Rules</a></p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+    `.trim();
+
+    // 10. Send via Resend REST API
+    const resendResponse = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: SENDER_EMAIL,
+        to: [reg.email],
+        reply_to: REPLY_TO_EMAIL,
+        subject: `🎟️ Ticket Confirmed: ${eventName} — ${festName}`,
+        html,
+        attachments: [
+          {
+            filename: `INARA-ticket-${ticket.ticket_code}.pdf`,
+            content: base64Pdf,
+          },
+        ],
+      }),
+    });
+
+    const resendBody = (await resendResponse.json().catch(() => ({}))) as { id?: string; message?: string };
+
+    if (!resendResponse.ok) {
+      console.error("Resend API error:", resendBody);
+      return { ok: false, error: resendBody.message ?? "Email delivery failed" };
+    }
+
+    // 11. Log success to audit_logs
+    await sb.from("audit_logs").insert({
+      actor: "system",
+      action: "TICKET_EMAIL_SENT",
+      entity: "ticket",
+      entity_id: ticket.ticket_code,
+      details: {
+        registration_id: reg.id,
+        email: reg.email,
+        resend_id: resendBody.id,
+        event: eventName,
+      },
+    });
+
+    return { ok: true, id: resendBody.id };
+  } catch (err) {
+    console.error("sendTicketEmail error:", err);
+    return { ok: false, error: err instanceof Error ? err.message : "Failed to send email" };
+  }
+}
