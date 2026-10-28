@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+PROJECT_HANDOVER_STATE.md
 
 # Logs
 logs
