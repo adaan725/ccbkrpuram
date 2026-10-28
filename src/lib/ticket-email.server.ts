@@ -180,15 +180,6 @@ export async function sendTicketEmail({
                 </p>
               </div>
 
-              ${ev?.whatsapp_group_url ? `
-              <!-- WhatsApp Group -->
-              <div style="text-align: center; margin-bottom: 24px; padding: 16px; background-color: rgba(37, 211, 102, 0.08); border: 1px dashed rgba(37, 211, 102, 0.4); border-radius: 10px;">
-                <p style="margin: 0 0 10px 0; color: #25d366; font-size: 13px; font-weight: 600;">💬 Connect with other participants & coordinators</p>
-                <a href="${ev.whatsapp_group_url}" style="background-color: #25d366; color: #ffffff; text-decoration: none; padding: 10px 22px; border-radius: 8px; font-weight: bold; font-size: 13px; display: inline-block;">
-                  Join ${eventName} WhatsApp Group
-                </a>
-              </div>` : ""}
-
               <!-- Important Instructions -->
               <div style="border-top: 1px solid #272556; padding-top: 20px; font-size: 12px; color: #9ca3af; line-height: 1.6;">
                 <strong style="color: #ffffff;">Important Reminders:</strong><br>
