@@ -3,6 +3,10 @@
 .env.*
 !.env.example
 PROJECT_HANDOVER_STATE.md
+*service-account*.json
+*serviceaccount*.json
+*credentials*.json
+*-d202a773c939.json
 
 # Logs
 logs
