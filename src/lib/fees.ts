@@ -6,6 +6,7 @@ export interface FeeRule {
   fee_unit: FeeUnit;
   min_participants: number;
   max_participants: number;
+  payment_required?: boolean;
 }
 
 export function validateParticipantCount(rule: FeeRule, count: number): string | null {
@@ -17,9 +18,14 @@ export function validateParticipantCount(rule: FeeRule, count: number): string |
   return null;
 }
 
+export function isFreeEvent(rule: { fee_amount?: number; payment_required?: boolean }): boolean {
+  return rule.payment_required === false || (rule.fee_amount ?? 0) === 0;
+}
+
 export function calculateFee(rule: FeeRule, count: number): number {
   const err = validateParticipantCount(rule, count);
   if (err) throw new Error(err);
+  if (isFreeEvent(rule)) return 0;
   return rule.fee_unit === "PER_TEAM" ? rule.fee_amount : rule.fee_amount * count;
 }
 
@@ -30,7 +36,8 @@ export function participantLabel(rule: Pick<FeeRule, "min_participants" | "max_p
   return `${a}–${b} participants`;
 }
 
-export function feeLabel(rule: Pick<FeeRule, "fee_amount" | "fee_unit">) {
+export function feeLabel(rule: Pick<FeeRule, "fee_amount" | "fee_unit"> & { payment_required?: boolean }) {
+  if (isFreeEvent(rule)) return "Free Entry";
   return `₹${rule.fee_amount.toLocaleString("en-IN")} ${rule.fee_unit === "PER_TEAM" ? "per team" : "per person"}`;
 }
 

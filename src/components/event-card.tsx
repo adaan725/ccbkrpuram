@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Users, ArrowRight, AlertCircle, UserRound, ScrollText } from "lucide-react";
-import { feeLabel, participantLabel } from "@/lib/fees";
+import { feeLabel, participantLabel, isFreeEvent } from "@/lib/fees";
 import { CATEGORY_LABEL, type FestEvent } from "@/lib/queries";
 import { getEventImage } from "@/lib/event-images";
 
@@ -44,8 +44,17 @@ export function EventCard({ event, index = 0 }: { event: FestEvent; index?: numb
       )}
       <div className="mt-5 flex items-end justify-between">
         <div>
-          <p className="font-display text-2xl font-bold text-starlight">{feeLabel(event).split(" ")[0]}</p>
-          <p className="text-xs text-muted-foreground">{feeLabel(event).split(" ").slice(1).join(" ")}</p>
+          {isFreeEvent(event) ? (
+            <div>
+              <p className="font-display text-2xl font-bold text-emerald-400">Free</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400/80">Entry</p>
+            </div>
+          ) : (
+            <div>
+              <p className="font-display text-2xl font-bold text-starlight">{feeLabel(event).split(" ")[0]}</p>
+              <p className="text-xs text-muted-foreground">{feeLabel(event).split(" ").slice(1).join(" ")}</p>
+            </div>
+          )}
         </div>
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Users className="h-3.5 w-3.5" />

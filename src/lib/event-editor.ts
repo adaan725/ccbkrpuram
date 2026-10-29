@@ -18,6 +18,7 @@ export const eventFieldsSchema = z.object({
   max_participants: z.number().int().min(1).max(50),
   fee_amount: z.number().int().min(0).max(100000),
   fee_unit: z.enum(["PER_PERSON", "PER_TEAM"]),
+  payment_required: z.boolean().default(true),
   registration_open: z.boolean(),
   requires_gender: z.boolean(),
   needs_confirmation: z.boolean(),

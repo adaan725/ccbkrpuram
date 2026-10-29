@@ -135,11 +135,13 @@ export async function sendTicketEmail({
   sb,
   origin = "https://ccbkrpuram.in",
   isRetry = false,
+  accessToken,
 }: {
   registrationId: string;
   sb: SupabaseClient;
   origin?: string;
   isRetry?: boolean;
+  accessToken?: string;
 }): Promise<{ ok: boolean; id?: string; error?: string }> {
   try {
     // 1. Fetch registration details
@@ -183,12 +185,14 @@ export async function sendTicketEmail({
       .eq("registration_id", reg.id)
       .order("position");
 
-    // 5. Generate a fresh, active access token for direct 1-click ticket link
-    const token = randomHex(32);
-    await sb
-      .from("registrations")
-      .update({ access_token_hash: await sha256Hex(token) })
-      .eq("id", reg.id);
+    // 5. Generate or reuse active access token for direct 1-click ticket link
+    const token = accessToken || randomHex(32);
+    if (!accessToken) {
+      await sb
+        .from("registrations")
+        .update({ access_token_hash: await sha256Hex(token) })
+        .eq("id", reg.id);
+    }
 
     const ticketUrl = `${origin}/r/${token}`;
     const lookupUrl = `${origin}/lookup`;

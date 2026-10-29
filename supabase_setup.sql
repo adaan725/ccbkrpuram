@@ -471,3 +471,9 @@ DROP INDEX IF EXISTS public.registrations_unique_usn_event;
 CREATE UNIQUE INDEX registrations_unique_usn_event
 ON public.registrations (event_id, lower(usn))
 WHERE status <> 'CANCELLED';
+
+-- === Migration: 0015_add_event_payment_required.sql ===
+ALTER TABLE public.events
+ADD COLUMN IF NOT EXISTS payment_required boolean NOT NULL DEFAULT true;
+
+COMMENT ON COLUMN public.events.payment_required IS 'Whether registration for this event requires UPI payment. When false, the event is free of cost and entry ticket is issued immediately upon registration.';

@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { registrationSchema } from "@/lib/registration-schema";
-import { calculateFee, validateParticipantCount } from "@/lib/fees";
+import { calculateFee, isFreeEvent, validateParticipantCount } from "@/lib/fees";
 import { publicEvent } from "@/lib/event-whatsapp";
 import { activeEvents } from "@/lib/event-editor";
 
@@ -77,9 +77,11 @@ export const createRegistration = createServerFn({ method: "POST" })
       if ((used ?? 0) >= ev.capacity) throw new Error("This event is full");
     }
 
-    const amount = calculateFee(ev, count); // server-side authoritative fee
+    const isFree = isFreeEvent(ev);
+    const amount = isFree ? 0 : calculateFee(ev, count); // server-side authoritative fee
     const token = randomHex(32);
     const ref = randomRef();
+    const initialStatus = isFree ? "APPROVED" : "PAYMENT_DUE";
     const { data: reg, error } = await sb
       .from("registrations")
       .insert({
@@ -94,6 +96,7 @@ export const createRegistration = createServerFn({ method: "POST" })
         team_name: count > 1 ? data.team_name || null : null,
         participant_count: count,
         amount,
+        status: initialStatus,
         access_token_hash: await sha256Hex(token),
       })
       .select("id, status, created_at")
@@ -130,6 +133,28 @@ export const createRegistration = createServerFn({ method: "POST" })
       if (mErr) {
         await sb.from("registrations").delete().eq("id", reg.id);
         throw new Error("Could not save team members. Please try again.");
+      }
+    }
+    if (isFree) {
+      const ticketCode = "TKT-" + randomHex(5).toUpperCase();
+      const ticketToken = randomHex(32);
+      await sb.from("tickets").insert({
+        registration_id: reg.id,
+        ticket_code: ticketCode,
+        token: ticketToken,
+        status: "ACTIVE",
+      });
+      await sb.from("audit_logs").insert({
+        action: "FREE_EVENT_REGISTERED",
+        entity: "registration",
+        entity_id: reg.id,
+        details: { ref, ticket_code: ticketCode, amount: 0 },
+      });
+      try {
+        const { sendTicketEmail } = await import("@/lib/ticket-email.server");
+        await sendTicketEmail({ registrationId: reg.id, sb, accessToken: token });
+      } catch (err) {
+        console.warn("Failed to dispatch ticket email for free event:", err);
       }
     }
     if (ev.google_sheet_id) {

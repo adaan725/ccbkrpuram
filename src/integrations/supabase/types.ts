@@ -116,6 +116,7 @@ export type Database = {
           description: string
           fee_amount: number
           fee_unit: Database["public"]["Enums"]["fee_unit"]
+          payment_required: boolean
           google_sheet_id: string | null
           id: string
           image_url: string
@@ -144,6 +145,7 @@ export type Database = {
           description?: string
           fee_amount: number
           fee_unit: Database["public"]["Enums"]["fee_unit"]
+          payment_required: boolean
           google_sheet_id?: string | null
           id?: string
           image_url?: string
@@ -172,6 +174,7 @@ export type Database = {
           description?: string
           fee_amount?: number
           fee_unit?: Database["public"]["Enums"]["fee_unit"]
+          payment_required?: boolean
           google_sheet_id?: string | null
           id?: string
           image_url?: string

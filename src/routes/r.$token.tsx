@@ -99,7 +99,7 @@ function Portal() {
                 <Row k={r.team_name ? "Team leader" : "Name"} v={r.leader_name} />
                 {r.team_name && <Row k="Team" v={`${r.team_name} (${r.participant_count} members)`} />}
                 <Row k="College" v={r.college} />
-                <Row k="Amount" v={formatINR(r.amount)} />
+                <Row k="Amount" v={r.amount === 0 ? "Free Entry" : formatINR(r.amount)} />
               </dl>
               {d.members.length > 0 && (
                 <div className="mt-4 text-sm">
@@ -347,7 +347,7 @@ function TicketView({ d }: { d: Data }) {
   return (
     <div className="space-y-4">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-sm text-success"><CheckCircle2 className="h-4 w-4" />Payment verified. Your ticket is ready.</p>
+        <p className="flex items-center gap-2 text-sm text-success"><CheckCircle2 className="h-4 w-4" />{r.amount === 0 ? "Registration confirmed. Your ticket is ready." : "Payment verified. Your ticket is ready."}</p>
         <div className="flex gap-2">
           {/* Server-generated PDF with Content-Disposition: attachment — works in
               mobile webviews where blob downloads and window.print() are no-ops. */}
@@ -374,7 +374,7 @@ function TicketView({ d }: { d: Data }) {
               <Row k="Registration ID" v={r.ref} />
               <Row k="Ticket ID" v={t.ticket_code} />
               <Row k="Participants" v={String(r.participant_count)} />
-              <Row k="Payment" v="Verified" />
+              <Row k="Payment" v={r.amount === 0 ? "Free Entry" : "Verified"} />
             </dl>
             {d.members.length > 0 && (
               <div className="text-sm"><p className="text-xs text-muted-foreground">Team members</p><p>{[r.leader_name, ...d.members.map((m) => m.name)].join(", ")}</p></div>

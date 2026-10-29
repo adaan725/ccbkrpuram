@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { ArrowLeft, Copy, Loader2, Users, Info, Minus, Plus, UserRound, ScrollText } from "lucide-react";
 import { festQuery, CATEGORY_LABEL, type FestSettings } from "@/lib/queries";
 import { PublicLayout } from "@/components/site-chrome";
-import { calculateFee, feeLabel, formatINR, participantLabel } from "@/lib/fees";
+import { calculateFee, feeLabel, formatINR, isFreeEvent, participantLabel } from "@/lib/fees";
 import { registrationSchema, utrSchema, ALLOWED_PROOF_TYPES, MAX_PROOF_BYTES, validateStudentId } from "@/lib/registration-schema";
 import { RegistrationUploads } from "@/components/registration-uploads";
 import { QrImage } from "@/components/qr-image";
@@ -74,6 +74,7 @@ function EventRegistration({ ev, slug, settings }: { ev: Awaited<ReturnType<type
       return next;
     });
   };
+  const isFree = isFreeEvent(ev);
   const total = calculateFee(ev, count);
   const isTeam = count > 1;
   const upiConfigured = settings.upi_id.trim() !== "" && !settings.upi_id.startsWith("[");
@@ -93,14 +94,16 @@ function EventRegistration({ ev, slug, settings }: { ev: Awaited<ReturnType<type
       if (invalid) errs["uploads"] = invalid;
     }
     let compressedPayment = payment;
-    if (compressedPayment) {
+    if (!isFree && compressedPayment) {
       compressedPayment = await compressImage(compressedPayment, { maxWidth: 1600, maxHeight: 1600, quality: 0.85, mimeType: "image/jpeg" });
       if ((!(ALLOWED_PROOF_TYPES as readonly string[]).includes(compressedPayment.type) || compressedPayment.size > MAX_PROOF_BYTES)) {
         errs["uploads"] = "Payment screenshot must be JPG, PNG or WebP, max 5 MB";
       }
     }
-    if (compressedPayment && !utrSchema.safeParse(utr).success) errs["uploads"] = "Enter a valid UTR with your payment screenshot";
-    if (utr.trim() && !compressedPayment) errs["uploads"] = "Attach your payment screenshot with the UTR";
+    if (!isFree) {
+      if (compressedPayment && !utrSchema.safeParse(utr).success) errs["uploads"] = "Enter a valid UTR with your payment screenshot";
+      if (utr.trim() && !compressedPayment) errs["uploads"] = "Attach your payment screenshot with the UTR";
+    }
     setErrors(errs);
     if (!parsed.success || Object.keys(errs).length) {
       toast.error("Please fix the highlighted fields");
@@ -111,7 +114,11 @@ function EventRegistration({ ev, slug, settings }: { ev: Awaited<ReturnType<type
       const res = await submit({ data: parsed.data });
       try { localStorage.setItem(`fest-reg-${res.ref}`, res.token); } catch { /* ignore */ }
       try {
-        for (const upload of [{ file: compressedId, url: "/api/public/student-id" }, { file: compressedPayment, url: "/api/public/payment-proof" }]) {
+        const uploadQueue = [{ file: compressedId, url: "/api/public/student-id" }];
+        if (!isFree && compressedPayment) {
+          uploadQueue.push({ file: compressedPayment, url: "/api/public/payment-proof" });
+        }
+        for (const upload of uploadQueue) {
           if (!upload.file) continue;
           const fd = new FormData(); fd.set("token", res.token); fd.set("file", upload.file);
           if (upload.url.endsWith("payment-proof")) fd.set("utr", utr.trim());
@@ -239,54 +246,61 @@ function EventRegistration({ ev, slug, settings }: { ev: Awaited<ReturnType<type
                 </fieldset>
               ))}
 
-              <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-coral">Pay by UPI</p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      Pay the exact amount <b className="text-foreground">{formatINR(total)}</b> to the official UPI ID below, then attach the screenshot and UTR.
-                    </p>
-                    {!upiConfigured ? (
-                      <p className="mt-2 text-sm text-warning">The official UPI ID has not been published yet. Organisers will share it before you pay.</p>
-                    ) : (
-                      <>
-                        <div className="mt-2 flex flex-wrap items-center gap-2">
-                          <code className="break-all rounded-md bg-secondary px-3 py-2 text-sm text-secondary-foreground">{settings.upi_id}</code>
-                          <Button type="button" size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(settings.upi_id); toast.success("UPI ID copied"); }}>
-                            <Copy />Copy
-                          </Button>
-                        </div>
-                        {settings.upi_payee_name && <p className="mt-1 text-xs text-muted-foreground">Payee · {settings.upi_payee_name}</p>}
-                      </>
-                    )}
-                  </div>
-                  {upiConfigured && (
-                    <div className="mx-auto rounded-lg bg-tile p-2">
-                      {settings.payment_qr_url ? (
-                        <img src={settings.payment_qr_url} alt="UPI payment QR" width={120} height={120} className="h-[120px] w-[120px] object-contain" />
+              {!isFree && (
+                <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-coral">Pay by UPI</p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Pay the exact amount <b className="text-foreground">{formatINR(total)}</b> to the official UPI ID below, then attach the screenshot and UTR.
+                      </p>
+                      {!upiConfigured ? (
+                        <p className="mt-2 text-sm text-warning">The official UPI ID has not been published yet. Organisers will share it before you pay.</p>
                       ) : (
-                        <QrImage value={`upi://pay?pa=${encodeURIComponent(settings.upi_id)}&pn=${encodeURIComponent(settings.upi_payee_name)}&am=${total}&cu=INR`} size={120} />
+                        <>
+                          <div className="mt-2 flex flex-wrap items-center gap-2">
+                            <code className="break-all rounded-md bg-secondary px-3 py-2 text-sm text-secondary-foreground">{settings.upi_id}</code>
+                            <Button type="button" size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(settings.upi_id); toast.success("UPI ID copied"); }}>
+                              <Copy />Copy
+                            </Button>
+                          </div>
+                          {settings.upi_payee_name && <p className="mt-1 text-xs text-muted-foreground">Payee · {settings.upi_payee_name}</p>}
+                        </>
                       )}
                     </div>
-                  )}
+                    {upiConfigured && (
+                      <div className="mx-auto rounded-lg bg-tile p-2">
+                        {settings.payment_qr_url ? (
+                          <img src={settings.payment_qr_url} alt="UPI payment QR" width={120} height={120} className="h-[120px] w-[120px] object-contain" />
+                        ) : (
+                          <QrImage value={`upi://pay?pa=${encodeURIComponent(settings.upi_id)}&pn=${encodeURIComponent(settings.upi_payee_name)}&am=${total}&cu=INR`} size={120} />
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
 
-              <RegistrationUploads studentId={studentId} onStudentId={setStudentId} payment={payment} onPayment={setPayment} utr={utr} onUtr={setUtr} />
+              <RegistrationUploads studentId={studentId} onStudentId={setStudentId} payment={payment} onPayment={setPayment} utr={utr} onUtr={setUtr} hidePayment={isFree} />
               {errors["uploads"] && <p className="text-sm text-destructive">{errors["uploads"]}</p>}
               <label className="flex items-start gap-3 text-sm">
                 <Checkbox checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
-                <span>I agree to the <Link to="/help" className="text-coral underline">event rules</Link> and understand that my registration is confirmed only after organisers verify my UPI payment. Fees are non-refundable.</span>
+                <span>
+                  I agree to the <Link to="/help" className="text-coral underline">event rules</Link>
+                  {isFree
+                    ? " and fest code of conduct."
+                    : " and understand that my registration is confirmed only after organisers verify my UPI payment. Fees are non-refundable."}
+                </span>
               </label>
               {errors["agree"] && <p className="-mt-4 text-xs text-destructive">{errors["agree"]}</p>}
 
               <div className="sticky bottom-3 flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 shadow-card">
                 <div>
                   <p className="text-xs text-muted-foreground">Total payable</p>
-                  <p className="font-display text-2xl font-bold text-starlight">{formatINR(total)}</p>
+                  <p className="font-display text-2xl font-bold text-starlight">{isFree ? "Free Entry" : formatINR(total)}</p>
                 </div>
                 <Button type="submit" variant="hero" size="lg" className="whitespace-normal" disabled={busy}>
-                  {busy && <Loader2 className="animate-spin" />}{payment ? "Submit registration & payment" : "Continue to payment"}
+                  {busy && <Loader2 className="animate-spin" />}{isFree ? "Complete registration" : payment ? "Submit registration & payment" : "Continue to payment"}
                 </Button>
               </div>
             </form>

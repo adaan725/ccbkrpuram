@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateFee, validateParticipantCount } from "@/lib/fees";
+import { calculateFee, feeLabel, isFreeEvent, validateParticipantCount } from "@/lib/fees";
 import { registrationSchema, sniffImageType, extractTicketToken } from "@/lib/registration-schema";
 
 const solo = { fee_amount: 100, fee_unit: "PER_PERSON" as const, min_participants: 1, max_participants: 1 };
@@ -19,6 +19,18 @@ describe("fee calculation", () => {
   it("tug of war charges ₹200 × 10 = ₹2000", () => expect(calculateFee(tugOfWar, 10)).toBe(2000));
   it("football is ₹1000 per team", () => expect(calculateFee(football, 11)).toBe(1000));
   it("reel making with 3 people = ₹600", () => expect(calculateFee(reel, 3)).toBe(600));
+  it("free event with payment_required: false costs ₹0", () => {
+    const freeEvent = { fee_amount: 150, fee_unit: "PER_PERSON" as const, min_participants: 1, max_participants: 1, payment_required: false };
+    expect(isFreeEvent(freeEvent)).toBe(true);
+    expect(calculateFee(freeEvent, 1)).toBe(0);
+    expect(feeLabel(freeEvent)).toBe("Free Entry");
+  });
+  it("event with fee_amount 0 is free entry", () => {
+    const zeroFee = { fee_amount: 0, fee_unit: "PER_PERSON" as const, min_participants: 1, max_participants: 1, payment_required: true };
+    expect(isFreeEvent(zeroFee)).toBe(true);
+    expect(calculateFee(zeroFee, 1)).toBe(0);
+    expect(feeLabel(zeroFee)).toBe("Free Entry");
+  });
 });
 
 describe("participant limits", () => {
