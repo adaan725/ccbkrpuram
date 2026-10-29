@@ -1,7 +1,9 @@
 // Server-only Google Sheets helpers. Import dynamically inside handler bodies
 // so this module never enters the client bundle.
 
-const GATEWAY_URL = "https://connector-gateway.lovable.dev/google_sheets/v4";
+const GOOGLE_SHEETS_API_BASE = "https://sheets.googleapis.com/v4";
+const LOVABLE_GATEWAY_URL = "https://connector-gateway.lovable.dev/google_sheets/v4";
+export const DEFAULT_SERVICE_ACCOUNT_EMAIL = "inara-sheets-bot@sonorous-summer-513113-a2.iam.gserviceaccount.com";
 
 export const SHEET_HEADERS = [
   "Registration ID",
@@ -33,22 +35,124 @@ export type SheetReg = {
   created_at: string;
 };
 
+function base64url(buf: Uint8Array | string): string {
+  const bytes = typeof buf === "string" ? new TextEncoder().encode(buf) : buf;
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+}
+
+let cachedToken: { token: string; expiresAt: number } | null = null;
+
+async function getGoogleAccessToken(): Promise<string | null> {
+  const now = Math.floor(Date.now() / 1000);
+  if (cachedToken && cachedToken.expiresAt > now + 300) {
+    return cachedToken.token;
+  }
+
+  let clientEmail = process.env["GOOGLE_SERVICE_ACCOUNT_EMAIL"];
+  let privateKeyPem = process.env["GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY"];
+
+  if (!clientEmail || !privateKeyPem) {
+    const rawJson = process.env["GOOGLE_SERVICE_ACCOUNT_JSON"];
+    if (rawJson) {
+      try {
+        const parsed = JSON.parse(rawJson);
+        clientEmail = parsed.client_email;
+        privateKeyPem = parsed.private_key;
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  if (!clientEmail || !privateKeyPem) {
+    return null; // Fallback to Lovable gateway if available
+  }
+
+  const pem = privateKeyPem
+    .replace(/-----BEGIN PRIVATE KEY-----/g, "")
+    .replace(/-----END PRIVATE KEY-----/g, "")
+    .replace(/\\n/g, "")
+    .replace(/\s+/g, "");
+  const binary = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+
+  const cryptoKey = await crypto.subtle.importKey(
+    "pkcs8",
+    binary,
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+
+  const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const payload = base64url(
+    JSON.stringify({
+      iss: clientEmail,
+      scope: "https://www.googleapis.com/auth/spreadsheets",
+      aud: "https://oauth2.googleapis.com/token",
+      exp: now + 3600,
+      iat: now,
+    })
+  );
+  const toSign = new TextEncoder().encode(`${header}.${payload}`);
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", cryptoKey, toSign);
+  const jwt = `${header}.${payload}.${base64url(new Uint8Array(sig))}`;
+
+  const res = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion: jwt,
+    }),
+  });
+
+  const data = (await res.json()) as { access_token?: string; expires_in?: number; error?: string; error_description?: string };
+  if (!res.ok || !data.access_token) {
+    throw new Error(`Google Sheets auth failed: ${data.error_description || data.error || res.statusText}`);
+  }
+
+  cachedToken = { token: data.access_token, expiresAt: now + (data.expires_in ?? 3600) };
+  return data.access_token;
+}
+
 async function call(path: string, init: { method?: string; body?: unknown } = {}) {
-  const key = process.env["LOVABLE_API_KEY"];
-  const conn = process.env["GOOGLE_SHEETS_API_KEY"];
-  if (!key || !conn) throw new Error("Google Sheets connection is not linked to this project");
+  const directToken = await getGoogleAccessToken();
+  let url: string;
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+
+  if (directToken) {
+    url = `${GOOGLE_SHEETS_API_BASE}${path}`;
+    headers["Authorization"] = `Bearer ${directToken}`;
+  } else {
+    // Fallback to Lovable Gateway if service account not configured
+    const key = process.env["LOVABLE_API_KEY"];
+    const conn = process.env["GOOGLE_SHEETS_API_KEY"];
+    if (!key || !conn) {
+      throw new Error("Google Sheets credentials are not configured. Add GOOGLE_SERVICE_ACCOUNT_EMAIL and GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY to project settings.");
+    }
+    url = `${LOVABLE_GATEWAY_URL}${path}`;
+    headers["Authorization"] = `Bearer ${key}`;
+    headers["X-Connection-Api-Key"] = conn;
+  }
+
   const req: RequestInit = {
     method: init.method ?? "GET",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${key}`,
-      "X-Connection-Api-Key": conn,
-    },
+    headers,
   };
   if (init.body !== undefined) req.body = JSON.stringify(init.body);
-  const res = await fetch(`${GATEWAY_URL}${path}`, req);
+  const res = await fetch(url, req);
   const text = await res.text();
-  if (!res.ok) throw new Error(`Google Sheets request failed [${res.status}]: ${text.slice(0, 400)}`);
+  if (!res.ok) {
+    if (res.status === 403 || res.status === 404) {
+      const email = process.env["GOOGLE_SERVICE_ACCOUNT_EMAIL"] || DEFAULT_SERVICE_ACCOUNT_EMAIL;
+      throw new Error(`Google Sheets access denied (${res.status}). Make sure you clicked 'Share' on your Google Sheet and added ${email} as Editor.`);
+    }
+    throw new Error(`Google Sheets request failed [${res.status}]: ${text.slice(0, 400)}`);
+  }
   return text ? JSON.parse(text) : null;
 }
 
@@ -83,28 +187,33 @@ export function rowValues(eventName: string, reg: SheetReg, teammates: string[] 
 
 /** Creates a spreadsheet titled after the event, with one tab named after the event and the header row. */
 export async function createEventSpreadsheet(eventName: string): Promise<string> {
-  const created = (await call("/spreadsheets", {
-    method: "POST",
-    body: { properties: { title: `INARA — ${eventName}`.slice(0, 100) } },
-  })) as { spreadsheetId: string; sheets: { properties: { sheetId: number; title: string } }[] };
-  const sheetId = created.sheets[0]?.properties.sheetId;
-  if (sheetId !== undefined) {
-    await call(`/spreadsheets/${created.spreadsheetId}:batchUpdate`, {
+  const botEmail = process.env["GOOGLE_SERVICE_ACCOUNT_EMAIL"] || DEFAULT_SERVICE_ACCOUNT_EMAIL;
+  try {
+    const created = (await call("/spreadsheets", {
       method: "POST",
-      body: {
-        requests: [
-          {
-            updateSheetProperties: {
-              properties: { sheetId, title: eventName.slice(0, 100) },
-              fields: "title",
+      body: { properties: { title: `INARA — ${eventName}`.slice(0, 100) } },
+    })) as { spreadsheetId: string; sheets: { properties: { sheetId: number; title: string } }[] };
+    const sheetId = created.sheets[0]?.properties.sheetId;
+    if (sheetId !== undefined) {
+      await call(`/spreadsheets/${created.spreadsheetId}:batchUpdate`, {
+        method: "POST",
+        body: {
+          requests: [
+            {
+              updateSheetProperties: {
+                properties: { sheetId, title: eventName.slice(0, 100) },
+                fields: "title",
+              },
             },
-          },
-        ],
-      },
-    });
+          ],
+        },
+      });
+    }
+    await writeHeaders(created.spreadsheetId, eventName.slice(0, 100));
+    return created.spreadsheetId;
+  } catch (err) {
+    throw new Error(`Google requires you to create the sheet in your Drive first. Create a Google Sheet, click Share, add ${botEmail} as Editor, then click 'Link' instead.`);
   }
-  await writeHeaders(created.spreadsheetId, eventName.slice(0, 100));
-  return created.spreadsheetId;
 }
 
 /** Returns the title of the first tab of a spreadsheet. */
