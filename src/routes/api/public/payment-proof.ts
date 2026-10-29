@@ -75,7 +75,7 @@ export const Route = createFileRoute("/api/public/payment-proof")({
         if (error) {
           await sb.storage.from("payment-proofs").remove([path]);
           if (error.code === "23505")
-            return json({ error: "This transaction reference has already been submitted" }, 409);
+            return json({ error: "This transaction reference has already been submitted for this registration" }, 409);
           return json({ error: "Could not record payment. Please try again." }, 500);
         }
         // Only move forward from a payable state (guards concurrent double submit).

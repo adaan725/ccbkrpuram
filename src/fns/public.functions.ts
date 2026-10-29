@@ -99,7 +99,21 @@ export const createRegistration = createServerFn({ method: "POST" })
       .select("id, status, created_at")
       .single();
     if (error) {
-      if (error.code === "23505") throw new Error("This USN is already registered for this event");
+      console.error("[createRegistration] Supabase insert failed:", {
+        code: error.code,
+        message: error.message,
+        details: error.details,
+      });
+      if (error.code === "23505") {
+        const msg = `${error.message || ""} ${error.details || ""}`.toLowerCase();
+        if (msg.includes("registrations_unique_usn_event") || (msg.includes("event_id") && msg.includes("usn"))) {
+          throw new Error("This USN is already registered for this event");
+        }
+        if (msg.includes("usn")) {
+          throw new Error("This USN is already registered. If you are registering for a different event, please notify the fest coordinator.");
+        }
+        throw new Error("A registration with these details already exists");
+      }
       throw new Error("Could not save registration. Please try again.");
     }
     if (data.members.length) {

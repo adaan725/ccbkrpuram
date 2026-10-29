@@ -452,3 +452,27 @@ INSERT INTO public.core_committee (id, name, designation, contact, photo_url, so
 ('a5b2e982-7371-45fc-af24-121743330c8f', 'Ms. Kanchana S', 'Assistant professor  Dept. of Commerce & Management  Admission counselor.', '95356 95978', '', 8),
 ('52b9ac1f-f330-4700-9930-0d85b66a8723', 'Ms. Padmashree Jain A B', 'Chief Admission Officer', '98443 48833', '', 9)
 ON CONFLICT (id) DO NOTHING;
+
+-- === Migration: 0014_allow_multi_event_registration.sql ===
+ALTER TABLE public.registrations DROP CONSTRAINT IF EXISTS registrations_usn_key CASCADE;
+ALTER TABLE public.registrations DROP CONSTRAINT IF EXISTS registrations_email_key CASCADE;
+ALTER TABLE public.registrations DROP CONSTRAINT IF EXISTS registrations_mobile_key CASCADE;
+
+DROP INDEX IF EXISTS public.registrations_usn_key;
+DROP INDEX IF EXISTS public.registrations_usn_idx;
+DROP INDEX IF EXISTS public.registrations_usn_unique;
+DROP INDEX IF EXISTS public.registrations_unique_usn;
+DROP INDEX IF EXISTS public.registrations_lower_usn_idx;
+DROP INDEX IF EXISTS public.registrations_email_key;
+DROP INDEX IF EXISTS public.registrations_email_idx;
+DROP INDEX IF EXISTS public.registrations_mobile_key;
+
+DROP INDEX IF EXISTS public.registrations_unique_usn_event;
+CREATE UNIQUE INDEX registrations_unique_usn_event
+ON public.registrations (event_id, lower(usn))
+WHERE status <> 'CANCELLED';
+
+DROP INDEX IF EXISTS public.payment_utr_unique;
+CREATE UNIQUE INDEX IF NOT EXISTS payment_one_submission_per_utr_and_reg
+ON public.payment_submissions (registration_id, upper(utr))
+WHERE status <> 'REJECTED';

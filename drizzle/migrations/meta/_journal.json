@@ -99,6 +99,13 @@
       "when": 1793090853961,
       "tag": "0013_atomic_admin_page_content",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1793100000000,
+      "tag": "0014_allow_multi_event_registration",
+      "breakpoints": true
     }
   ]
 }
