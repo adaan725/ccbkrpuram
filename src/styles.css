@@ -180,6 +180,15 @@ html:has(.inara-home) { scroll-behavior: smooth; scroll-padding-top: 100px; }
     font-family: var(--font-display);
     letter-spacing: -0.02em;
   }
+  select {
+    color-scheme: dark;
+    background-color: var(--inara-panel);
+    color: var(--inara-starlight-white);
+  }
+  select option {
+    background-color: var(--inara-navy);
+    color: var(--inara-starlight-white);
+  }
 }
 
 @utility text-spotlight {
