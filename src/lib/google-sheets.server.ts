@@ -62,23 +62,36 @@ async function getGoogleAccessToken(): Promise<string | null> {
     const rawJson = process.env["GOOGLE_SERVICE_ACCOUNT_JSON"];
     if (rawJson) {
       try {
-        const parsed = JSON.parse(rawJson);
-        clientEmail = parsed.client_email;
-        privateKeyPem = parsed.private_key;
+        const cleanedJson = rawJson.trim().replace(/^["']|["']$/g, "");
+        const parsed = JSON.parse(cleanedJson);
+        clientEmail = clientEmail || parsed.client_email;
+        privateKeyPem = privateKeyPem || parsed.private_key;
       } catch {
         // ignore
       }
     }
   }
 
-  if (!clientEmail || !privateKeyPem) {
+  if (clientEmail) {
+    clientEmail = clientEmail.trim().replace(/^["']|["']$/g, "").trim();
+  }
+  if (!clientEmail) {
+    clientEmail = DEFAULT_SERVICE_ACCOUNT_EMAIL;
+  }
+
+  if (!privateKeyPem) {
     return null; // Fallback to Lovable gateway if available
   }
 
   const pem = privateKeyPem
+    .trim()
+    .replace(/^["']|["']$/g, "")
     .replace(/-----BEGIN PRIVATE KEY-----/g, "")
     .replace(/-----END PRIVATE KEY-----/g, "")
     .replace(/\\n/g, "")
+    .replace(/\r/g, "")
+    .replace(/\n/g, "")
+    .replace(/["']/g, "")
     .replace(/\s+/g, "");
   const binary = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
 
