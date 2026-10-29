@@ -157,11 +157,12 @@ export const createRegistration = createServerFn({ method: "POST" })
         console.warn("Failed to dispatch ticket email for free event:", err);
       }
     }
-    if (ev.google_sheet_id) {
+    const sheets = await import("@/lib/google-sheets.server");
+    const targetSheetId = ev.google_sheet_id || sheets.getMasterSpreadsheetId();
+    if (targetSheetId) {
       try {
-        const sheets = await import("@/lib/google-sheets.server");
         await sheets.appendRegistrationRow(
-          ev.google_sheet_id,
+          targetSheetId,
           ev.name,
           {
             ref,

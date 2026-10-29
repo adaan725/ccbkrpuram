@@ -21,17 +21,17 @@ export async function syncPaymentToSheet(
   try {
     const { data: sub } = await sb
       .from("payment_submissions")
-      .select("id, utr, amount, status, screenshot_path, ocr_txn_id, ocr_amount, duplicate_flag, screening_status, screening_reason, rejection_reason, registration_id, registrations(id, ref, leader_name, email, team_name, amount, created_at, event_id, events(slug, google_sheet_id))")
+      .select("id, utr, amount, status, screenshot_path, ocr_txn_id, ocr_amount, duplicate_flag, screening_status, screening_reason, rejection_reason, registration_id, registrations(id, ref, leader_name, email, team_name, amount, created_at, event_id, events(name, slug, google_sheet_id))")
       .eq("id", submissionId)
       .maybeSingle();
     const reg = sub?.registrations as unknown as {
       id: string; ref: string; leader_name: string; email: string; team_name: string | null; amount: number;
-      created_at: string; event_id: string; events: { slug: string; google_sheet_id: string | null } | null;
+      created_at: string; event_id: string; events: { name: string; slug: string; google_sheet_id: string | null } | null;
     } | null;
-    const sheetId = reg?.events?.google_sheet_id;
+    const sheets = await import("@/lib/google-sheets.server");
+    const sheetId = reg?.events?.google_sheet_id || sheets.getMasterSpreadsheetId();
     if (!sub || !reg || !sheetId) return;
     const { data: ticket } = await sb.from("tickets").select("ticket_code, status").eq("registration_id", reg.id).maybeSingle();
-    const sheets = await import("@/lib/google-sheets.server");
     const now = new Date().toISOString();
     const status = verificationStatus(sub.status, sub.screening_status);
     const reasonText = sub.status === "REJECTED" ? sub.rejection_reason ?? "" : sub.screening_reason ?? "";
@@ -59,6 +59,11 @@ export async function syncPaymentToSheet(
     }
 
     await sheets.appendToTab(sheetId, "AuditLog", [now, reg.ref, action, reason || `${status}${reasonText ? `: ${reasonText}` : ""}`, actor, sub.id]);
+
+    // Also update the status column in the event tab
+    if (reg.events?.name) {
+      await sheets.updateRegistrationStatus(sheetId, reg.events.name, reg.ref, status);
+    }
   } catch (err) {
     console.error("Payment sheet sync failed for submission", submissionId, err);
   }

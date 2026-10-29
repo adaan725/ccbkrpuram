@@ -4,6 +4,11 @@
 const GOOGLE_SHEETS_API_BASE = "https://sheets.googleapis.com/v4";
 const LOVABLE_GATEWAY_URL = "https://connector-gateway.lovable.dev/google_sheets/v4";
 export const DEFAULT_SERVICE_ACCOUNT_EMAIL = "inara-sheets-bot@sonorous-summer-513113-a2.iam.gserviceaccount.com";
+export const DEFAULT_MASTER_SPREADSHEET_ID = "1XsMR8HEEs_tm6U7CptEwTvnpOyAroz3OMf0kpdxc-FA";
+
+export function getMasterSpreadsheetId(): string {
+  return process.env["GOOGLE_MASTER_SPREADSHEET_ID"] || DEFAULT_MASTER_SPREADSHEET_ID;
+}
 
 export const SHEET_HEADERS = [
   "Registration ID",
@@ -233,16 +238,61 @@ export async function writeHeaders(spreadsheetId: string, sheetTitle: string) {
   });
 }
 
+export async function resolveOrAddEventTab(spreadsheetId: string, eventName: string): Promise<string> {
+  try {
+    const meta = (await call(`/spreadsheets/${spreadsheetId}?fields=sheets.properties.title`)) as {
+      sheets: { properties: { title: string } }[];
+    };
+    const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
+    const targetNorm = norm(eventName);
+    const match = meta.sheets?.find((s) => norm(s.properties.title) === targetNorm);
+    if (match) return match.properties.title;
+
+    const title = eventName.slice(0, 100);
+    await call(`/spreadsheets/${spreadsheetId}:batchUpdate`, {
+      method: "POST",
+      body: { requests: [{ addSheet: { properties: { title } } }] },
+    });
+    await writeHeaders(spreadsheetId, title);
+    return title;
+  } catch {
+    return eventName;
+  }
+}
+
 export async function appendRegistrationRow(
   spreadsheetId: string,
   sheetTitle: string,
   reg: SheetReg,
   teammates: string[] = [],
 ) {
+  const actualTab = await resolveOrAddEventTab(spreadsheetId, sheetTitle);
   await call(
-    `/spreadsheets/${spreadsheetId}/values/${a1(sheetTitle, "A1:M")}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
-    { method: "POST", body: { values: [rowValues(sheetTitle, reg, teammates)] } },
+    `/spreadsheets/${spreadsheetId}/values/${a1(actualTab, "A1:M")}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
+    { method: "POST", body: { values: [rowValues(actualTab, reg, teammates)] } },
   );
+}
+
+export async function updateRegistrationStatus(
+  spreadsheetId: string,
+  eventName: string,
+  ref: string,
+  status: string,
+) {
+  try {
+    const actualTab = await resolveOrAddEventTab(spreadsheetId, eventName);
+    const refs = await readKeyColumns(spreadsheetId, actualTab);
+    const idx = refs.findIndex((r) => r[0] === ref);
+    if (idx >= 0) {
+      // Column L is the 12th column (Status in SHEET_HEADERS)
+      await call(
+        `/spreadsheets/${spreadsheetId}/values/${a1(actualTab, `L${idx + 2}`)}?valueInputOption=USER_ENTERED`,
+        { method: "PUT", body: { values: [[safeCell(status)]] } },
+      );
+    }
+  } catch (err) {
+    console.warn(`Failed to update status for ${ref} in ${eventName}:`, err);
+  }
 }
 
 /** Registration IDs already present in the sheet (column A), used to avoid backfill duplicates. */
