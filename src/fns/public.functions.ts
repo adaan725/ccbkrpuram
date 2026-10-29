@@ -230,3 +230,64 @@ export const lookupRegistration = createServerFn({ method: "POST" })
     await sb.from("audit_logs").insert({ action: "ACCESS_LINK_REISSUED", entity: "registration", entity_id: reg.id });
     return { token };
   });
+
+export const lookupAllRegistrations = createServerFn({ method: "POST" })
+  .validator((input: unknown) =>
+    z
+      .object({
+        usn: z.string().trim().min(3, "Enter a valid USN").max(30),
+        email: z.string().trim().toLowerCase().email("Enter a valid email"),
+        mobile: z.string().trim().min(10, "Enter a valid phone number").max(16),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data }) => {
+    const { randomHex, sha256Hex } = await import("@/lib/server-utils");
+    await rateLimit(`lookup-all:${await ip()}`, 8, 900);
+    const cleanUsn = data.usn.toUpperCase();
+    await rateLimit(`lookup-usn:${cleanUsn}`, 5, 900);
+    const sb = await admin();
+
+    const { data: regs, error } = await sb
+      .from("registrations")
+      .select("id, ref, amount, status, mobile, events(id, name, category, slug)")
+      .ilike("usn", cleanUsn)
+      .eq("email", data.email)
+      .order("created_at", { ascending: false });
+
+    if (error || !regs || regs.length === 0) {
+      throw new Error("No registrations found matching those details");
+    }
+
+    const digits = (s: string) => s.replace(/\D/g, "").slice(-10);
+    const matching = regs.filter((r) => digits(r.mobile) === digits(data.mobile));
+
+    if (matching.length === 0) {
+      throw new Error("No registrations found matching those details");
+    }
+
+    const results = await Promise.all(
+      matching.map(async (r) => {
+        const token = randomHex(32);
+        await sb.from("registrations").update({ access_token_hash: await sha256Hex(token) }).eq("id", r.id);
+        const ev = Array.isArray(r.events) ? r.events[0] : r.events;
+        return {
+          ref: r.ref,
+          status: r.status,
+          amount: r.amount,
+          eventName: ev?.name ?? "Event",
+          category: ev?.category ?? "EVENT",
+          token,
+        };
+      }),
+    );
+
+    await sb.from("audit_logs").insert({
+      action: "ACCESS_LINKS_REISSUED_BULK",
+      entity: "registration",
+      entity_id: cleanUsn,
+      details: { count: results.length, refs: results.map((x) => x.ref) },
+    });
+
+    return { registrations: results };
+  });
