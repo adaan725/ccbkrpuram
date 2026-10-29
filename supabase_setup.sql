@@ -471,8 +471,3 @@ DROP INDEX IF EXISTS public.registrations_unique_usn_event;
 CREATE UNIQUE INDEX registrations_unique_usn_event
 ON public.registrations (event_id, lower(usn))
 WHERE status <> 'CANCELLED';
-
-DROP INDEX IF EXISTS public.payment_utr_unique;
-CREATE UNIQUE INDEX IF NOT EXISTS payment_one_submission_per_utr_and_reg
-ON public.payment_submissions (registration_id, upper(utr))
-WHERE status <> 'REJECTED';
