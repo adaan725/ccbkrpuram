@@ -81,7 +81,7 @@ export const createRegistration = createServerFn({ method: "POST" })
     const amount = isFree ? 0 : calculateFee(ev, count); // server-side authoritative fee
     const token = randomHex(32);
     const ref = randomRef();
-    const initialStatus = isFree ? "APPROVED" : "PAYMENT_DUE";
+    const initialStatus = "PAYMENT_DUE";
     const { data: reg, error } = await sb
       .from("registrations")
       .insert({
@@ -136,26 +136,12 @@ export const createRegistration = createServerFn({ method: "POST" })
       }
     }
     if (isFree) {
-      const ticketCode = "TKT-" + randomHex(5).toUpperCase();
-      const ticketToken = randomHex(32);
-      await sb.from("tickets").insert({
-        registration_id: reg.id,
-        ticket_code: ticketCode,
-        token: ticketToken,
-        status: "ACTIVE",
-      });
       await sb.from("audit_logs").insert({
         action: "FREE_EVENT_REGISTERED",
         entity: "registration",
         entity_id: reg.id,
-        details: { ref, ticket_code: ticketCode, amount: 0 },
+        details: { ref, amount: 0, pending_verification: true },
       });
-      try {
-        const { sendTicketEmail } = await import("@/lib/ticket-email.server");
-        await sendTicketEmail({ registrationId: reg.id, sb, accessToken: token });
-      } catch (err) {
-        console.warn("Failed to dispatch ticket email for free event:", err);
-      }
     }
     const sheets = await import("@/lib/google-sheets.server");
     const targetSheetId = ev.google_sheet_id || sheets.getMasterSpreadsheetId();

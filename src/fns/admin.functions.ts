@@ -117,17 +117,36 @@ export const listPayments = createServerFn({ method: "POST" })
     const sb = await requireRole(context.supabase, context.userId, ["admin"]);
     const { data: rows, error } = await sb
       .from("payment_submissions")
-      .select("id, utr, amount, status, created_at, reviewed_at, rejection_reason, screenshot_path, ocr_txn_id, ocr_amount, screening_status, screening_reason, duplicate_flag, screened_at, auto_confirmed, authenticity_score, registrations(ref, leader_name, team_name, college, mobile, amount, participant_count, events(name))")
+      .select("id, registration_id, utr, amount, status, created_at, reviewed_at, rejection_reason, screenshot_path, ocr_txn_id, ocr_amount, screening_status, screening_reason, duplicate_flag, screened_at, auto_confirmed, authenticity_score, registrations(id, ref, leader_name, team_name, college, usn, email, mobile, amount, participant_count, student_id_path, events(name))")
       .eq("status", data.status)
       .order("created_at", { ascending: data.status === "SUBMITTED" })
       .limit(200);
     if (error) throw new Error("Could not load payments");
-    const paths = (rows ?? []).map((r) => r.screenshot_path);
-    const signed = paths.length
-      ? await sb.storage.from("payment-proofs").createSignedUrls(paths, 300)
-      : { data: [] };
-    const urlMap = new Map((signed.data ?? []).map((s) => [s.path, s.signedUrl]));
-    return (rows ?? []).map(({ screenshot_path, ...r }) => ({ ...r, screenshot_url: urlMap.get(screenshot_path) ?? null }));
+    const paymentPaths = (rows ?? []).filter((r) => r.amount > 0).map((r) => r.screenshot_path);
+    const freeIdPaths = (rows ?? []).filter((r) => r.amount === 0).map((r) => r.screenshot_path);
+    const allStudentIdPaths = Array.from(new Set([
+      ...freeIdPaths,
+      ...(rows ?? []).map((r) => (r.registrations as any)?.student_id_path).filter((p): p is string => Boolean(p)),
+    ]));
+
+    const [signedProofs, signedStudentIds] = await Promise.all([
+      paymentPaths.length ? sb.storage.from("payment-proofs").createSignedUrls(paymentPaths, 300) : { data: [] },
+      allStudentIdPaths.length ? sb.storage.from("student-ids").createSignedUrls(allStudentIdPaths, 300) : { data: [] },
+    ]);
+    const proofMap = new Map((signedProofs.data ?? []).map((s) => [s.path, s.signedUrl]));
+    const idMap = new Map((signedStudentIds.data ?? []).map((s) => [s.path, s.signedUrl]));
+
+    return (rows ?? []).map(({ screenshot_path, ...r }) => {
+      const reg = r.registrations as any;
+      const isFree = r.amount === 0;
+      const screenshot_url = isFree ? (idMap.get(screenshot_path) ?? null) : (proofMap.get(screenshot_path) ?? null);
+      const student_id_url = reg?.student_id_path ? (idMap.get(reg.student_id_path) ?? null) : null;
+      return {
+        ...r,
+        screenshot_url,
+        student_id_url,
+      };
+    });
   });
 
 /**
@@ -140,8 +159,8 @@ export const approvePayment = createServerFn({ method: "POST" })
     z
       .object({
         id: z.string().uuid(),
-        bankChecked: z.literal(true, { errorMap: () => ({ message: "Confirm you checked the receiving account" }) }),
-        note: z.string().trim().min(3, "Add a note, e.g. where you verified the credit").max(300),
+        bankChecked: z.literal(true, { errorMap: () => ({ message: "Confirm you checked the receiving account or student ID" }) }),
+        note: z.string().trim().min(3, "Add a note, e.g. where you verified the credit or student ID").max(300),
       })
       .parse(i),
   )
@@ -160,6 +179,18 @@ export const approvePayment = createServerFn({ method: "POST" })
     });
     const { syncPaymentToSheet } = await import("@/lib/payment-sheet-sync.server");
     await syncPaymentToSheet(sb, data.id, "PAYMENT_CONFIRMED", data.note, context.userId);
+
+    // Automatically send official ticket email with PDF attached
+    try {
+      const { data: sub } = await sb.from("payment_submissions").select("registration_id").eq("id", data.id).single();
+      if (sub?.registration_id) {
+        const { sendTicketEmail } = await import("@/lib/ticket-email.server");
+        await sendTicketEmail({ registrationId: sub.registration_id, sb });
+      }
+    } catch (e) {
+      console.warn("Failed to dispatch ticket email automatically:", e);
+    }
+
     return r;
   });
 
@@ -192,6 +223,23 @@ export const rejectPayment = createServerFn({ method: "POST" })
     }
     const { syncPaymentToSheet } = await import("@/lib/payment-sheet-sync.server");
     await syncPaymentToSheet(sb, data.id, action, reason, context.userId);
+
+    // Automatically send rejection/fix email to student
+    try {
+      const { data: sub } = await sb.from("payment_submissions").select("registration_id").eq("id", data.id).single();
+      if (sub?.registration_id) {
+        const { sendPaymentRejectionEmail } = await import("@/lib/ticket-email.server");
+        await sendPaymentRejectionEmail({
+          registrationId: sub.registration_id,
+          reason: data.reason,
+          kind: data.kind,
+          sb,
+        });
+      }
+    } catch (e) {
+      console.warn("Failed to dispatch payment rejection email:", e);
+    }
+
     return r;
   });
 
@@ -229,7 +277,7 @@ export const listRegistrations = createServerFn({ method: "GET" })
     const rows = [];
     for (let offset = 0; ; offset += 1000) {
       const { data, error } = await sb.from("registrations")
-        .select("event_id, ref, leader_name, college, usn, email, mobile, team_name, participant_count, amount, status, created_at, student_id_path, events(name), team_members(name, usn)")
+        .select("id, event_id, ref, leader_name, college, usn, email, mobile, team_name, participant_count, amount, status, created_at, student_id_path, events(name), team_members(name, usn)")
         .order("created_at", { ascending: false }).order("id").range(offset, offset + 999);
       if (error) throw new Error("Could not load registrations");
       rows.push(...(data ?? []));
@@ -624,6 +672,30 @@ export const backfillAllSheets = createServerFn({ method: "POST" })
     }
     await sb.from("audit_logs").insert({ actor: context.userId, action: "ALL_SHEETS_BACKFILLED", entity: "event", details: { totalAdded } });
     return { totalAdded };
+  });
+
+export const sendManualTicketEmail = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((i: { registrationId: string }) => z.object({ registrationId: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin", "volunteer"]);
+    const { sendTicketEmail } = await import("@/lib/ticket-email.server");
+    const result = await sendTicketEmail({ registrationId: data.registrationId, sb });
+    if (!result.ok) throw new Error(result.error ?? "Failed to send email");
+    return { ok: true };
+  });
+
+export const sendManualRejectionEmail = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((i: { registrationId: string; reason: string }) =>
+    z.object({ registrationId: z.string().uuid(), reason: z.string().min(1) }).parse(i),
+  )
+  .handler(async ({ data, context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin", "volunteer"]);
+    const { sendPaymentRejectionEmail } = await import("@/lib/ticket-email.server");
+    const result = await sendPaymentRejectionEmail({ registrationId: data.registrationId, reason: data.reason, sb });
+    if (!result.ok) throw new Error(result.error ?? "Failed to send email");
+    return { ok: true };
   });
 
 export const getQueuedEmailStatus = createServerFn({ method: "GET" })

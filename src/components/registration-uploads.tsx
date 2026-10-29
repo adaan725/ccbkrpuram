@@ -55,7 +55,9 @@ export function RegistrationUploads({ studentId, onStudentId, payment, onPayment
     <legend className="text-sm font-semibold text-coral">{hidePayment ? "Student ID" : "Payment & student ID"}</legend>
     <div className="space-y-1.5">
       <Label htmlFor="student-id" className="flex items-center justify-between">
-        <span>Student ID (JPG, max 5 MB)</span>
+        <span>
+          Student ID card photo <span className="text-destructive">*</span> (JPG, max 5 MB)
+        </span>
         {compressingId && <span className="flex items-center gap-1 text-xs text-coral"><Loader2 className="h-3 w-3 animate-spin" />Compressing...</span>}
       </Label>
       <Input
@@ -65,6 +67,7 @@ export function RegistrationUploads({ studentId, onStudentId, payment, onPayment
         disabled={compressingId}
         onChange={(e) => handleStudentId(e.target.files?.[0] ?? null)}
       />
+      <p className="text-xs text-muted-foreground">Upload a clear photo of your student ID card. Required for entry approval.</p>
       {studentId && !compressingId && (
         <p className="flex items-center gap-1 break-all text-xs text-success">
           <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />

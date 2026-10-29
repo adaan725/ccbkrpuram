@@ -110,21 +110,38 @@ function Portal() {
             </div>
 
             {r.status === "PAYMENT_PENDING" && (
-              <Notice icon={Clock} tone="warning" title="Payment awaiting organiser verification">
-                We received your payment proof. Organisers will verify it manually — your ticket appears here once approved. You do not need to submit again.
-                {d.submissions[0]?.screening_status === "REVIEW_REQUIRED" && (
-                  <span className="mt-1 block text-xs">
-                    Automatic check: {d.submissions[0].screening_reason ?? "needs a closer look"} — the organisers will review it.
-                  </span>
-                )}
-              </Notice>
+              r.amount === 0 ? (
+                <Notice icon={Clock} tone="warning" title="Student ID awaiting organiser verification">
+                  We received your registration and student ID card. Organisers are verifying your ID — your entry ticket and QR pass will appear here and be emailed to you as soon as approved.
+                </Notice>
+              ) : (
+                <Notice icon={Clock} tone="warning" title="Payment awaiting organiser verification">
+                  We received your payment proof. Organisers will verify it manually — your ticket appears here once approved. You do not need to submit again.
+                  {d.submissions[0]?.screening_status === "REVIEW_REQUIRED" && (
+                    <span className="mt-1 block text-xs">
+                      Automatic check: {d.submissions[0].screening_reason ?? "needs a closer look"} — the organisers will review it.
+                    </span>
+                  )}
+                </Notice>
+              )
             )}
             {r.status === "PAYMENT_REJECTED" && (
-              <Notice icon={XCircle} tone="destructive" title="Payment proof was rejected">
-                Reason: <b>{r.rejection_reason}</b>. Please fix the issue and submit your payment proof again below.
+              r.amount === 0 ? (
+                <Notice icon={XCircle} tone="destructive" title="Student ID verification was rejected">
+                  Reason: <b>{r.rejection_reason}</b>. Please re-upload a clear and valid college student ID card above.
+                </Notice>
+              ) : (
+                <Notice icon={XCircle} tone="destructive" title="Payment proof was rejected">
+                  Reason: <b>{r.rejection_reason}</b>. Please fix the issue and submit your payment proof again below.
+                </Notice>
+              )
+            )}
+            {r.amount === 0 && r.status === "PAYMENT_DUE" && (
+              <Notice icon={Clock} tone="warning" title="Student ID upload required">
+                Please upload a clear photo of your student ID card above to submit your registration for approval.
               </Notice>
             )}
-            {(r.status === "PAYMENT_DUE" || r.status === "PAYMENT_REJECTED") && <PaymentForm d={d} token={token} />}
+            {r.amount > 0 && (r.status === "PAYMENT_DUE" || r.status === "PAYMENT_REJECTED") && <PaymentForm d={d} token={token} />}
             {r.status === "APPROVED" && !d.ticket && (
               <Notice icon={Clock} tone="warning" title="Ticket being prepared">Your payment is approved. Refresh in a moment.</Notice>
             )}

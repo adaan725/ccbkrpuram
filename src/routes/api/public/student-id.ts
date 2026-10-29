@@ -18,14 +18,50 @@ export const Route = createFileRoute("/api/public/student-id")({
     const invalid = validateStudentId(bytes, file.size, file.type);
     if (invalid) return Response.json({ error: invalid }, { status: 400 });
     const hash = await sha256Hex(token);
-    const { data: reg } = await sb.from("registrations").select("id, student_id_path").eq("access_token_hash", hash).maybeSingle();
+    const { data: reg } = await sb.from("registrations").select("id, ref, amount, student_id_path").eq("access_token_hash", hash).maybeSingle();
     if (!reg) return Response.json({ error: "Registration not found" }, { status: 404 });
     const path = `${reg.id}/${crypto.randomUUID()}.jpg`;
     const upload = await sb.storage.from("student-ids").upload(path, bytes, { contentType: "image/jpeg" });
     if (upload.error) return Response.json({ error: "Student ID upload failed" }, { status: 500 });
-    const { data: saved, error } = await sb.from("registrations").update({ student_id_path: path }).eq("id", reg.id).eq("access_token_hash", hash).select("id").maybeSingle();
+    const updatePayload: { student_id_path: string; status?: string } = { student_id_path: path };
+    if (reg.amount === 0) {
+      updatePayload.status = "PAYMENT_PENDING";
+    }
+    const { data: saved, error } = await sb.from("registrations").update(updatePayload).eq("id", reg.id).eq("access_token_hash", hash).select("id").maybeSingle();
     if (error || !saved) { await sb.storage.from("student-ids").remove([path]); return Response.json({ error: "Could not save student ID. Try again." }, { status: 409 }); }
-    if (reg.student_id_path) await sb.storage.from("student-ids").remove([reg.student_id_path]);
+    if (reg.student_id_path && reg.student_id_path !== path) await sb.storage.from("student-ids").remove([reg.student_id_path]);
+
+    // If free event, register into review queue for admin verification
+    if (reg.amount === 0) {
+      const { data: existingSub } = await sb.from("payment_submissions").select("id").eq("registration_id", reg.id).maybeSingle();
+      if (existingSub) {
+        await sb.from("payment_submissions").update({
+          screenshot_path: path,
+          status: "SUBMITTED",
+          screening_status: "REVIEW_REQUIRED",
+          screening_reason: "Student ID re-uploaded for verification",
+          rejection_reason: null,
+        }).eq("id", existingSub.id);
+      } else {
+        await sb.from("payment_submissions").insert({
+          registration_id: reg.id,
+          utr: `FREE-${reg.ref}`,
+          screenshot_path: path,
+          amount: 0,
+          status: "SUBMITTED",
+          screening_status: "REVIEW_REQUIRED",
+          screening_reason: "Student ID verification required",
+        });
+      }
+    }
+
+    await sb.from("audit_logs").insert({
+      action: "STUDENT_ID_UPLOADED",
+      entity: "registration",
+      entity_id: reg.id,
+      details: { ref: reg.ref, path, is_free: reg.amount === 0 },
+    });
+
     return Response.json({ ok: true });
   } } },
 });

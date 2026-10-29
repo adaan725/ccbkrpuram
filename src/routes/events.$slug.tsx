@@ -88,8 +88,10 @@ function EventRegistration({ ev, slug, settings }: { ev: Awaited<ReturnType<type
     if (isTeam && !f.team_name.trim()) errs["team_name"] = "Team name is required";
     if (ev.requires_gender && !f.gender) errs["gender"] = "Select a division";
     let compressedId = studentId;
-    if (compressedId) {
-      compressedId = await compressImage(compressedId, { maxWidth: 1600, maxHeight: 1600, quality: 0.82, mimeType: "image/jpeg" });
+    if (!studentId) {
+      errs["uploads"] = "Student ID card photo is required";
+    } else {
+      compressedId = await compressImage(studentId, { maxWidth: 1600, maxHeight: 1600, quality: 0.82, mimeType: "image/jpeg" });
       const invalid = validateStudentId(new Uint8Array(await compressedId.arrayBuffer()), compressedId.size, compressedId.type);
       if (invalid) errs["uploads"] = invalid;
     }

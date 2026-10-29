@@ -290,7 +290,7 @@ export async function sendTicketEmail({
                 ${reg.team_name ? `<tr><td style="border-bottom: 1px solid #2c2966; color: #9ca3af; font-size: 13px;">Team Name</td><td style="border-bottom: 1px solid #2c2966; color: #ffffff; text-align: right;">${reg.team_name}</td></tr>` : ""}
                 <tr>
                   <td style="color: #9ca3af; font-size: 13px;">Amount Paid</td>
-                  <td style="color: #10b981; font-weight: bold; font-size: 15px; text-align: right;">₹${reg.amount}</td>
+                  <td style="color: #10b981; font-weight: bold; font-size: 15px; text-align: right;">${reg.amount === 0 ? "Free Entry" : `₹${reg.amount}`}</td>
                 </tr>
               </table>
 
