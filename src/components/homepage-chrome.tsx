@@ -19,6 +19,7 @@ export function HomepageHeader({ settings }: { settings: FestSettings }) {
         <nav aria-label="Homepage navigation" className="hidden items-center gap-5 text-xs font-medium lg:flex">
           {sections.map(([label, id]) => <a key={id} href={`#${id}`} className="text-muted-foreground transition-colors hover:text-primary">{label}</a>)}
           <Link to="/wall-of-fame" className="text-muted-foreground transition-colors hover:text-primary font-medium">Wall of Fame</Link>
+          <Link to="/lookup" className="text-muted-foreground transition-colors hover:text-primary font-medium">My registration</Link>
         </nav>
         <div className="flex items-center gap-2">
           <Button asChild variant="hero" size="sm"><Link to="/events">Register Now <ArrowUpRight className="h-4 w-4" /></Link></Button>
