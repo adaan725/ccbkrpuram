@@ -196,6 +196,54 @@ export type Database = {
         }
         Relationships: []
       }
+      event_winners: {
+        Row: {
+          college_name: string
+          created_at: string
+          description: string | null
+          event_name: string
+          id: string
+          is_published: boolean
+          photo_url: string
+          position: string
+          prize: string | null
+          sort_order: number
+          team_members: string | null
+          updated_at: string
+          winner_name: string
+        }
+        Insert: {
+          college_name?: string
+          created_at?: string
+          description?: string | null
+          event_name: string
+          id?: string
+          is_published?: boolean
+          photo_url?: string
+          position?: string
+          prize?: string | null
+          sort_order?: number
+          team_members?: string | null
+          updated_at?: string
+          winner_name: string
+        }
+        Update: {
+          college_name?: string
+          created_at?: string
+          description?: string | null
+          event_name?: string
+          id?: string
+          is_published?: boolean
+          photo_url?: string
+          position?: string
+          prize?: string | null
+          sort_order?: number
+          team_members?: string | null
+          updated_at?: string
+          winner_name?: string
+        }
+        Relationships: []
+      }
       fest_settings: {
         Row: {
           auto_confirm_payments: boolean

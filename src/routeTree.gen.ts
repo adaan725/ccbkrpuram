@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as LookupRouteImport } from './routes/lookup'
+import { Route as WallOfFameRouteImport } from './routes/wall-of-fame'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as EventsSlugRouteImport } from './routes/events.$slug'
 import { Route as RTokenRouteImport } from './routes/r.$token'
@@ -33,6 +34,11 @@ const HelpRoute = HelpRouteImport.update({
 const LookupRoute = LookupRouteImport.update({
   id: '/lookup',
   path: '/lookup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WallOfFameRoute = WallOfFameRouteImport.update({
+  id: '/wall-of-fame',
+  path: '/wall-of-fame',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventsIndexRoute = EventsIndexRouteImport.update({
@@ -75,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/help': typeof HelpRoute
   '/lookup': typeof LookupRoute
+  '/wall-of-fame': typeof WallOfFameRoute
   '/events/$slug': typeof EventsSlugRoute
   '/r/$token': typeof RTokenRoute
   '/events/': typeof EventsIndexRoute
@@ -87,6 +94,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/help': typeof HelpRoute
   '/lookup': typeof LookupRoute
+  '/wall-of-fame': typeof WallOfFameRoute
   '/events/$slug': typeof EventsSlugRoute
   '/r/$token': typeof RTokenRoute
   '/events': typeof EventsIndexRoute
@@ -100,6 +108,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/help': typeof HelpRoute
   '/lookup': typeof LookupRoute
+  '/wall-of-fame': typeof WallOfFameRoute
   '/events/$slug': typeof EventsSlugRoute
   '/r/$token': typeof RTokenRoute
   '/events/': typeof EventsIndexRoute
@@ -114,6 +123,7 @@ export interface FileRouteTypes {
     | '/'
     | '/help'
     | '/lookup'
+    | '/wall-of-fame'
     | '/events/$slug'
     | '/r/$token'
     | '/events/'
@@ -126,6 +136,7 @@ export interface FileRouteTypes {
     | '/'
     | '/help'
     | '/lookup'
+    | '/wall-of-fame'
     | '/events/$slug'
     | '/r/$token'
     | '/events'
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
     | '/'
     | '/help'
     | '/lookup'
+    | '/wall-of-fame'
     | '/events/$slug'
     | '/r/$token'
     | '/events/'
@@ -151,6 +163,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   HelpRoute: typeof HelpRoute
   LookupRoute: typeof LookupRoute
+  WallOfFameRoute: typeof WallOfFameRoute
   EventsSlugRoute: typeof EventsSlugRoute
   RTokenRoute: typeof RTokenRoute
   EventsIndexRoute: typeof EventsIndexRoute
@@ -181,6 +194,13 @@ declare module '@tanstack/react-router' {
       path: '/lookup'
       fullPath: '/lookup'
       preLoaderRoute: typeof LookupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wall-of-fame': {
+      id: '/wall-of-fame'
+      path: '/wall-of-fame'
+      fullPath: '/wall-of-fame'
+      preLoaderRoute: typeof WallOfFameRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/events/': {
@@ -239,6 +259,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   HelpRoute: HelpRoute,
   LookupRoute: LookupRoute,
+  WallOfFameRoute: WallOfFameRoute,
   EventsSlugRoute: EventsSlugRoute,
   RTokenRoute: RTokenRoute,
   EventsIndexRoute: EventsIndexRoute,

@@ -303,3 +303,35 @@ export const lookupAllRegistrations = createServerFn({ method: "POST" })
 
     return { registrations: results };
   });
+
+export const getWallOfFame = createServerFn({ method: "GET" }).handler(async () => {
+  const sb = await admin();
+  const { data, error } = await sb
+    .from("event_winners")
+    .select("*")
+    .eq("is_published", true)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.warn("Could not load wall of fame from DB:", error);
+    return [];
+  }
+
+  const resolveImage = async (url: string) => {
+    if (!url || !url.startsWith("site-image:")) return url;
+    try {
+      const { data: signed } = await sb.storage.from("site-images").createSignedUrl(url.slice(11), 3600);
+      return signed?.signedUrl ?? url;
+    } catch {
+      return url;
+    }
+  };
+
+  return Promise.all(
+    (data ?? []).map(async (w) => ({
+      ...w,
+      display_photo_url: await resolveImage(w.photo_url),
+    }))
+  );
+});

@@ -64,12 +64,32 @@ function Home() {
             <p className="mt-4 max-w-md text-sm leading-7 text-muted-foreground">The annual fest of {s.college_name}. A meeting of culture, ideas and competitive spirit — made for the talent in you.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild variant="hero" size="lg"><Link to="/events">Register Now <ArrowUpRight className="h-4 w-4" /></Link></Button>
-              <Button asChild variant="outline" size="lg"><Link to="/events">Explore Events <ArrowUpRight className="h-4 w-4" /></Link></Button>
+              <Button asChild variant="outline" size="lg"><Link to="/wall-of-fame">Wall of Fame 🏆</Link></Button>
             </div>
             <div className="mt-8 flex flex-wrap gap-5 text-xs font-medium text-muted-foreground">
               <span className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-primary" />{s.event_dates}</span>
               <span className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary" />{s.college_name}</span>
             </div>
+          </div>
+        </section>
+
+        {/* Wall of Fame Spotlight Banner */}
+        <section className="border-b border-border bg-gradient-to-r from-amber-500/10 via-card to-amber-500/5 px-5 py-6">
+          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+            <div className="flex items-center gap-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-amber-500/30 bg-amber-500/15 text-xl select-none">
+                🏆
+              </span>
+              <div>
+                <p className="text-sm font-bold text-foreground">INARA 2026 Wall of Fame</p>
+                <p className="text-xs text-muted-foreground">Celebrate our champions, event winners, and top performers</p>
+              </div>
+            </div>
+            <Button asChild variant="outline" size="sm" className="border-amber-500/40 text-amber-300 hover:bg-amber-500/20">
+              <Link to="/wall-of-fame">
+                View Wall of Fame <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
+              </Link>
+            </Button>
           </div>
         </section>
 

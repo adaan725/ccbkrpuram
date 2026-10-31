@@ -40,6 +40,9 @@ export function SiteHeader() {
           <Link to="/events" className="hidden rounded-md px-3 py-2 text-muted-foreground hover:text-foreground sm:block" activeProps={{ className: "text-foreground" }}>
             Events
           </Link>
+          <Link to="/wall-of-fame" className="whitespace-nowrap rounded-md px-2.5 py-2 text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-semibold" }}>
+            Wall of Fame
+          </Link>
           <Link to="/lookup" className="whitespace-nowrap rounded-md px-2 py-2 text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground" }}>
             My registration
           </Link>
@@ -74,6 +77,7 @@ export function SiteFooter() {
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
             <li><Link to="/" className="hover:text-foreground">Home</Link></li>
             <li><Link to="/events" className="hover:text-foreground">All events</Link></li>
+            <li><Link to="/wall-of-fame" className="hover:text-foreground">Wall of Fame 🏆</Link></li>
             <li><Link to="/lookup" className="hover:text-foreground">Find my registration</Link></li>
             <li><Link to="/help" className="hover:text-foreground">Rules & FAQs</Link></li>
           </ul>
