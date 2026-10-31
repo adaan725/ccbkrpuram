@@ -64,7 +64,7 @@ function Home() {
             <p className="mt-4 max-w-md text-sm leading-7 text-muted-foreground">The annual fest of {s.college_name}. A meeting of culture, ideas and competitive spirit — made for the talent in you.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild variant="hero" size="lg"><Link to="/events">Register Now <ArrowUpRight className="h-4 w-4" /></Link></Button>
-              <Button asChild variant="outline" size="lg"><Link to="/wall-of-fame">Wall of Fame 🏆</Link></Button>
+              <Button asChild variant="outline" size="lg"><Link to="/events">Explore Events <ArrowUpRight className="h-4 w-4" /></Link></Button>
             </div>
             <div className="mt-8 flex flex-wrap gap-5 text-xs font-medium text-muted-foreground">
               <span className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-primary" />{s.event_dates}</span>
