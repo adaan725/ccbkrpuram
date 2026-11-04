@@ -77,6 +77,8 @@ export function SiteFooter() {
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
             <li><Link to="/" className="hover:text-foreground">Home</Link></li>
             <li><Link to="/events" className="hover:text-foreground">All events</Link></li>
+            <li><Link to="/dj" className="hover:text-foreground">DJ Night 🎧</Link></li>
+            <li><Link to="/band" className="hover:text-foreground">Live Band 🎸</Link></li>
             <li><Link to="/wall-of-fame" className="hover:text-foreground">Wall of Fame 🏆</Link></li>
             <li><Link to="/lookup" className="hover:text-foreground">Find my registration</Link></li>
             <li><Link to="/help" className="hover:text-foreground">Rules & FAQs</Link></li>

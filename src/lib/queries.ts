@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { getFestData, getWallOfFame } from "@/fns/public.functions";
+import { getFestData, getWallOfFame, getDjHosts } from "@/fns/public.functions";
 
 export const festQuery = queryOptions({
   queryKey: ["fest"],
@@ -12,6 +12,15 @@ export const wallOfFameQuery = queryOptions({
   queryFn: () => getWallOfFame(),
   staleTime: 30_000,
 });
+
+export const djHostsQuery = queryOptions({
+  queryKey: ["dj-hosts"],
+  queryFn: () => getDjHosts(),
+  staleTime: 60_000,
+});
+
+export type DjHostsData = Awaited<ReturnType<typeof getDjHosts>>;
+export type DjHostItem = DjHostsData[number];
 
 export type WallOfFameData = Awaited<ReturnType<typeof getWallOfFame>>;
 export type WallOfFameWinner = WallOfFameData[number];

@@ -4,16 +4,21 @@ import { ArrowUpRight, CalendarDays, MapPin, Mail, Phone, Mic2, Gamepad2, Trophy
 import pageBg from "@/assets/inara-background.png.asset.json";
 import logoAsset from "@/assets/inara_logo.png.asset.json";
 import { pageText, pageFaqs } from "@/lib/page-content";
-import { festQuery } from "@/lib/queries";
+import { festQuery, djHostsQuery } from "@/lib/queries";
 import { HomepageHeader, HomepageFooter } from "@/components/homepage-chrome";
 import { committeeQuery } from "@/lib/committee-query";
 import { CommitteePhoto } from "@/components/committee-photo";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
+import { getCategoryTheme } from "@/lib/dj-host";
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
-    const [fest] = await Promise.all([context.queryClient.ensureQueryData(festQuery), context.queryClient.ensureQueryData(committeeQuery)]);
+    const [fest] = await Promise.all([
+      context.queryClient.ensureQueryData(festQuery),
+      context.queryClient.ensureQueryData(committeeQuery),
+      context.queryClient.ensureQueryData(djHostsQuery),
+    ]);
     return { image: pageText(fest.settings.page_content, "home", "background", pageBg.url) };
   },
   head: ({ loaderData }) => ({
@@ -47,6 +52,12 @@ function Home() {
   const s = data.settings;
   const text = (key: string, fallback: string) => pageText(s.page_content, "home", key, fallback);
   const { data: committee } = useSuspenseQuery(committeeQuery);
+  const { data: djHosts } = useSuspenseQuery(djHostsQuery);
+
+  const djActs = djHosts.filter((h) => h.category.toUpperCase() === "DJ");
+  const bandActs = djHosts.filter((h) => h.category.toUpperCase() === "BAND" || h.category.toUpperCase().includes("BAND"));
+  const primaryDj = djActs[0];
+  const primaryBand = bandActs[0];
   const hasValue = (value: string | null | undefined) => Boolean(value?.trim() && !value.includes("["));
   return (
     <div className="inara-home">
@@ -90,6 +101,132 @@ function Home() {
                 View Wall of Fame <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
               </Link>
             </Button>
+          </div>
+        </section>
+
+        {/* DJ Night Spotlight Section */}
+        <section id="dj-night" className="home-section border-b border-border bg-gradient-to-r from-cyan-950/20 via-card/50 to-cyan-950/10">
+          <div className="home-container">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-2xl">
+                <p className="home-eyebrow text-primary">
+                  {primaryDj?.eyebrow || "PRO NIGHT · ELECTRONIC & EDM"}
+                </p>
+                <h2 className="home-heading mt-3 sm:mt-4">
+                  {primaryDj?.heading || "The DJ Night Experience"}
+                </h2>
+                <p className="mt-2 font-display text-base font-bold text-starlight sm:text-lg">
+                  {primaryDj?.tagline || "Feel the bass, adrenaline, and live stage beats"}
+                </p>
+                <p className="mt-3 text-sm leading-7 text-muted-foreground whitespace-pre-line">
+                  {primaryDj?.description ||
+                    "An electrifying high-energy night bringing together heart-thumping EDM, Bollywood remixes, and unforgettable crowd moments. Check out the stage photos and behind the scenes."}
+                </p>
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <Button asChild variant="outline" size="lg" className="border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/20">
+                    <Link to={`/${primaryDj?.slug || "dj"}`}>
+                      Explore DJ Night & Photos <ArrowUpRight className="ml-1.5 h-4 w-4" />
+                    </Link>
+                  </Button>
+                  {primaryDj?.performance_date && (
+                    <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                      <CalendarDays className="h-4 w-4 text-primary" /> {primaryDj.performance_date}
+                    </span>
+                  )}
+                  {primaryDj?.stage_venue && (
+                    <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                      <MapPin className="h-4 w-4 text-primary" /> {primaryDj.stage_venue}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* DJ Card / Image */}
+              <div className="relative w-full max-w-md shrink-0 overflow-hidden rounded-2xl border border-cyan-500/30 bg-card/60 p-4 shadow-[0_0_25px_rgba(6,182,212,0.1)]">
+                {primaryDj?.display_card_photo_url || primaryDj?.card_photo_url ? (
+                  <img
+                    src={primaryDj.display_card_photo_url || primaryDj.card_photo_url}
+                    alt={primaryDj.name || "DJ Night"}
+                    className="aspect-video w-full rounded-xl object-cover border border-border"
+                  />
+                ) : (
+                  <div className="grid aspect-video w-full place-items-center rounded-xl border border-dashed border-cyan-500/30 bg-cyan-950/20 text-4xl">
+                    🎧
+                  </div>
+                )}
+                <div className="mt-3 flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
+                    {primaryDj?.badge || "PRO NIGHT HEADLINER"}
+                  </span>
+                  <span className="text-xs text-muted-foreground font-semibold">
+                    {primaryDj?.name || "Star DJ Performance"}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Live Band Spotlight Section (Same like DJ) */}
+        <section id="live-band" className="home-section border-b border-border bg-gradient-to-r from-amber-950/20 via-card/50 to-amber-950/10">
+          <div className="home-container">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-2xl">
+                <p className="home-eyebrow text-amber-400">
+                  {primaryBand?.eyebrow || "PRO NIGHT · LIVE IN CONCERT"}
+                </p>
+                <h2 className="home-heading mt-3 sm:mt-4">
+                  {primaryBand?.heading || "The Live Band Experience"}
+                </h2>
+                <p className="mt-2 font-display text-base font-bold text-starlight sm:text-lg">
+                  {primaryBand?.tagline || "Soulful chords, rock anthems, and indie fusion live"}
+                </p>
+                <p className="mt-3 text-sm leading-7 text-muted-foreground whitespace-pre-line">
+                  {primaryBand?.description ||
+                    "Experience the magic of raw acoustic instruments, soaring electric guitars, and melodic energy as our headline live band takes the stage."}
+                </p>
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <Button asChild variant="outline" size="lg" className="border-amber-500/40 text-amber-300 hover:bg-amber-500/20">
+                    <Link to={`/${primaryBand?.slug || "band"}`}>
+                      Explore Live Band & Photos <ArrowUpRight className="ml-1.5 h-4 w-4" />
+                    </Link>
+                  </Button>
+                  {primaryBand?.performance_date && (
+                    <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                      <CalendarDays className="h-4 w-4 text-amber-400" /> {primaryBand.performance_date}
+                    </span>
+                  )}
+                  {primaryBand?.stage_venue && (
+                    <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                      <MapPin className="h-4 w-4 text-amber-400" /> {primaryBand.stage_venue}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Band Card / Image */}
+              <div className="relative w-full max-w-md shrink-0 overflow-hidden rounded-2xl border border-amber-500/30 bg-card/60 p-4 shadow-[0_0_25px_rgba(245,158,11,0.1)]">
+                {primaryBand?.display_card_photo_url || primaryBand?.card_photo_url ? (
+                  <img
+                    src={primaryBand.display_card_photo_url || primaryBand.card_photo_url}
+                    alt={primaryBand.name || "Live Band"}
+                    className="aspect-video w-full rounded-xl object-cover border border-border"
+                  />
+                ) : (
+                  <div className="grid aspect-video w-full place-items-center rounded-xl border border-dashed border-amber-500/30 bg-amber-950/20 text-4xl">
+                    🎸
+                  </div>
+                )}
+                <div className="mt-3 flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                    {primaryBand?.badge || "LIVE IN CONCERT"}
+                  </span>
+                  <span className="text-xs text-muted-foreground font-semibold">
+                    {primaryBand?.name || "Live Fusion Band"}
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 

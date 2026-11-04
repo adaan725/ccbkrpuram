@@ -7,7 +7,7 @@ import type { FestSettings } from "@/lib/queries";
 import logoAsset from "@/assets/inara_logo.png.asset.json";
 
 const sections = [
-  ["Home", "home"], ["About the Fest", "about"], ["Core Committee", "core-committee"], ["Contact", "contact"],
+  ["Home", "home"], ["DJ Night", "dj-night"], ["Live Band", "live-band"], ["About the Fest", "about"], ["Core Committee", "core-committee"], ["Contact", "contact"],
 ] as const;
 
 export function HomepageHeader({ settings }: { settings: FestSettings }) {
@@ -52,6 +52,8 @@ export function HomepageFooter({ settings }: { settings: FestSettings }) {
           <ul className="mt-5 space-y-3 text-sm text-muted-foreground">
             <li><a href="#about">About the Fest</a></li>
             <li><a href="#core-committee">Core Committee</a></li>
+            <li><Link to="/dj">DJ Night 🎧</Link></li>
+            <li><Link to="/band">Live Band 🎸</Link></li>
             <li><Link to="/events">All events & registration</Link></li>
             <li><Link to="/wall-of-fame">Wall of Fame 🏆</Link></li>
             <li><Link to="/lookup">My registration</Link></li>

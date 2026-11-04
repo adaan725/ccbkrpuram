@@ -196,6 +196,81 @@ export type Database = {
         }
         Relationships: []
       }
+      dj_hosts: {
+        Row: {
+          badge: string
+          card_photo_url: string
+          category: string
+          created_at: string
+          description: string
+          eyebrow: string
+          heading: string
+          id: string
+          inside_eyebrow: string
+          inside_heading: string
+          inside_intro: string
+          is_published: boolean
+          name: string
+          performance_date: string
+          performance_time: string
+          slug: string
+          social_url: string
+          sort_order: number
+          stage_venue: string
+          story_blocks: Json
+          tagline: string
+          updated_at: string
+        }
+        Insert: {
+          badge?: string
+          card_photo_url?: string
+          category?: string
+          created_at?: string
+          description?: string
+          eyebrow?: string
+          heading?: string
+          id?: string
+          inside_eyebrow?: string
+          inside_heading?: string
+          inside_intro?: string
+          is_published?: boolean
+          name: string
+          performance_date?: string
+          performance_time?: string
+          slug: string
+          social_url?: string
+          sort_order?: number
+          stage_venue?: string
+          story_blocks?: Json
+          tagline?: string
+          updated_at?: string
+        }
+        Update: {
+          badge?: string
+          card_photo_url?: string
+          category?: string
+          created_at?: string
+          description?: string
+          eyebrow?: string
+          heading?: string
+          id?: string
+          inside_eyebrow?: string
+          inside_heading?: string
+          inside_intro?: string
+          is_published?: boolean
+          name?: string
+          performance_date?: string
+          performance_time?: string
+          slug?: string
+          social_url?: string
+          sort_order?: number
+          stage_venue?: string
+          story_blocks?: Json
+          tagline?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       event_winners: {
         Row: {
           college_name: string

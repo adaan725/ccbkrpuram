@@ -10,6 +10,9 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BandRouteImport } from './routes/band'
+import { Route as DjRouteImport } from './routes/dj'
+import { Route as DjHostRouteImport } from './routes/dj-host'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as LookupRouteImport } from './routes/lookup'
 import { Route as WallOfFameRouteImport } from './routes/wall-of-fame'
@@ -24,6 +27,21 @@ import { Route as ApiPublicTicketPdfRouteImport } from './routes/api/public/tick
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BandRoute = BandRouteImport.update({
+  id: '/band',
+  path: '/band',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DjRoute = DjRouteImport.update({
+  id: '/dj',
+  path: '/dj',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DjHostRoute = DjHostRouteImport.update({
+  id: '/dj-host',
+  path: '/dj-host',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HelpRoute = HelpRouteImport.update({
@@ -79,6 +97,9 @@ const ApiPublicTicketPdfRoute = ApiPublicTicketPdfRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/band': typeof BandRoute
+  '/dj': typeof DjRoute
+  '/dj-host': typeof DjHostRoute
   '/help': typeof HelpRoute
   '/lookup': typeof LookupRoute
   '/wall-of-fame': typeof WallOfFameRoute
@@ -92,6 +113,9 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/band': typeof BandRoute
+  '/dj': typeof DjRoute
+  '/dj-host': typeof DjHostRoute
   '/help': typeof HelpRoute
   '/lookup': typeof LookupRoute
   '/wall-of-fame': typeof WallOfFameRoute
@@ -106,6 +130,9 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/band': typeof BandRoute
+  '/dj': typeof DjRoute
+  '/dj-host': typeof DjHostRoute
   '/help': typeof HelpRoute
   '/lookup': typeof LookupRoute
   '/wall-of-fame': typeof WallOfFameRoute
@@ -121,6 +148,9 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/band'
+    | '/dj'
+    | '/dj-host'
     | '/help'
     | '/lookup'
     | '/wall-of-fame'
@@ -134,6 +164,9 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/band'
+    | '/dj'
+    | '/dj-host'
     | '/help'
     | '/lookup'
     | '/wall-of-fame'
@@ -147,6 +180,9 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/band'
+    | '/dj'
+    | '/dj-host'
     | '/help'
     | '/lookup'
     | '/wall-of-fame'
@@ -161,6 +197,9 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BandRoute: typeof BandRoute
+  DjRoute: typeof DjRoute
+  DjHostRoute: typeof DjHostRoute
   HelpRoute: typeof HelpRoute
   LookupRoute: typeof LookupRoute
   WallOfFameRoute: typeof WallOfFameRoute
@@ -180,6 +219,27 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/band': {
+      id: '/band'
+      path: '/band'
+      fullPath: '/band'
+      preLoaderRoute: typeof BandRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dj': {
+      id: '/dj'
+      path: '/dj'
+      fullPath: '/dj'
+      preLoaderRoute: typeof DjRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dj-host': {
+      id: '/dj-host'
+      path: '/dj-host'
+      fullPath: '/dj-host'
+      preLoaderRoute: typeof DjHostRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/help': {
@@ -257,6 +317,9 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BandRoute: BandRoute,
+  DjRoute: DjRoute,
+  DjHostRoute: DjHostRoute,
   HelpRoute: HelpRoute,
   LookupRoute: LookupRoute,
   WallOfFameRoute: WallOfFameRoute,

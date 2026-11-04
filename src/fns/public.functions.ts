@@ -335,3 +335,48 @@ export const getWallOfFame = createServerFn({ method: "GET" }).handler(async () 
     }))
   );
 });
+
+export const getDjHosts = createServerFn({ method: "GET" }).handler(async () => {
+  const sb = await admin();
+  const { data, error } = await sb
+    .from("dj_hosts")
+    .select("*")
+    .eq("is_published", true)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    console.warn("Could not load dj_hosts from DB:", error);
+    return [];
+  }
+
+  const resolveImage = async (url: string) => {
+    if (!url || !url.startsWith("site-image:")) return url;
+    try {
+      const { data: signed } = await sb.storage.from("site-images").createSignedUrl(url.slice(11), 3600);
+      return signed?.signedUrl ?? url;
+    } catch {
+      return url;
+    }
+  };
+
+  return Promise.all(
+    (data ?? []).map(async (item) => {
+      const rawBlocks = Array.isArray(item.story_blocks) ? (item.story_blocks as Array<{ id?: string; photo_url?: string; description?: string }>) : [];
+      const resolvedBlocks = await Promise.all(
+        rawBlocks.map(async (b) => ({
+          id: b.id || Math.random().toString(36).slice(2),
+          photo_url: b.photo_url || "",
+          display_photo_url: await resolveImage(b.photo_url || ""),
+          description: b.description || "",
+        }))
+      );
+
+      return {
+        ...item,
+        display_card_photo_url: await resolveImage(item.card_photo_url),
+        story_blocks: resolvedBlocks,
+      };
+    })
+  );
+});
