@@ -40,6 +40,15 @@ export function SiteHeader() {
           <Link to="/events" className="hidden rounded-md px-3 py-2 text-muted-foreground hover:text-foreground sm:block" activeProps={{ className: "text-foreground" }}>
             Events
           </Link>
+          <Link to="/dj" className="hidden rounded-md px-2.5 py-2 text-muted-foreground hover:text-foreground md:block" activeProps={{ className: "text-foreground font-semibold" }}>
+            DJ Night
+          </Link>
+          <Link to="/band" className="hidden rounded-md px-2.5 py-2 text-muted-foreground hover:text-foreground md:block" activeProps={{ className: "text-foreground font-semibold" }}>
+            Live Band
+          </Link>
+          <Link to="/guest" className="hidden rounded-md px-2.5 py-2 text-muted-foreground hover:text-foreground md:block" activeProps={{ className: "text-foreground font-semibold" }}>
+            Guests
+          </Link>
           <Link to="/wall-of-fame" className="whitespace-nowrap rounded-md px-2.5 py-2 text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-semibold" }}>
             Wall of Fame
           </Link>

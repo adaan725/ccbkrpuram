@@ -6,18 +6,20 @@ import { FestMark } from "@/components/site-chrome";
 import type { FestSettings } from "@/lib/queries";
 import logoAsset from "@/assets/inara_logo.png.asset.json";
 
-const sections = [
-  ["Home", "home"], ["DJ Night", "dj-night"], ["Live Band", "live-band"], ["About the Fest", "about"], ["Core Committee", "core-committee"], ["Contact", "contact"],
-] as const;
-
 export function HomepageHeader({ settings }: { settings: FestSettings }) {
   const [open, setOpen] = useState(false);
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-3 px-5">
         <Link to="/" aria-label="INARA homepage" className="select-none"><FestMark name="INARA 2026" logo={settings.logo_url || logoAsset.url} /></Link>
-        <nav aria-label="Homepage navigation" className="hidden items-center gap-5 text-xs font-medium lg:flex">
-          {sections.map(([label, id]) => <a key={id} href={`#${id}`} className="text-muted-foreground transition-colors hover:text-primary">{label}</a>)}
+        <nav aria-label="Homepage navigation" className="hidden items-center gap-4 text-xs font-medium lg:flex xl:gap-5">
+          <a href="#home" className="text-muted-foreground transition-colors hover:text-primary">Home</a>
+          <Link to="/dj" className="text-muted-foreground transition-colors hover:text-primary">DJ Night</Link>
+          <Link to="/band" className="text-muted-foreground transition-colors hover:text-primary">Live Band</Link>
+          <Link to="/guest" className="text-muted-foreground transition-colors hover:text-primary">Guests</Link>
+          <a href="#about" className="text-muted-foreground transition-colors hover:text-primary">About the Fest</a>
+          <a href="#core-committee" className="text-muted-foreground transition-colors hover:text-primary">Core Committee</a>
+          <a href="#contact" className="text-muted-foreground transition-colors hover:text-primary">Contact</a>
           <Link to="/wall-of-fame" className="text-muted-foreground transition-colors hover:text-primary font-medium">Wall of Fame</Link>
           <Link to="/lookup" className="text-muted-foreground transition-colors hover:text-primary font-medium">My registration</Link>
         </nav>
@@ -28,7 +30,13 @@ export function HomepageHeader({ settings }: { settings: FestSettings }) {
       </div>
       {open && <nav id="homepage-mobile-menu" aria-label="Mobile navigation" className="border-t border-border bg-background px-5 py-5 lg:hidden">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 text-sm">
-          {sections.map(([label, id]) => <a key={id} href={`#${id}`} onClick={() => setOpen(false)} className="py-1 text-muted-foreground hover:text-primary">{label}</a>)}
+          <a href="#home" onClick={() => setOpen(false)} className="py-1 text-muted-foreground hover:text-primary">Home</a>
+          <Link to="/dj" onClick={() => setOpen(false)} className="py-1 text-muted-foreground hover:text-primary">DJ Night 🎧</Link>
+          <Link to="/band" onClick={() => setOpen(false)} className="py-1 text-muted-foreground hover:text-primary">Live Band 🎸</Link>
+          <Link to="/guest" onClick={() => setOpen(false)} className="py-1 text-muted-foreground hover:text-primary">Special Guests ✨</Link>
+          <a href="#about" onClick={() => setOpen(false)} className="py-1 text-muted-foreground hover:text-primary">About the Fest</a>
+          <a href="#core-committee" onClick={() => setOpen(false)} className="py-1 text-muted-foreground hover:text-primary">Core Committee</a>
+          <a href="#contact" onClick={() => setOpen(false)} className="py-1 text-muted-foreground hover:text-primary">Contact</a>
           <Link to="/wall-of-fame" onClick={() => setOpen(false)} className="py-1 text-muted-foreground hover:text-primary">Wall of Fame 🏆</Link>
           <Link to="/lookup" onClick={() => setOpen(false)}>My registration</Link>
           <Button asChild variant="hero"><Link to="/events">Register Now <ArrowUpRight className="h-4 w-4" /></Link></Button>
