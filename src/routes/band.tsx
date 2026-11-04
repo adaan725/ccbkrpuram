@@ -43,46 +43,63 @@ function BandPage() {
   // Find the primary Band act
   const act =
     acts.find((a) => a.category.toUpperCase() === "BAND" || a.slug === "band" || a.category.toUpperCase().includes("BAND")) ||
-    acts[0];
+    acts.find((a) => a.category.toUpperCase() !== "DJ");
   const theme = getCategoryTheme(act?.category || "BAND");
 
-  const eyebrow = act?.inside_eyebrow || "CAMBRIDGE COLLEGE PRESENTS · INARA 2026";
-  const heading = act?.inside_heading || act?.heading || "Live Band Concert — The Stage & Chords";
-  const intro =
-    act?.inside_intro ||
-    act?.description ||
-    "Feel the power of raw acoustics, soaring electric solos, and harmonious melodies live on stage. Explore concert photos, band members, and backstage highlights.";
-
+  const eyebrow = act?.inside_eyebrow || "";
+  const heading = act?.inside_heading || act?.heading || act?.name || "";
+  const intro = act?.inside_intro || act?.description || "";
   const blocks = act?.story_blocks || [];
+
+  if (!act) {
+    return (
+      <PublicLayout>
+        <div className="mx-auto max-w-5xl px-4 py-20 text-center">
+          <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-muted/40 text-3xl">🎸</div>
+          <h1 className="home-heading mt-4 text-2xl font-bold">Live Band</h1>
+          <p className="mt-2 text-sm text-muted-foreground">Details have not been published yet. Please check back soon!</p>
+          <Button asChild variant="outline" className="mt-6"><Link to="/">Back to Home</Link></Button>
+        </div>
+      </PublicLayout>
+    );
+  }
 
   return (
     <PublicLayout>
       <div className="mx-auto max-w-5xl px-4 py-12">
-        {/* Native Hero Header Box matching screenshot */}
+        {/* Native Hero Header Box */}
         <div className="border-b border-border pb-8">
-          <p className="home-eyebrow text-amber-400 flex items-center gap-2">
-            <Radio className="h-4 w-4 animate-pulse text-amber-400" />
-            <span>{eyebrow}</span>
-          </p>
-          <h1 className="home-heading mt-3 text-4xl sm:text-5xl font-extrabold text-foreground flex items-center gap-3 flex-wrap">
-            <span>{heading}</span>
-            <span className="text-amber-400">🎸</span>
-          </h1>
-          {act?.tagline && (
+          {eyebrow && (
+            <p className="home-eyebrow text-amber-400 flex items-center gap-2">
+              <Radio className="h-4 w-4 animate-pulse text-amber-400" />
+              <span>{eyebrow}</span>
+            </p>
+          )}
+          {heading && (
+            <h1 className="home-heading mt-3 text-4xl sm:text-5xl font-extrabold text-foreground flex items-center gap-3 flex-wrap">
+              <span>{heading}</span>
+              <span className="text-amber-400">🎸</span>
+            </h1>
+          )}
+          {act.tagline && (
             <p className="mt-2 font-display text-lg font-bold text-starlight sm:text-xl">
               {act.tagline}
             </p>
           )}
-          <p className="mt-4 max-w-3xl text-sm sm:text-base leading-relaxed text-muted-foreground whitespace-pre-line">
-            {intro}
-          </p>
+          {intro && (
+            <p className="mt-4 max-w-3xl text-sm sm:text-base leading-relaxed text-muted-foreground whitespace-pre-line">
+              {intro}
+            </p>
+          )}
 
           {/* Badges & Meta Row */}
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <span className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 text-xs font-semibold ${theme.badgeClass}`}>
-              <Music className="h-3.5 w-3.5" /> {act?.badge || "LIVE IN CONCERT"}
-            </span>
-            {act?.performance_date && (
+            {act.badge && (
+              <span className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 text-xs font-semibold ${theme.badgeClass}`}>
+                <Music className="h-3.5 w-3.5" /> {act.badge}
+              </span>
+            )}
+            {act.performance_date && (
               <span className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1 text-xs font-medium text-foreground">
                 <CalendarDays className="h-3.5 w-3.5 text-amber-400" /> {act.performance_date}
               </span>
