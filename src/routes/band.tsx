@@ -129,7 +129,7 @@ function BandPage() {
 
         {/* Quick Nav Switcher */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-6">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <Button asChild variant="outline" size="sm" className="border-border text-xs gap-1.5 hover:border-cyan-400">
               <Link to="/dj">
                 <Headphones className="h-3.5 w-3.5 text-cyan-400" /> Explore DJ Night 🎧
@@ -138,6 +138,11 @@ function BandPage() {
             <span className="rounded-lg bg-amber-500/15 border border-amber-500/40 px-3 py-1.5 text-xs font-bold text-amber-300 flex items-center gap-1.5">
               <Music className="h-3.5 w-3.5" /> Live Band
             </span>
+            <Button asChild variant="outline" size="sm" className="border-border text-xs gap-1.5 hover:border-purple-400">
+              <Link to="/guest">
+                <Sparkles className="h-3.5 w-3.5 text-purple-400" /> Special Guests ✨
+              </Link>
+            </Button>
           </div>
           <Button asChild size="sm" className="bg-primary text-primary-foreground gap-1.5 text-xs">
             <Link to="/events">

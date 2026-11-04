@@ -99,7 +99,7 @@ describe("DJ and Host Schema & Story Blocks", () => {
     }
   });
 
-  it("returns appropriate theme styling for DJ, Band, and Host", () => {
+  it("returns appropriate theme styling for DJ, Band, Guest, and Host", () => {
     const djTheme = getCategoryTheme("DJ");
     expect(djTheme.icon).toBe("🎧");
     expect(djTheme.label).toBe("DJ Night");
@@ -110,17 +110,23 @@ describe("DJ and Host Schema & Story Blocks", () => {
     expect(bandTheme.label).toBe("Live Band");
     expect(bandTheme.targetPath).toBe("/band");
 
+    const guestTheme = getCategoryTheme("GUEST");
+    expect(guestTheme.icon).toBe("✨");
+    expect(guestTheme.label).toBe("Special Guest");
+    expect(guestTheme.targetPath).toBe("/guest");
+
     const hostTheme = getCategoryTheme("HOST");
     expect(hostTheme.icon).toBe("🎤");
     expect(hostTheme.label).toBe("Show Host & MC");
   });
 
-  it("ensures public routes (/dj, /band, /dj-host) contain no links to admin or staff areas", () => {
+  it("ensures public routes (/dj, /band, /guest, /dj-host) contain no links to admin or staff areas", () => {
     const djSource = readFileSync("src/routes/dj.tsx", "utf8");
     const bandSource = readFileSync("src/routes/band.tsx", "utf8");
+    const guestSource = readFileSync("src/routes/guest.tsx", "utf8");
     const djHostSource = readFileSync("src/routes/dj-host.tsx", "utf8");
 
-    for (const source of [djSource, bandSource, djHostSource]) {
+    for (const source of [djSource, bandSource, guestSource, djHostSource]) {
       expect(source).not.toContain('to="/admin');
       expect(source).not.toContain('to="/scan');
       expect(source).not.toContain('to="/staff');

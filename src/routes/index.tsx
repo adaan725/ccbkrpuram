@@ -56,8 +56,16 @@ function Home() {
 
   const djActs = djHosts.filter((h) => h.category.toUpperCase() === "DJ");
   const bandActs = djHosts.filter((h) => h.category.toUpperCase() === "BAND" || h.category.toUpperCase().includes("BAND"));
+  const guestActs = djHosts.filter(
+    (h) =>
+      h.category.toUpperCase() === "GUEST" ||
+      h.slug === "guest" ||
+      h.category.toUpperCase().includes("GUEST") ||
+      h.category.toUpperCase() === "HOST",
+  );
   const primaryDj = djActs[0];
   const primaryBand = bandActs[0];
+  const primaryGuest = guestActs[0];
   const hasValue = (value: string | null | undefined) => Boolean(value?.trim() && !value.includes("["));
   return (
     <div className="inara-home">
@@ -239,6 +247,78 @@ function Home() {
                     {primaryBand.name && (
                       <span className="text-xs text-muted-foreground font-semibold">
                         {primaryBand.name}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Special Guest Spotlight Section (Only rendered if added and published in admin) */}
+        {primaryGuest && (
+          <section id="special-guest" className="home-section border-b border-border bg-gradient-to-r from-purple-950/20 via-card/50 to-purple-950/10">
+            <div className="home-container">
+              <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                <div className="max-w-2xl">
+                  {primaryGuest.eyebrow && (
+                    <p className="home-eyebrow text-purple-400">{primaryGuest.eyebrow}</p>
+                  )}
+                  {primaryGuest.heading && (
+                    <h2 className="home-heading mt-3 sm:mt-4">{primaryGuest.heading}</h2>
+                  )}
+                  {primaryGuest.tagline && (
+                    <p className="mt-2 font-display text-base font-bold text-starlight sm:text-lg">
+                      {primaryGuest.tagline}
+                    </p>
+                  )}
+                  {primaryGuest.description && (
+                    <p className="mt-3 text-sm leading-7 text-muted-foreground whitespace-pre-line">
+                      {primaryGuest.description}
+                    </p>
+                  )}
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
+                    <Button asChild variant="outline" size="lg" className="border-purple-500/40 text-purple-300 hover:bg-purple-500/20">
+                      <Link to={`/${primaryGuest.slug || "guest"}`}>
+                        Explore Guest & Photos <ArrowUpRight className="ml-1.5 h-4 w-4" />
+                      </Link>
+                    </Button>
+                    {primaryGuest.performance_date && (
+                      <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                        <CalendarDays className="h-4 w-4 text-purple-400" /> {primaryGuest.performance_date}
+                      </span>
+                    )}
+                    {primaryGuest.stage_venue && (
+                      <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                        <MapPin className="h-4 w-4 text-purple-400" /> {primaryGuest.stage_venue}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Guest Card / Image */}
+                <div className="relative w-full max-w-md shrink-0 overflow-hidden rounded-2xl border border-purple-500/30 bg-card/60 p-4 shadow-[0_0_25px_rgba(168,85,247,0.1)]">
+                  {primaryGuest.display_card_photo_url || primaryGuest.card_photo_url ? (
+                    <img
+                      src={primaryGuest.display_card_photo_url || primaryGuest.card_photo_url}
+                      alt={primaryGuest.name || "Special Guest"}
+                      className="aspect-video w-full rounded-xl object-cover border border-border"
+                    />
+                  ) : (
+                    <div className="grid aspect-video w-full place-items-center rounded-xl border border-dashed border-purple-500/30 bg-purple-950/20 text-4xl">
+                      ✨
+                    </div>
+                  )}
+                  <div className="mt-3 flex items-center justify-between">
+                    {primaryGuest.badge && (
+                      <span className="text-xs font-bold uppercase tracking-wider text-purple-400">
+                        {primaryGuest.badge}
+                      </span>
+                    )}
+                    {primaryGuest.name && (
+                      <span className="text-xs text-muted-foreground font-semibold">
+                        {primaryGuest.name}
                       </span>
                     )}
                   </div>

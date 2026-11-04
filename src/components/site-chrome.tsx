@@ -79,6 +79,7 @@ export function SiteFooter() {
             <li><Link to="/events" className="hover:text-foreground">All events</Link></li>
             <li><Link to="/dj" className="hover:text-foreground">DJ Night 🎧</Link></li>
             <li><Link to="/band" className="hover:text-foreground">Live Band 🎸</Link></li>
+            <li><Link to="/guest" className="hover:text-foreground">Special Guests ✨</Link></li>
             <li><Link to="/wall-of-fame" className="hover:text-foreground">Wall of Fame 🏆</Link></li>
             <li><Link to="/lookup" className="hover:text-foreground">Find my registration</Link></li>
             <li><Link to="/help" className="hover:text-foreground">Rules & FAQs</Link></li>

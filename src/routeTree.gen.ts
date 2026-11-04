@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as BandRouteImport } from './routes/band'
 import { Route as DjRouteImport } from './routes/dj'
 import { Route as DjHostRouteImport } from './routes/dj-host'
+import { Route as GuestRouteImport } from './routes/guest'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as LookupRouteImport } from './routes/lookup'
 import { Route as WallOfFameRouteImport } from './routes/wall-of-fame'
@@ -42,6 +43,11 @@ const DjRoute = DjRouteImport.update({
 const DjHostRoute = DjHostRouteImport.update({
   id: '/dj-host',
   path: '/dj-host',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuestRoute = GuestRouteImport.update({
+  id: '/guest',
+  path: '/guest',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HelpRoute = HelpRouteImport.update({
@@ -100,6 +106,7 @@ export interface FileRoutesByFullPath {
   '/band': typeof BandRoute
   '/dj': typeof DjRoute
   '/dj-host': typeof DjHostRoute
+  '/guest': typeof GuestRoute
   '/help': typeof HelpRoute
   '/lookup': typeof LookupRoute
   '/wall-of-fame': typeof WallOfFameRoute
@@ -116,6 +123,7 @@ export interface FileRoutesByTo {
   '/band': typeof BandRoute
   '/dj': typeof DjRoute
   '/dj-host': typeof DjHostRoute
+  '/guest': typeof GuestRoute
   '/help': typeof HelpRoute
   '/lookup': typeof LookupRoute
   '/wall-of-fame': typeof WallOfFameRoute
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   '/band': typeof BandRoute
   '/dj': typeof DjRoute
   '/dj-host': typeof DjHostRoute
+  '/guest': typeof GuestRoute
   '/help': typeof HelpRoute
   '/lookup': typeof LookupRoute
   '/wall-of-fame': typeof WallOfFameRoute
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
     | '/band'
     | '/dj'
     | '/dj-host'
+    | '/guest'
     | '/help'
     | '/lookup'
     | '/wall-of-fame'
@@ -167,6 +177,7 @@ export interface FileRouteTypes {
     | '/band'
     | '/dj'
     | '/dj-host'
+    | '/guest'
     | '/help'
     | '/lookup'
     | '/wall-of-fame'
@@ -183,6 +194,7 @@ export interface FileRouteTypes {
     | '/band'
     | '/dj'
     | '/dj-host'
+    | '/guest'
     | '/help'
     | '/lookup'
     | '/wall-of-fame'
@@ -200,6 +212,7 @@ export interface RootRouteChildren {
   BandRoute: typeof BandRoute
   DjRoute: typeof DjRoute
   DjHostRoute: typeof DjHostRoute
+  GuestRoute: typeof GuestRoute
   HelpRoute: typeof HelpRoute
   LookupRoute: typeof LookupRoute
   WallOfFameRoute: typeof WallOfFameRoute
@@ -240,6 +253,13 @@ declare module '@tanstack/react-router' {
       path: '/dj-host'
       fullPath: '/dj-host'
       preLoaderRoute: typeof DjHostRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guest': {
+      id: '/guest'
+      path: '/guest'
+      fullPath: '/guest'
+      preLoaderRoute: typeof GuestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/help': {
@@ -320,6 +340,7 @@ const rootRouteChildren: RootRouteChildren = {
   BandRoute: BandRoute,
   DjRoute: DjRoute,
   DjHostRoute: DjHostRoute,
+  GuestRoute: GuestRoute,
   HelpRoute: HelpRoute,
   LookupRoute: LookupRoute,
   WallOfFameRoute: WallOfFameRoute,

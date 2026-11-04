@@ -60,6 +60,17 @@ export function getCategoryTheme(category: string) {
       targetPath: "/band",
     };
   }
+  if (c.includes("GUEST") || c.includes("CELEB") || c.includes("STAR")) {
+    return {
+      label: "Special Guest",
+      icon: "✨",
+      badgeClass: "border-purple-400/40 bg-purple-500/15 text-purple-300",
+      accentBorder: "border-purple-500/30 hover:border-purple-400/60 shadow-[0_0_20px_rgba(168,85,247,0.08)]",
+      gradientBg: "from-purple-500/10 via-card to-purple-500/5",
+      accentText: "text-purple-400",
+      targetPath: "/guest",
+    };
+  }
   if (c.includes("HOST") || c.includes("EMCEE") || c.includes("MC")) {
     return {
       label: "Show Host & MC",

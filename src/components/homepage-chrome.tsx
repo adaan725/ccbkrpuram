@@ -54,6 +54,7 @@ export function HomepageFooter({ settings }: { settings: FestSettings }) {
             <li><a href="#core-committee">Core Committee</a></li>
             <li><Link to="/dj">DJ Night 🎧</Link></li>
             <li><Link to="/band">Live Band 🎸</Link></li>
+            <li><Link to="/guest">Special Guests ✨</Link></li>
             <li><Link to="/events">All events & registration</Link></li>
             <li><Link to="/wall-of-fame">Wall of Fame 🏆</Link></li>
             <li><Link to="/lookup">My registration</Link></li>

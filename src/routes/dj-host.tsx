@@ -21,17 +21,17 @@ export const Route = createFileRoute("/dj-host")({
   loader: ({ context }) => context.queryClient.ensureQueryData(djHostsQuery),
   head: () => ({
     meta: [
-      { title: "DJ & Band Pro Nights — Cambridge@INARA 2026" },
+      { title: "DJ, Band & Special Guests — Cambridge@INARA 2026" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       {
         name: "description",
-        content: "Discover the DJ Night and Live Band headliners at Cambridge@INARA 2026.",
+        content: "Discover the DJ Night, Live Band, and celebrity guest headliners at Cambridge@INARA 2026.",
       },
-      { property: "og:title", content: "DJ & Band Pro Nights — Cambridge@INARA 2026" },
+      { property: "og:title", content: "DJ, Band & Special Guests — Cambridge@INARA 2026" },
       {
         property: "og:description",
-        content: "Discover the DJ Night and Live Band headliners at Cambridge@INARA 2026.",
+        content: "Discover the DJ Night, Live Band, and celebrity guest headliners at Cambridge@INARA 2026.",
       },
     ],
   }),

@@ -127,13 +127,18 @@ function DjNightPage() {
 
         {/* Quick Nav Switcher */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-6">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="rounded-lg bg-cyan-500/15 border border-cyan-500/40 px-3 py-1.5 text-xs font-bold text-cyan-300 flex items-center gap-1.5">
               <Headphones className="h-3.5 w-3.5" /> DJ Night
             </span>
             <Button asChild variant="outline" size="sm" className="border-border text-xs gap-1.5 hover:border-amber-400">
               <Link to="/band">
                 <Music className="h-3.5 w-3.5 text-amber-400" /> Explore Live Band 🎸
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="sm" className="border-border text-xs gap-1.5 hover:border-purple-400">
+              <Link to="/guest">
+                <Sparkles className="h-3.5 w-3.5 text-purple-400" /> Special Guests ✨
               </Link>
             </Button>
           </div>
