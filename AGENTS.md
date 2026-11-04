@@ -30,3 +30,8 @@
 
 - Core committee details use a public-read-only table and admin-role-checked server functions; member photos stay in private storage and are exposed only as short-lived signed image URLs for homepage display.
 - Committee portraits are cropped client-side with react-easy-crop and exported as square JPEGs before the existing private upload; circular masking stays presentation-only so no schema or upload permission changes are needed.
+
+- Wall of Fame details use the public-read-only `wall_of_fame` table with admin-role-checked server functions (`getAdminWallOfFame`, `saveWallOfFameEntry`, `deleteWallOfFameEntry`).
+- DJ, Live Band, and Special Guest showcase acts use the `dj_hosts` table and admin-role-checked server functions (`getAdminDjHosts`, `saveDjHost`, `deleteDjHost`, `toggleDjHostPublished`).
+- Zero hardcoding rule: Headline act sections on the homepage (`primaryDj`, `primaryBand`, `primaryGuest`) and inside pages (`/dj`, `/band`, `/guest`) must never display fallback placeholder text; if unconfigured or blank, the section remains entirely unrendered.
+- Headline act images and story block photos are uploaded to private `site-images` storage and resolved to public visitors via short-lived signed URLs.

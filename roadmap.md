@@ -28,3 +28,6 @@
 - [ ] Live event-day control room dashboard (user's chosen direction) — real-time check-in counters, capacity bars and a pending-payment queue on /admin; not started.
 
 - [x] Add admin text/image page editing and safe event add/remove controls. Verified signed-in homepage save/public readback, image upload and event registration page, removal/catalogue exclusion, restoration stays closed, and phone-width editor. Original homepage restored and temporary event cleaned up; focused editor/fee/privacy tests pass.
+
+- [x] INARA Wall of Fame — Spotlight banner on homepage below hero, dedicated `/wall-of-fame` showcase, and admin dashboard `/admin/wall-of-fame` to manage podium winners and champions.
+- [x] 100% Admin-controlled DJ, Live Band & Special Guest Showcase — Zero hardcoded text, conditional homepage spotlight sections below Wall of Fame, dedicated pages (`/dj`, `/band`, `/guest`, `/dj-host`), dynamic story & photo feed builder with optional description cards, and 1-click live toggle.
