@@ -621,11 +621,18 @@ export const backfillEventSheet = createServerFn({ method: "POST" })
       .order("created_at");
     if (error) throw new Error("Could not load registrations");
     const have = await sheets.existingRefs(sheetId, tab);
-    let added = 0;
+    const toAdd: { reg: any; teammates: string[] }[] = [];
     for (const r of regs ?? []) {
       if (have.has(r.ref)) continue;
-      await sheets.appendRegistrationRow(sheetId, tab, r, (r.team_members ?? []).map((m) => `${m.name}${m.usn ? ` (${m.usn})` : ""}`));
-      added += 1;
+      toAdd.push({
+        reg: r,
+        teammates: (r.team_members ?? []).map((m: any) => `${m.name}${m.usn ? ` (${m.usn})` : ""}`),
+      });
+    }
+    let added = 0;
+    if (toAdd.length > 0) {
+      await sheets.appendRegistrationRows(sheetId, tab, toAdd);
+      added = toAdd.length;
     }
     await sb.from("audit_logs").insert({ actor: context.userId, action: "SHEET_BACKFILLED", entity: "event", entity_id: ev.id, details: { added } });
     return { added };
@@ -664,10 +671,17 @@ export const backfillAllSheets = createServerFn({ method: "POST" })
         .eq("event_id", ev.id)
         .order("created_at");
       const have = await sheets.existingRefs(sheetId, tab);
+      const toAdd: { reg: any; teammates: string[] }[] = [];
       for (const r of regs ?? []) {
         if (have.has(r.ref)) continue;
-        await sheets.appendRegistrationRow(sheetId, tab, r, (r.team_members ?? []).map((m) => `${m.name}${m.usn ? ` (${m.usn})` : ""}`));
-        totalAdded += 1;
+        toAdd.push({
+          reg: r,
+          teammates: (r.team_members ?? []).map((m: any) => `${m.name}${m.usn ? ` (${m.usn})` : ""}`),
+        });
+      }
+      if (toAdd.length > 0) {
+        await sheets.appendRegistrationRows(sheetId, tab, toAdd);
+        totalAdded += toAdd.length;
       }
     }
     await sb.from("audit_logs").insert({ actor: context.userId, action: "ALL_SHEETS_BACKFILLED", entity: "event", details: { totalAdded } });
