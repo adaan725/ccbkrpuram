@@ -35,3 +35,8 @@
 - DJ, Live Band, and Special Guest showcase acts use the `dj_hosts` table and admin-role-checked server functions (`getAdminDjHosts`, `saveDjHost`, `deleteDjHost`, `toggleDjHostPublished`).
 - Zero hardcoding rule: Headline act sections on the homepage (`primaryDj`, `primaryBand`, `primaryGuest`) and inside pages (`/dj`, `/band`, `/guest`) must never display fallback placeholder text; if unconfigured or blank, the section remains entirely unrendered.
 - Headline act images and story block photos are uploaded to private `site-images` storage and resolved to public visitors via short-lived signed URLs.
+
+- Google Sheets Real-Time Sync: Public registrations record immediately to both the event tab and the master `Registrations` tab via `recordInitialRegistration`. Free event ID uploads immediately sync with `REVIEW_REQUIRED`. All sheet writes use non-blocking `try/catch` logic so sheet API latency never blocks student registrations.
+- Google Sheets Batch Appending & Caching: Appending multiple rows must always use `appendRegistrationRows` or `appendRowsToTab` in a single HTTP request to avoid Cloudflare Workers' 50 subrequests limit. Sheet tab metadata is cached in-memory (`getSheetTabs`) for 60 seconds.
+- Google Sheets Auto-Sync: `StaffShell` automatically triggers `autoSyncToMasterSheet` whenever an admin opens the admin portal, with a 2-minute session throttle and recurring 3-minute checks while open.
+- Zero-Test-Data Policy: The Master Google Sheet (`1XsMR8HEEs_tm6U7CptEwTvnpOyAroz3OMf0kpdxc-FA`) is actively monitored by the College Principal. Never insert dummy, test, mock, or fake student entries.
