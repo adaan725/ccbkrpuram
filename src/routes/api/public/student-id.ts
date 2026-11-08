@@ -34,6 +34,7 @@ export const Route = createFileRoute("/api/public/student-id")({
     // If free event, register into review queue for admin verification
     if (reg.amount === 0) {
       const { data: existingSub } = await sb.from("payment_submissions").select("id").eq("registration_id", reg.id).maybeSingle();
+      let subId = existingSub?.id;
       if (existingSub) {
         await sb.from("payment_submissions").update({
           screenshot_path: path,
@@ -43,7 +44,7 @@ export const Route = createFileRoute("/api/public/student-id")({
           rejection_reason: null,
         }).eq("id", existingSub.id);
       } else {
-        await sb.from("payment_submissions").insert({
+        const { data: insertedSub } = await sb.from("payment_submissions").insert({
           registration_id: reg.id,
           utr: `FREE-${reg.ref}`,
           screenshot_path: path,
@@ -51,7 +52,17 @@ export const Route = createFileRoute("/api/public/student-id")({
           status: "SUBMITTED",
           screening_status: "REVIEW_REQUIRED",
           screening_reason: "Student ID verification required",
-        });
+        }).select("id").single();
+        subId = insertedSub?.id;
+      }
+
+      if (subId) {
+        try {
+          const { syncPaymentToSheet } = await import("@/lib/payment-sheet-sync.server");
+          await syncPaymentToSheet(sb, subId, "STUDENT_ID_UPLOADED", "Student ID verification required", "system");
+        } catch (syncErr) {
+          console.warn("Failed to sync free student ID to sheet:", syncErr);
+        }
       }
     }
 

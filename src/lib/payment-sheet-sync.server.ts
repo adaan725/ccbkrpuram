@@ -21,12 +21,13 @@ export async function syncPaymentToSheet(
   try {
     const { data: sub } = await sb
       .from("payment_submissions")
-      .select("id, utr, amount, status, screenshot_path, ocr_txn_id, ocr_amount, duplicate_flag, screening_status, screening_reason, rejection_reason, registration_id, registrations(id, ref, leader_name, email, team_name, amount, created_at, event_id, events(name, slug, google_sheet_id))")
+      .select("id, utr, amount, status, screenshot_path, ocr_txn_id, ocr_amount, duplicate_flag, screening_status, screening_reason, rejection_reason, registration_id, registrations(id, ref, leader_name, email, mobile, college, usn, participant_count, team_name, amount, created_at, event_id, events(name, slug, google_sheet_id), team_members(name, usn))")
       .eq("id", submissionId)
       .maybeSingle();
     const reg = sub?.registrations as unknown as {
-      id: string; ref: string; leader_name: string; email: string; team_name: string | null; amount: number;
+      id: string; ref: string; leader_name: string; email: string; mobile?: string; college?: string; usn?: string; participant_count?: number; team_name: string | null; amount: number;
       created_at: string; event_id: string; events: { name: string; slug: string; google_sheet_id: string | null } | null;
+      team_members?: { name: string; usn: string | null }[];
     } | null;
     const sheets = await import("@/lib/google-sheets.server");
     const sheetId = reg?.events?.google_sheet_id || sheets.getMasterSpreadsheetId();
@@ -60,9 +61,26 @@ export async function syncPaymentToSheet(
 
     await sheets.appendToTab(sheetId, "AuditLog", [now, reg.ref, action, reason || `${status}${reasonText ? `: ${reasonText}` : ""}`, actor, sub.id]);
 
-    // Also update the status column in the event tab
+    // Also update the status column in the event tab (or cleanly append if missing)
     if (reg.events?.name) {
-      await sheets.updateRegistrationStatus(sheetId, reg.events.name, reg.ref, status);
+      const sheetReg = {
+        ref: reg.ref,
+        leader_name: reg.leader_name,
+        college: reg.college ?? "",
+        usn: reg.usn ?? "",
+        email: reg.email,
+        mobile: reg.mobile ?? "",
+        team_name: reg.team_name,
+        participant_count: reg.participant_count ?? 1,
+        amount: reg.amount,
+        status,
+        created_at: reg.created_at,
+      };
+      const teammates = (reg.team_members ?? []).map((m) => `${m.name}${m.usn ? ` (${m.usn})` : ""}`);
+      await sheets.updateRegistrationStatus(sheetId, reg.events.name, reg.ref, status, {
+        reg: sheetReg,
+        teammates,
+      });
     }
   } catch (err) {
     console.error("Payment sheet sync failed for submission", submissionId, err);

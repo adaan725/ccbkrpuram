@@ -147,24 +147,22 @@ export const createRegistration = createServerFn({ method: "POST" })
     const targetSheetId = ev.google_sheet_id || sheets.getMasterSpreadsheetId();
     if (targetSheetId) {
       try {
-        await sheets.appendRegistrationRow(
-          targetSheetId,
-          ev.name,
-          {
-            ref,
-            leader_name: data.leader_name,
-            college: data.college,
-            usn: data.usn.toUpperCase(),
-            email: data.email.toLowerCase(),
-            mobile: data.mobile,
-            team_name: count > 1 ? data.team_name || null : null,
-            participant_count: count,
-            amount,
-            status: reg.status,
-            created_at: reg.created_at,
-          },
-          data.members.map((m) => `${m.name}${m.usn ? ` (${m.usn.toUpperCase()})` : ""}`),
-        );
+        const sheetReg = {
+          ref,
+          leader_name: data.leader_name,
+          college: data.college,
+          usn: data.usn.toUpperCase(),
+          email: data.email.toLowerCase(),
+          mobile: data.mobile,
+          team_name: count > 1 ? data.team_name || null : null,
+          participant_count: count,
+          amount,
+          status: reg.status,
+          created_at: reg.created_at,
+        };
+        const teammates = data.members.map((m) => `${m.name}${m.usn ? ` (${m.usn.toUpperCase()})` : ""}`);
+        await sheets.appendRegistrationRow(targetSheetId, ev.name, sheetReg, teammates);
+        await sheets.recordInitialRegistration(targetSheetId, sheetReg, ev.slug, isFree);
       } catch (err) {
         console.error("Google Sheet sync failed for", ref, err);
         await sb

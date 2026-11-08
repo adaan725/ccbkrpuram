@@ -291,6 +291,7 @@ export async function updateRegistrationStatus(
   eventName: string,
   ref: string,
   status: string,
+  fallbackReg?: { reg: SheetReg; teammates?: string[] },
 ) {
   try {
     const actualTab = await resolveOrAddEventTab(spreadsheetId, eventName);
@@ -301,6 +302,14 @@ export async function updateRegistrationStatus(
       await call(
         `/spreadsheets/${spreadsheetId}/values/${a1(actualTab, `L${idx + 2}`)}?valueInputOption=USER_ENTERED`,
         { method: "PUT", body: { values: [[safeCell(status)]] } },
+      );
+    } else if (fallbackReg) {
+      // If row was missing from event tab, append it with the current status
+      await appendRegistrationRow(
+        spreadsheetId,
+        actualTab,
+        { ...fallbackReg.reg, status },
+        fallbackReg.teammates ?? [],
       );
     }
   } catch (err) {
@@ -397,4 +406,44 @@ export async function updateTabRow(spreadsheetId: string, tab: string, rowNumber
     method: "PUT",
     body: { values: [values.map(safeCell)] },
   });
+}
+
+/** Inserts a freshly created registration directly into the master Registrations tab. Never throws. */
+export async function recordInitialRegistration(
+  spreadsheetId: string,
+  reg: SheetReg,
+  eventSlug: string,
+  isFree: boolean,
+) {
+  try {
+    await ensureTab(spreadsheetId, "Registrations");
+    const regRows = await readKeyColumns(spreadsheetId, "Registrations");
+    const idx = regRows.findIndex((r) => r[0] === reg.ref);
+    if (idx >= 0) return; // Already present in Registrations tab
+
+    const now = new Date().toISOString();
+    const initialStatus = isFree ? "STUDENT_ID_PENDING" : "PAYMENT_DUE";
+    const row = [
+      reg.ref,
+      reg.leader_name,
+      reg.email,
+      eventSlug,
+      reg.team_name ?? "",
+      reg.amount,
+      isFree ? `FREE-${reg.ref}` : "",
+      "",
+      "",
+      "",
+      "FALSE",
+      initialStatus,
+      "",
+      "",
+      "",
+      reg.created_at,
+      now,
+    ];
+    await appendToTab(spreadsheetId, "Registrations", row);
+  } catch (err) {
+    console.warn(`Failed to record initial registration for ${reg.ref} in Registrations tab:`, err);
+  }
 }
