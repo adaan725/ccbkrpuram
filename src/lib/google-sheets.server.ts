@@ -286,6 +286,20 @@ export async function appendRegistrationRow(
   );
 }
 
+export async function appendRegistrationRows(
+  spreadsheetId: string,
+  sheetTitle: string,
+  entries: { reg: SheetReg; teammates?: string[] }[],
+) {
+  if (!entries.length) return;
+  const actualTab = await resolveOrAddEventTab(spreadsheetId, sheetTitle);
+  const rows = entries.map((e) => rowValues(actualTab, e.reg, e.teammates ?? []));
+  await call(
+    `/spreadsheets/${spreadsheetId}/values/${a1(actualTab, "A1:M")}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
+    { method: "POST", body: { values: rows } },
+  );
+}
+
 export async function updateRegistrationStatus(
   spreadsheetId: string,
   eventName: string,

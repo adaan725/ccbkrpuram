@@ -1,33 +1,50 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-async function handleSheetSync() {
-  const { supabaseAdmin: sb } = await import("@/integrations/supabase/client.server");
-  const { data: events, error } = await sb.from("events").select("id, name, google_sheet_id").order("sort_order");
-  if (error || !events) return Response.json({ error: "Could not load events: " + error?.message }, { status: 500 });
-  const sheets = await import("@/lib/google-sheets.server");
-  const masterId = sheets.getMasterSpreadsheetId();
-  let totalAdded = 0;
-  const details: Record<string, number> = {};
-  for (const ev of events) {
-    const sheetId = ev.google_sheet_id || masterId;
-    const tab = await sheets.resolveOrAddEventTab(sheetId, ev.name);
-    await sheets.ensureHeaders(sheetId, tab);
-    const { data: regs } = await sb
-      .from("registrations")
-      .select("ref, leader_name, college, usn, email, mobile, team_name, participant_count, amount, status, created_at, team_members(name, usn)")
-      .eq("event_id", ev.id)
-      .order("created_at");
-    const have = await sheets.existingRefs(sheetId, tab);
-    let addedForEvent = 0;
-    for (const r of regs ?? []) {
-      if (have.has(r.ref)) continue;
-      await sheets.appendRegistrationRow(sheetId, tab, r as any, (r.team_members ?? []).map((m: any) => `${m.name}${m.usn ? ` (${m.usn})` : ""}`));
-      addedForEvent++;
-      totalAdded++;
+async function handleSheetSync(eventSlug?: string | null) {
+  try {
+    const { supabaseAdmin: sb } = await import("@/integrations/supabase/client.server");
+    let query = sb.from("events").select("id, name, slug, google_sheet_id").order("sort_order");
+    if (eventSlug) {
+      query = query.eq("slug", eventSlug);
     }
-    details[ev.name] = addedForEvent;
+    const { data: events, error } = await query;
+    if (error || !events) return Response.json({ error: "Could not load events: " + error?.message }, { status: 500 });
+    const sheets = await import("@/lib/google-sheets.server");
+    const masterId = sheets.getMasterSpreadsheetId();
+    let totalAdded = 0;
+    const details: Record<string, number> = {};
+    for (const ev of events) {
+      const sheetId = ev.google_sheet_id || masterId;
+      const tab = await sheets.resolveOrAddEventTab(sheetId, ev.name);
+      await sheets.ensureHeaders(sheetId, tab);
+      const { data: regs, error: rErr } = await sb
+        .from("registrations")
+        .select("ref, leader_name, college, usn, email, mobile, team_name, participant_count, amount, status, created_at, team_members(name, usn)")
+        .eq("event_id", ev.id)
+        .order("created_at");
+      if (rErr) {
+        details[ev.name] = -1;
+        continue;
+      }
+      const have = await sheets.existingRefs(sheetId, tab);
+      const toAdd: { reg: any; teammates: string[] }[] = [];
+      for (const r of regs ?? []) {
+        if (have.has(r.ref)) continue;
+        toAdd.push({
+          reg: r,
+          teammates: (r.team_members ?? []).map((m: any) => `${m.name}${m.usn ? ` (${m.usn})` : ""}`),
+        });
+      }
+      if (toAdd.length > 0) {
+        await sheets.appendRegistrationRows(sheetId, tab, toAdd);
+        totalAdded += toAdd.length;
+      }
+      details[ev.name] = toAdd.length;
+    }
+    return Response.json({ ok: true, totalAdded, details });
+  } catch (err: any) {
+    return Response.json({ error: String(err?.message ?? err), stack: String(err?.stack ?? "") }, { status: 500 });
   }
-  return Response.json({ ok: true, totalAdded, details });
 }
 
 export const Route = createFileRoute("/api/public/cron-emails")({
@@ -36,7 +53,7 @@ export const Route = createFileRoute("/api/public/cron-emails")({
       GET: async ({ request }) => {
         const url = new URL(request.url);
         if (url.searchParams.get("action") === "sync_sheets") {
-          return await handleSheetSync();
+          return await handleSheetSync(url.searchParams.get("event"));
         }
 
         const { supabaseAdmin: sb } = await import("@/integrations/supabase/client.server");
