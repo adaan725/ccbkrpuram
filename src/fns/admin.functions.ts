@@ -662,17 +662,19 @@ export const backfillAllSheets = createServerFn({ method: "POST" })
     const masterId = sheets.getMasterSpreadsheetId();
     let totalAdded = 0;
     for (const ev of events) {
-      const sheetId = ev.google_sheet_id || masterId;
-      const tab = await sheets.resolveOrAddEventTab(sheetId, ev.name);
-      await sheets.ensureHeaders(sheetId, tab);
       const { data: regs } = await sb
         .from("registrations")
         .select("ref, leader_name, college, usn, email, mobile, team_name, participant_count, amount, status, created_at, team_members(name, usn)")
         .eq("event_id", ev.id)
         .order("created_at");
+      if (!regs || regs.length === 0) continue;
+
+      const sheetId = ev.google_sheet_id || masterId;
+      const tab = await sheets.resolveOrAddEventTab(sheetId, ev.name);
+      await sheets.ensureHeaders(sheetId, tab);
       const have = await sheets.existingRefs(sheetId, tab);
       const toAdd: { reg: any; teammates: string[] }[] = [];
-      for (const r of regs ?? []) {
+      for (const r of regs) {
         if (have.has(r.ref)) continue;
         toAdd.push({
           reg: r,
@@ -686,6 +688,110 @@ export const backfillAllSheets = createServerFn({ method: "POST" })
     }
     await sb.from("audit_logs").insert({ actor: context.userId, action: "ALL_SHEETS_BACKFILLED", entity: "event", details: { totalAdded } });
     return { totalAdded };
+  });
+
+export const autoSyncToMasterSheet = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const sb = await requireRole(context.supabase, context.userId, ["admin"]);
+    const sheets = await import("@/lib/google-sheets.server");
+    const masterId = sheets.getMasterSpreadsheetId();
+
+    // 1. Ensure all events in database are linked to master sheet
+    await sb.from("events").update({ google_sheet_id: masterId }).is("google_sheet_id", null);
+
+    const { data: events, error } = await sb.from("events").select("id, name, slug, google_sheet_id").order("sort_order");
+    if (error || !events) throw new Error("Could not load events: " + error?.message);
+
+    let totalAdded = 0;
+    const details: Record<string, number> = {};
+
+    // 2. Sync event-specific tabs (only for events that have registrations)
+    for (const ev of events) {
+      const { data: regs, error: rErr } = await sb
+        .from("registrations")
+        .select("ref, leader_name, college, usn, email, mobile, team_name, participant_count, amount, status, created_at, team_members(name, usn)")
+        .eq("event_id", ev.id)
+        .order("created_at");
+      if (rErr || !regs || regs.length === 0) continue;
+
+      const sheetId = ev.google_sheet_id || masterId;
+      const tab = await sheets.resolveOrAddEventTab(sheetId, ev.name);
+      await sheets.ensureHeaders(sheetId, tab);
+      const have = await sheets.existingRefs(sheetId, tab);
+      const toAdd: { reg: any; teammates: string[] }[] = [];
+      for (const r of regs) {
+        if (have.has(r.ref)) continue;
+        toAdd.push({
+          reg: r,
+          teammates: (r.team_members ?? []).map((m: any) => `${m.name}${m.usn ? ` (${m.usn})` : ""}`),
+        });
+      }
+      if (toAdd.length > 0) {
+        await sheets.appendRegistrationRows(sheetId, tab, toAdd);
+        totalAdded += toAdd.length;
+      }
+      details[ev.name] = toAdd.length;
+    }
+
+    // 3. Ensure master Registrations tab also has all registrations
+    try {
+      await sheets.ensureTab(masterId, "Registrations");
+      const regRows = await sheets.readKeyColumns(masterId, "Registrations");
+      const existingInMaster = new Set(regRows.map((r) => r[0]));
+
+      const { data: allRegs } = await sb
+        .from("registrations")
+        .select("ref, leader_name, email, team_name, amount, status, created_at, event_id, events(slug, is_free)")
+        .order("created_at");
+
+      const masterRowsToAdd: (string | number)[][] = [];
+      const now = new Date().toISOString();
+
+      for (const r of allRegs ?? []) {
+        if (existingInMaster.has(r.ref)) continue;
+        const evSlug = (r.events as any)?.slug ?? "";
+        const isFree = (r.events as any)?.is_free ?? r.amount === 0;
+        const initialStatus = isFree ? "STUDENT_ID_PENDING" : "PAYMENT_DUE";
+        masterRowsToAdd.push([
+          r.ref,
+          r.leader_name,
+          r.email,
+          evSlug,
+          r.team_name ?? "",
+          r.amount,
+          isFree ? `FREE-${r.ref}` : "",
+          "",
+          "",
+          "",
+          "FALSE",
+          r.status || initialStatus,
+          "",
+          "",
+          "",
+          r.created_at,
+          now,
+        ]);
+      }
+
+      if (masterRowsToAdd.length > 0) {
+        await sheets.appendRowsToTab(masterId, "Registrations", masterRowsToAdd);
+        totalAdded += masterRowsToAdd.length;
+      }
+    } catch (mErr) {
+      console.warn("Auto-sync master Registrations tab warning:", mErr);
+    }
+
+    if (totalAdded > 0) {
+      await sb.from("audit_logs").insert({
+        actor: context.userId,
+        action: "SHEETS_AUTO_SYNCED",
+        entity: "event",
+        details: { totalAdded, details },
+      });
+    }
+
+    return { ok: true, totalAdded, details };
   });
 
 export const sendManualTicketEmail = createServerFn({ method: "POST" })

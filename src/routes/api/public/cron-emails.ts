@@ -14,9 +14,6 @@ async function handleSheetSync(eventSlug?: string | null) {
     let totalAdded = 0;
     const details: Record<string, number> = {};
     for (const ev of events) {
-      const sheetId = ev.google_sheet_id || masterId;
-      const tab = await sheets.resolveOrAddEventTab(sheetId, ev.name);
-      await sheets.ensureHeaders(sheetId, tab);
       const { data: regs, error: rErr } = await sb
         .from("registrations")
         .select("ref, leader_name, college, usn, email, mobile, team_name, participant_count, amount, status, created_at, team_members(name, usn)")
@@ -26,9 +23,17 @@ async function handleSheetSync(eventSlug?: string | null) {
         details[ev.name] = -1;
         continue;
       }
+      if (!regs || regs.length === 0) {
+        details[ev.name] = 0;
+        continue;
+      }
+
+      const sheetId = ev.google_sheet_id || masterId;
+      const tab = await sheets.resolveOrAddEventTab(sheetId, ev.name);
+      await sheets.ensureHeaders(sheetId, tab);
       const have = await sheets.existingRefs(sheetId, tab);
       const toAdd: { reg: any; teammates: string[] }[] = [];
-      for (const r of regs ?? []) {
+      for (const r of regs) {
         if (have.has(r.ref)) continue;
         toAdd.push({
           reg: r,

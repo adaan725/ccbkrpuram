@@ -251,21 +251,39 @@ export async function writeHeaders(spreadsheetId: string, sheetTitle: string) {
   });
 }
 
+let cachedTabs: { spreadsheetId: string; titles: string[]; expiresAt: number } | null = null;
+
+export function invalidateTabCache() {
+  cachedTabs = null;
+}
+
+export async function getSheetTabs(spreadsheetId: string): Promise<string[]> {
+  const now = Date.now();
+  if (cachedTabs && cachedTabs.spreadsheetId === spreadsheetId && cachedTabs.expiresAt > now) {
+    return cachedTabs.titles;
+  }
+  const meta = (await call(`/spreadsheets/${spreadsheetId}?fields=sheets.properties.title`)) as {
+    sheets: { properties: { title: string } }[];
+  };
+  const titles = (meta.sheets || []).map((s) => s.properties.title);
+  cachedTabs = { spreadsheetId, titles, expiresAt: now + 60_000 };
+  return titles;
+}
+
 export async function resolveOrAddEventTab(spreadsheetId: string, eventName: string): Promise<string> {
   try {
-    const meta = (await call(`/spreadsheets/${spreadsheetId}?fields=sheets.properties.title`)) as {
-      sheets: { properties: { title: string } }[];
-    };
+    const titles = await getSheetTabs(spreadsheetId);
     const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
     const targetNorm = norm(eventName);
-    const match = meta.sheets?.find((s) => norm(s.properties.title) === targetNorm);
-    if (match) return match.properties.title;
+    const match = titles.find((t) => norm(t) === targetNorm);
+    if (match) return match;
 
     const title = eventName.slice(0, 100);
     await call(`/spreadsheets/${spreadsheetId}:batchUpdate`, {
       method: "POST",
       body: { requests: [{ addSheet: { properties: { title } } }] },
     });
+    cachedTabs = null;
     await writeHeaders(spreadsheetId, title);
     return title;
   } catch {
@@ -382,6 +400,15 @@ export async function appendToTab(spreadsheetId: string, tab: string, values: (s
   );
 }
 
+/** Appends multiple sanitized rows in a single batch call. */
+export async function appendRowsToTab(spreadsheetId: string, tab: string, rows: (string | number)[][]) {
+  if (rows.length === 0) return;
+  await call(
+    `/spreadsheets/${spreadsheetId}/values/${a1(tab, "A1:Z")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+    { method: "POST", body: { values: rows.map((r) => r.map(safeCell)) } },
+  );
+}
+
 export const REGISTRATIONS_TAB_HEADERS = [
   "registration_id", "student_name", "email", "event_id", "team_name", "expected_amount",
   "submitted_txn_id", "screenshot_file_id", "ocr_amount", "ocr_txn_id", "duplicate_flag",
@@ -391,14 +418,13 @@ TAB_HEADERS["Registrations"] = REGISTRATIONS_TAB_HEADERS;
 
 /** Creates the tab with its header row if missing. Existing tabs and data are left untouched. */
 export async function ensureTab(spreadsheetId: string, tab: string) {
-  const meta = (await call(`/spreadsheets/${spreadsheetId}?fields=sheets.properties.title`)) as {
-    sheets: { properties: { title: string } }[];
-  };
-  if (meta.sheets.some((s) => s.properties.title === tab)) return;
+  const titles = await getSheetTabs(spreadsheetId);
+  if (titles.some((t) => t.toLowerCase() === tab.toLowerCase())) return;
   await call(`/spreadsheets/${spreadsheetId}:batchUpdate`, {
     method: "POST",
     body: { requests: [{ addSheet: { properties: { title: tab } } }] },
   });
+  invalidateTabCache();
   const headers = TAB_HEADERS[tab];
   if (headers) {
     await call(`/spreadsheets/${spreadsheetId}/values/${a1(tab, "A1:Z1")}?valueInputOption=RAW`, {
