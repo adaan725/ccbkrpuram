@@ -319,7 +319,7 @@ function EventRegistration({ ev, slug, settings }: { ev: Awaited<ReturnType<type
                     <div className="flex gap-2">
                       <Input
                         id="coupon"
-                        placeholder="Enter coupon code (e.g. INARA50)"
+                        placeholder="Enter coupon code"
                         value={couponCode}
                         onChange={(e) => {
                           setCouponCode(e.target.value);

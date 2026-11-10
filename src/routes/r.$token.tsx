@@ -368,7 +368,7 @@ function PaymentForm({ d, token }: { d: Data; token: string }) {
         <div className="mt-2.5 flex gap-2">
           <Input
             id="token-coupon"
-            placeholder="Enter coupon code (e.g. INARA50)"
+            placeholder="Enter coupon code"
             value={couponCode}
             onChange={(e) => {
               setCouponCode(e.target.value);
