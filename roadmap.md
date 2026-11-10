@@ -31,3 +31,4 @@
 
 - [x] INARA Wall of Fame — Spotlight banner on homepage below hero, dedicated `/wall-of-fame` showcase, and admin dashboard `/admin/wall-of-fame` to manage podium winners and champions.
 - [x] 100% Admin-controlled DJ, Live Band & Special Guest Showcase — Zero hardcoded text, conditional homepage spotlight sections below Wall of Fame, dedicated pages (`/dj`, `/band`, `/guest`, `/dj-host`), dynamic story & photo feed builder with optional description cards, and 1-click live toggle.
+- [x] 50% Off Coupon Code Engine (`inara50` / `INARA50`) — Case-insensitive coupon validation, dynamic fee calculation, live UPI QR code dynamic fee parameter updates (`am=${discountedFee}`), struck-through original price with 50% discount badge, authoritative server enforcement, and private payment link coupon application support (`applyCouponToRegistration`).

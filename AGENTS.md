@@ -40,3 +40,5 @@
 - Google Sheets Batch Appending & Caching: Appending multiple rows must always use `appendRegistrationRows` or `appendRowsToTab` in a single HTTP request to avoid Cloudflare Workers' 50 subrequests limit. Sheet tab metadata is cached in-memory (`getSheetTabs`) for 60 seconds.
 - Google Sheets Auto-Sync: `StaffShell` automatically triggers `autoSyncToMasterSheet` whenever an admin opens the admin portal, with a 2-minute session throttle and recurring 3-minute checks while open.
 - Zero-Test-Data Policy: The Master Google Sheet (`1XsMR8HEEs_tm6U7CptEwTvnpOyAroz3OMf0kpdxc-FA`) is actively monitored by the College Principal. Never insert dummy, test, mock, or fake student entries.
+
+- Coupon Engine Rules: Coupon definitions and discount calculations reside in `src/lib/coupons.ts`. Client-side calculation is for dynamic form preview, fee breakdown, and UPI QR code parameter (`am=${discountedFee}`) generation. Server functions `createRegistration` and `applyCouponToRegistration` recompute discounts authoritatively and save the resulting fee in `registrations.amount` while recording `COUPON_APPLIED` audit logs.
