@@ -2,10 +2,11 @@ import { pageText } from "@/lib/page-content";
 import { PageImage } from "@/components/page-image";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Copy, Loader2, Upload, Clock, XCircle, CheckCircle2, Printer, AlertTriangle, Bookmark, MessageCircle, ExternalLink, Download } from "lucide-react";
-import { getRegistrationByToken } from "@/fns/public.functions";
+import { Copy, Loader2, Upload, Clock, XCircle, CheckCircle2, Printer, AlertTriangle, Bookmark, MessageCircle, ExternalLink, Download, Tag } from "lucide-react";
+import { getRegistrationByToken, applyCouponToRegistration } from "@/fns/public.functions";
 import { PublicLayout, FestMark } from "@/components/site-chrome";
 import { StatusBadge } from "@/components/status-badge";
 import { QrImage } from "@/components/qr-image";
@@ -235,6 +236,10 @@ function PaymentForm({ d, token }: { d: Data; token: string }) {
   const s = d.settings!;
   const r = d.registration;
   const qc = useQueryClient();
+  const applyCoupon = useServerFn(applyCouponToRegistration);
+  const [couponCode, setCouponCode] = useState("");
+  const [couponBusy, setCouponBusy] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
   const [utr, setUtr] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [compressing, setCompressing] = useState(false);
@@ -242,6 +247,29 @@ function PaymentForm({ d, token }: { d: Data; token: string }) {
   const [busy, setBusy] = useState(false);
   const upiConfigured = !s.upi_id.startsWith("[");
   const upiLink = `upi://pay?pa=${encodeURIComponent(s.upi_id)}&pn=${encodeURIComponent(s.upi_payee_name)}&am=${r.amount}&cu=INR&tn=${encodeURIComponent(r.ref)}`;
+
+  async function handleApplyCoupon(e?: React.FormEvent) {
+    if (e) e.preventDefault();
+    if (!couponCode.trim()) return;
+    setCouponBusy(true);
+    setCouponError(null);
+    try {
+      const res = await applyCoupon({ data: { token, coupon_code: couponCode.trim() } });
+      if (res.alreadyApplied) {
+        toast.info("Coupon is already applied to this registration");
+      } else {
+        toast.success(`Coupon applied! New amount to pay is ₹${res.amount}`);
+        await qc.invalidateQueries({ queryKey: ["reg", token] });
+      }
+      setCouponCode("");
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : "Failed to apply coupon";
+      setCouponError(msg);
+      toast.error(msg);
+    } finally {
+      setCouponBusy(false);
+    }
+  }
 
   async function handleFileSelect(selected: File | null) {
     if (!selected) {
@@ -328,6 +356,43 @@ function PaymentForm({ d, token }: { d: Data; token: string }) {
           )}
           <p className="text-xs text-muted-foreground">Add <b>{r.ref}</b> in the payment note.</p>
         </div>
+      </div>
+
+      <div className="mt-6 rounded-xl border border-border bg-card/60 p-4">
+        <div className="flex items-center justify-between">
+          <Label htmlFor="token-coupon" className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <Tag className="h-3.5 w-3.5 text-coral" />
+            Have a coupon code?
+          </Label>
+        </div>
+        <div className="mt-2.5 flex gap-2">
+          <Input
+            id="token-coupon"
+            placeholder="Enter coupon code (e.g. INARA50)"
+            value={couponCode}
+            onChange={(e) => {
+              setCouponCode(e.target.value);
+              if (couponError) setCouponError(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleApplyCoupon();
+              }
+            }}
+            className="uppercase"
+            disabled={couponBusy}
+          />
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => handleApplyCoupon()}
+            disabled={!couponCode.trim() || couponBusy}
+          >
+            {couponBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Apply"}
+          </Button>
+        </div>
+        {couponError && <p className="mt-1.5 text-xs text-destructive">{couponError}</p>}
       </div>
 
       <form onSubmit={submit} className="mt-8 space-y-4 border-t border-border pt-6">

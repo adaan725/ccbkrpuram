@@ -29,6 +29,7 @@ export const registrationSchema = z.object({
   mobile,
   gender,
   team_name: z.string().trim().max(60).optional().or(z.literal("")),
+  coupon_code: z.string().trim().max(50).optional().or(z.literal("")),
   members: z.array(memberSchema).max(20),
   agree: z.literal(true, { errorMap: () => ({ message: "You must accept the rules and payment terms" }) }),
 });

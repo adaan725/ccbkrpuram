@@ -4,10 +4,11 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Copy, Loader2, Users, Info, Minus, Plus, UserRound, ScrollText } from "lucide-react";
+import { ArrowLeft, Copy, Loader2, Users, Info, Minus, Plus, UserRound, ScrollText, Tag, X } from "lucide-react";
 import { festQuery, CATEGORY_LABEL, type FestSettings } from "@/lib/queries";
 import { PublicLayout } from "@/components/site-chrome";
 import { calculateFee, feeLabel, formatINR, isFreeEvent, participantLabel } from "@/lib/fees";
+import { calculateDiscountedFee, validateCoupon } from "@/lib/coupons";
 import { registrationSchema, utrSchema, ALLOWED_PROOF_TYPES, MAX_PROOF_BYTES, validateStudentId } from "@/lib/registration-schema";
 import { RegistrationUploads } from "@/components/registration-uploads";
 import { QrImage } from "@/components/qr-image";
@@ -64,6 +65,9 @@ function EventRegistration({ ev, slug, settings }: { ev: Awaited<ReturnType<type
   const [studentId, setStudentId] = useState<File | null>(null);
   const [payment, setPayment] = useState<File | null>(null);
   const [utr, setUtr] = useState("");
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
 
   const setCountSafe = (n: number) => {
     const c = Math.max(ev.min_participants, Math.min(ev.max_participants, n));
@@ -75,13 +79,42 @@ function EventRegistration({ ev, slug, settings }: { ev: Awaited<ReturnType<type
     });
   };
   const isFree = isFreeEvent(ev);
-  const total = calculateFee(ev, count);
+  const baseTotal = isFree ? 0 : calculateFee(ev, count);
+  const { finalFee: total, discountAmount, appliedCoupon: couponObj } = calculateDiscountedFee(baseTotal, appliedCoupon);
   const isTeam = count > 1;
   const upiConfigured = settings.upi_id.trim() !== "" && !settings.upi_id.startsWith("[");
 
+  const handleApplyCoupon = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    setCouponError(null);
+    const valid = validateCoupon(couponCode);
+    if (!valid) {
+      setCouponError("Invalid or expired coupon code");
+      toast.error("Invalid coupon code");
+      return;
+    }
+    setAppliedCoupon(valid.code);
+    setCouponError(null);
+    toast.success(`Coupon ${valid.code} applied! ${valid.discountPercent}% discount.`);
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponCode("");
+    setCouponError(null);
+    toast.info("Coupon removed");
+  };
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const payload = { event_slug: slug, ...f, team_name: isTeam ? f.team_name : "", members, agree };
+    const payload = {
+      event_slug: slug,
+      ...f,
+      team_name: isTeam ? f.team_name : "",
+      members,
+      agree,
+      coupon_code: appliedCoupon || undefined,
+    };
     const parsed = registrationSchema.safeParse(payload);
     const errs: Record<string, string> = {};
     if (!parsed.success) for (const i of parsed.error.issues) errs[i.path.join(".")] ??= i.message;
@@ -249,12 +282,85 @@ function EventRegistration({ ev, slug, settings }: { ev: Awaited<ReturnType<type
               ))}
 
               {!isFree && (
+                <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="coupon" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Have a coupon code?
+                    </Label>
+                    {appliedCoupon && (
+                      <span className="rounded-full bg-success/15 px-2.5 py-0.5 text-xs font-semibold text-success">
+                        {couponObj?.discountPercent}% OFF APPLIED
+                      </span>
+                    )}
+                  </div>
+                  {appliedCoupon ? (
+                    <div className="flex items-center justify-between rounded-lg border border-success/40 bg-success/10 px-3.5 py-2.5 text-sm">
+                      <div className="flex items-center gap-2">
+                        <Tag className="h-4 w-4 text-success" />
+                        <div>
+                          <p className="font-semibold text-foreground">{appliedCoupon}</p>
+                          <p className="text-xs text-muted-foreground">
+                            50% discount applied · You save {formatINR(discountAmount)}
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={handleRemoveCoupon}
+                        className="h-8 px-2 text-xs text-muted-foreground hover:text-destructive"
+                      >
+                        <X className="mr-1 h-3.5 w-3.5" />
+                        Remove
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="flex gap-2">
+                      <Input
+                        id="coupon"
+                        placeholder="Enter coupon code (e.g. INARA50)"
+                        value={couponCode}
+                        onChange={(e) => {
+                          setCouponCode(e.target.value);
+                          if (couponError) setCouponError(null);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleApplyCoupon();
+                          }
+                        }}
+                        className="uppercase"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => handleApplyCoupon()}
+                        disabled={!couponCode.trim()}
+                      >
+                        Apply
+                      </Button>
+                    </div>
+                  )}
+                  {couponError && <p className="text-xs text-destructive">{couponError}</p>}
+                </div>
+              )}
+
+              {!isFree && (
                 <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="min-w-0">
                       <p className="text-xs font-semibold uppercase tracking-wider text-coral">Pay by UPI</p>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        Pay the exact amount <b className="text-foreground">{formatINR(total)}</b> to the official UPI ID below, then attach the screenshot and UTR.
+                        Pay the exact amount{" "}
+                        <b className="text-foreground">{formatINR(total)}</b>
+                        {discountAmount > 0 && (
+                          <span className="ml-2 text-xs text-muted-foreground line-through">
+                            {formatINR(baseTotal)}
+                          </span>
+                        )}{" "}
+                        to the official UPI ID below, then attach the screenshot and UTR.
                       </p>
                       {!upiConfigured ? (
                         <p className="mt-2 text-sm text-warning">The official UPI ID has not been published yet. Organisers will share it before you pay.</p>
@@ -299,7 +405,19 @@ function EventRegistration({ ev, slug, settings }: { ev: Awaited<ReturnType<type
               <div className="sticky bottom-3 flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 shadow-card">
                 <div>
                   <p className="text-xs text-muted-foreground">Total payable</p>
-                  <p className="font-display text-2xl font-bold text-starlight">{isFree ? "Free Entry" : formatINR(total)}</p>
+                  <div className="flex items-baseline gap-2">
+                    {discountAmount > 0 && (
+                      <span className="text-sm text-muted-foreground line-through">
+                        {formatINR(baseTotal)}
+                      </span>
+                    )}
+                    <p className="font-display text-2xl font-bold text-starlight">{isFree ? "Free Entry" : formatINR(total)}</p>
+                    {discountAmount > 0 && (
+                      <span className="rounded bg-success/20 px-1.5 py-0.5 text-[10px] font-bold text-success">
+                        50% OFF
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <Button type="submit" variant="hero" size="lg" className="whitespace-normal" disabled={busy}>
                   {busy && <Loader2 className="animate-spin" />}{isFree ? "Complete registration" : payment ? "Submit registration & payment" : "Continue to payment"}

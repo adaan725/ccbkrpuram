@@ -78,7 +78,13 @@ export const createRegistration = createServerFn({ method: "POST" })
     }
 
     const isFree = isFreeEvent(ev);
-    const amount = isFree ? 0 : calculateFee(ev, count); // server-side authoritative fee
+    const baseAmount = isFree ? 0 : calculateFee(ev, count); // server-side authoritative base fee
+    const { validateCoupon, calculateDiscountedFee } = await import("@/lib/coupons");
+    if (data.coupon_code && !validateCoupon(data.coupon_code)) {
+      throw new Error("Invalid coupon code");
+    }
+    const { finalFee, discountAmount, appliedCoupon } = calculateDiscountedFee(baseAmount, data.coupon_code);
+    const amount = finalFee;
     const token = randomHex(32);
     const ref = randomRef();
     const initialStatus = "PAYMENT_DUE";
@@ -141,6 +147,20 @@ export const createRegistration = createServerFn({ method: "POST" })
         entity: "registration",
         entity_id: reg.id,
         details: { ref, amount: 0, pending_verification: true },
+      });
+    } else if (appliedCoupon) {
+      await sb.from("audit_logs").insert({
+        action: "COUPON_APPLIED",
+        entity: "registration",
+        entity_id: reg.id,
+        details: {
+          ref,
+          coupon_code: appliedCoupon.code,
+          discount_percent: appliedCoupon.discountPercent,
+          base_amount: baseAmount,
+          discount_amount: discountAmount,
+          final_amount: amount,
+        },
       });
     }
     const sheets = await import("@/lib/google-sheets.server");
@@ -212,6 +232,72 @@ export const getRegistrationByToken = createServerFn({ method: "POST" })
       ticket: ticket.data ? { ...ticket.data, checked_in_at: checkedInAt } : null,
       settings: settings.data ? { ...settings.data, page_content: await resolvePageContent(sb, settings.data.page_content) } : null,
     };
+  });
+
+export const applyCouponToRegistration = createServerFn({ method: "POST" })
+  .validator((input: unknown) =>
+    z
+      .object({
+        token: z.string().regex(/^[a-f0-9]{64}$/),
+        coupon_code: z.string().trim().min(1).max(50),
+      })
+      .parse(input)
+  )
+  .handler(async ({ data }) => {
+    const { sha256Hex } = await import("@/lib/server-utils");
+    const { validateCoupon, calculateDiscountedFee } = await import("@/lib/coupons");
+    await rateLimit(`apply_coupon:${await ip()}`, 20, 3600);
+    const coupon = validateCoupon(data.coupon_code);
+    if (!coupon) {
+      throw new Error("Invalid coupon code");
+    }
+
+    const sb = await admin();
+    const hash = await sha256Hex(data.token);
+    const { data: reg, error } = await sb
+      .from("registrations")
+      .select("id, ref, amount, participant_count, status, events(*)")
+      .eq("access_token_hash", hash)
+      .maybeSingle();
+
+    if (error || !reg) throw new Error("Registration not found");
+    if (reg.status !== "PAYMENT_DUE" && reg.status !== "PAYMENT_REJECTED") {
+      throw new Error("Coupon can only be applied to registrations awaiting payment");
+    }
+
+    const ev = reg.events as any;
+    if (!ev) throw new Error("Event not found");
+    if (isFreeEvent(ev)) throw new Error("Coupon cannot be applied to a free event");
+
+    const baseAmount = calculateFee(ev, reg.participant_count);
+    const { finalFee, discountAmount, appliedCoupon } = calculateDiscountedFee(baseAmount, coupon.code);
+
+    if (reg.amount === finalFee) {
+      return { success: true, amount: finalFee, alreadyApplied: true };
+    }
+
+    const { error: updateError } = await sb
+      .from("registrations")
+      .update({ amount: finalFee, updated_at: new Date().toISOString() })
+      .eq("id", reg.id);
+
+    if (updateError) throw new Error("Could not update registration fee");
+
+    await sb.from("audit_logs").insert({
+      action: "COUPON_APPLIED",
+      entity: "registration",
+      entity_id: reg.id,
+      details: {
+        ref: reg.ref,
+        coupon_code: appliedCoupon!.code,
+        discount_percent: appliedCoupon!.discountPercent,
+        base_amount: baseAmount,
+        discount_amount: discountAmount,
+        final_amount: finalFee,
+      },
+    });
+
+    return { success: true, amount: finalFee, discountAmount, coupon: appliedCoupon };
   });
 
 export const lookupRegistration = createServerFn({ method: "POST" })
