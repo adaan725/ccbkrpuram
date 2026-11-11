@@ -38,13 +38,56 @@ function wrap(text: string, max: number): string[] {
   return lines;
 }
 
+/**
+ * Sanitizes and normalizes text for WinAnsi encoding used by pdf-lib's standard fonts.
+ * WinAnsi (Windows-1252) does not include Unicode characters such as ₹ (U+20B9),
+ * emojis, arrows, or certain non-Latin symbols, which cause pdf-lib to throw:
+ * "WinAnsi cannot encode '<char>' (0x...)"
+ */
+export function sanitizeForPdf(text: string, allowedCodes?: Set<number>): string {
+  if (!text) return "";
+  const preprocessed = text
+    .replace(/₹\s*/g, "Rs. ")
+    .replace(/[\r\n\t]+/g, " ")
+    .replace(/[\u200B-\u200D\uFEFF]/g, "")
+    .replace(/→/g, "->")
+    .replace(/←/g, "<-")
+    .replace(/[★☆]/g, "*")
+    .replace(/[✓✔]/g, "[ok]")
+    .replace(/[✗✘]/g, "[x]");
+
+  if (!allowedCodes) return preprocessed;
+
+  return Array.from(preprocessed)
+    .filter((char) => {
+      const code = char.codePointAt(0);
+      return code != null && allowedCodes.has(code);
+    })
+    .join("")
+    .trim();
+}
+
 export async function buildTicketPdf(d: TicketPdfData): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   const page = pdf.addPage([595, 842]); // A4 portrait
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const allowed = new Set(font.getCharacterSet());
+  const clean = (s: string | undefined | null) => sanitizeForPdf(s ?? "", allowed);
+
   const { width, height } = page.getSize();
   const M = 48; // margin
+
+  const festName = clean(d.festName).toUpperCase();
+  const dates = clean(d.dates);
+  const venue = clean(d.venue);
+  const eventName = clean(d.eventName);
+  const leaderName = clean(d.leaderName);
+  const teamName = d.teamName ? clean(d.teamName) : null;
+  const ref = clean(d.ref);
+  const ticketCode = clean(d.ticketCode);
+  const members = (d.members ?? []).map(clean).filter(Boolean);
+  const instructions = clean(d.instructions);
 
   // Header band
   page.drawRectangle({ x: 0, y: height - 120, width, height: 120, color: NAVY });
@@ -59,20 +102,20 @@ export async function buildTicketPdf(d: TicketPdfData): Promise<Uint8Array> {
       /* logo optional */
     }
   }
-  page.drawText(d.festName.toUpperCase(), { x: hx, y: height - 66, size: 24, font: bold, color: rgb(1, 1, 1) });
-  page.drawText(`${d.dates}  ·  ${d.venue}`, { x: hx, y: height - 88, size: 10, font, color: rgb(0.75, 0.8, 0.95) });
+  page.drawText(festName, { x: hx, y: height - 66, size: 24, font: bold, color: rgb(1, 1, 1) });
+  page.drawText(`${dates}  ·  ${venue}`, { x: hx, y: height - 88, size: 10, font, color: rgb(0.75, 0.8, 0.95) });
 
   let y = height - 160;
   page.drawText("ENTRY TICKET", { x: M, y, size: 11, font: bold, color: MUTED });
   y -= 30;
-  page.drawText(d.eventName, { x: M, y, size: 26, font: bold, color: INK });
+  page.drawText(eventName, { x: M, y, size: 26, font: bold, color: INK });
   y -= 34;
 
   const rows: [string, string][] = [
-    [d.teamName ? "Team leader" : "Participant", d.leaderName],
-    ...(d.teamName ? [["Team", d.teamName] as [string, string]] : []),
-    ["Registration ID", d.ref],
-    ["Ticket ID", d.ticketCode],
+    [teamName ? "Team leader" : "Participant", leaderName],
+    ...(teamName ? [["Team", teamName] as [string, string]] : []),
+    ["Registration ID", ref],
+    ["Ticket ID", ticketCode],
     ["Participants", String(d.participants)],
     ["Payment", "Verified"],
   ];
@@ -82,11 +125,11 @@ export async function buildTicketPdf(d: TicketPdfData): Promise<Uint8Array> {
     y -= 24;
   }
 
-  if (d.members.length > 1) {
+  if (members.length > 1) {
     y -= 6;
     page.drawText("TEAM MEMBERS", { x: M, y, size: 8, font: bold, color: MUTED });
     y -= 16;
-    for (const line of wrap(d.members.join(", "), 70)) {
+    for (const line of wrap(members.join(", "), 70)) {
       page.drawText(line, { x: M, y, size: 10, font, color: INK });
       y -= 14;
     }
@@ -116,11 +159,11 @@ export async function buildTicketPdf(d: TicketPdfData): Promise<Uint8Array> {
 
   // Instructions + footer
   let fy = 220;
-  if (d.instructions) {
+  if (instructions) {
     page.drawText("EVENT INSTRUCTIONS", { x: M, y: fy, size: 8, font: bold, color: MUTED });
     fy -= 16;
-    for (const line of wrap(d.instructions, 95)) {
-      page.drawText(line, { x: M, y: fy, size: 9, font, color: INK });
+    for (const line of wrap(instructions, 95)) {
+      page.drawText(line, { x: M, y, size: 9, font, color: INK });
       fy -= 13;
     }
   }
