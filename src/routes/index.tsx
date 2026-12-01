@@ -29,10 +29,10 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: "Celebrate creativity, explore technology and compete beyond boundaries at Cambridge College. Explore events and register for INARA 2026." },
       { property: "og:type", content: "website" },
       ...(loaderData?.image.startsWith("https://") ? [{ property: "og:image", content: loaderData.image }, { name: "twitter:image", content: loaderData.image }] : []),
-      { property: "og:url", content: "https://campus-fest-passport.lovable.app/" },
+      { property: "og:url", content: "https://ccbkrpuram.in/" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "https://campus-fest-passport.lovable.app/" }],
+    links: [{ rel: "canonical", href: "https://ccbkrpuram.in/" }],
   }),
   component: Home,
 });

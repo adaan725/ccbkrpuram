@@ -3,8 +3,8 @@
 
 const GOOGLE_SHEETS_API_BASE = "https://sheets.googleapis.com/v4";
 const LOVABLE_GATEWAY_URL = "https://connector-gateway.lovable.dev/google_sheets/v4";
-export const DEFAULT_SERVICE_ACCOUNT_EMAIL = "inara-sheets-bot@sonorous-summer-513113-a2.iam.gserviceaccount.com";
-export const DEFAULT_MASTER_SPREADSHEET_ID = "1XsMR8HEEs_tm6U7CptEwTvnpOyAroz3OMf0kpdxc-FA";
+export const DEFAULT_SERVICE_ACCOUNT_EMAIL = process.env["GOOGLE_SERVICE_ACCOUNT_EMAIL"] || "";
+export const DEFAULT_MASTER_SPREADSHEET_ID = process.env["GOOGLE_MASTER_SPREADSHEET_ID"] || "";
 
 export function getMasterSpreadsheetId(): string {
   return process.env["GOOGLE_MASTER_SPREADSHEET_ID"] || DEFAULT_MASTER_SPREADSHEET_ID;

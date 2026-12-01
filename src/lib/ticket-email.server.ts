@@ -2,10 +2,18 @@ import { buildTicketPdf } from "@/lib/ticket-pdf";
 import { randomHex, sha256Hex } from "@/lib/server-utils";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export const RESEND_API_KEY = process.env.RESEND_API_KEY || "re_X3dW7WYz_9fbWgtQu6gEW4i2t1T1eRgTS";
-export const BREVO_API_KEY = process.env.BREVO_API_KEY || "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";
-export const SENDER_EMAIL = process.env.SENDER_EMAIL || "Cambridge@INARA 2026 <vineethbpawar@gigtic.in>";
-export const REPLY_TO_EMAIL = "vineethbpawar@gigtic.in";
+export const RESEND_API_KEY = process.env["RESEND_API_KEY"] || "";
+export const BREVO_API_KEY = process.env["BREVO_API_KEY"] || "";
+export const SENDER_EMAIL = process.env["SENDER_EMAIL"] || "";
+export const REPLY_TO_EMAIL = process.env["REPLY_TO_EMAIL"] || "";
+
+function parseSender(raw: string): { name: string; email: string } {
+  const match = raw.match(/^(.*?)\s*<([^>]+)>$/);
+  if (match) {
+    return { name: (match[1] ?? "").trim() || "Cambridge@INARA 2026", email: (match[2] ?? "").trim() };
+  }
+  return { name: "Cambridge@INARA 2026", email: raw.trim() };
+}
 
 async function dispatchEmailViaResend({
   to,
@@ -18,6 +26,9 @@ async function dispatchEmailViaResend({
   html: string;
   attachments?: Array<{ filename: string; content: string }>;
 }): Promise<{ ok: boolean; id?: string; error?: string; isLimitReached?: boolean }> {
+  if (!RESEND_API_KEY || !SENDER_EMAIL) {
+    return { ok: false, error: "Resend email credentials are not configured" };
+  }
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -28,7 +39,7 @@ async function dispatchEmailViaResend({
       body: JSON.stringify({
         from: SENDER_EMAIL,
         to: [to],
-        reply_to: REPLY_TO_EMAIL,
+        ...(REPLY_TO_EMAIL ? { reply_to: REPLY_TO_EMAIL } : {}),
         subject,
         html,
         attachments: attachments ?? [],
@@ -59,11 +70,15 @@ async function dispatchEmailViaBrevo({
   html: string;
   attachments?: Array<{ filename: string; content: string }>;
 }): Promise<{ ok: boolean; id?: string; error?: string; isLimitReached?: boolean }> {
+  const sender = parseSender(SENDER_EMAIL);
+  if (!BREVO_API_KEY || !sender.email) {
+    return { ok: false, error: "Brevo email credentials are not configured" };
+  }
   try {
     const payload: Record<string, any> = {
-      sender: { name: "Cambridge@INARA 2026", email: "vineethbpawar@gigtic.in" },
+      sender,
       to: [{ email: to, name: name || "Participant" }],
-      replyTo: { email: REPLY_TO_EMAIL, name: "Cambridge@INARA 2026" },
+      ...(REPLY_TO_EMAIL ? { replyTo: { email: REPLY_TO_EMAIL, name: sender.name } } : {}),
       subject,
       htmlContent: html,
     };
