@@ -128,6 +128,31 @@
   --home-final-background: linear-gradient(110deg, var(--inara-navy), color-mix(in oklab, var(--inara-cosmic-purple) 28%, var(--inara-midnight)), var(--inara-navy));
 }
 
+/* Institutional college shell is isolated in light mode from the dark INARA fest pages. */
+html:has(.college-shell) {
+  color-scheme: light;
+}
+html:has(.college-shell) body {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+.college-shell {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+.college-shell h1,
+.college-shell h2,
+.college-shell h3,
+.college-shell .font-display {
+  font-family: var(--font-sans);
+  letter-spacing: -0.015em;
+}
+.college-shell a:focus-visible,
+.college-shell button:focus-visible {
+  outline: 2px solid #0f294a;
+  outline-offset: 2px;
+}
+
 /* Homepage presentation is isolated from registration and staff surfaces. */
 html:has(.inara-home) { scroll-behavior: smooth; scroll-padding-top: 100px; }
 .inara-home { position: relative; isolation: isolate; letter-spacing: 0; }

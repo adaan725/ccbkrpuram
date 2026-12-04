@@ -11,11 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BandRouteImport } from './routes/band'
+import { Route as ConferenceRouteImport } from './routes/conference'
 import { Route as DjRouteImport } from './routes/dj'
 import { Route as DjHostRouteImport } from './routes/dj-host'
+import { Route as FestRouteImport } from './routes/fest'
 import { Route as GuestRouteImport } from './routes/guest'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as LookupRouteImport } from './routes/lookup'
+import { Route as VapRouteImport } from './routes/vap'
 import { Route as WallOfFameRouteImport } from './routes/wall-of-fame'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as EventsSlugRouteImport } from './routes/events.$slug'
@@ -32,6 +35,11 @@ const BandRoute = BandRouteImport.update({
   path: '/band',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConferenceRoute = ConferenceRouteImport.update({
+  id: '/conference',
+  path: '/conference',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DjRoute = DjRouteImport.update({
   id: '/dj',
   path: '/dj',
@@ -40,6 +48,11 @@ const DjRoute = DjRouteImport.update({
 const DjHostRoute = DjHostRouteImport.update({
   id: '/dj-host',
   path: '/dj-host',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FestRoute = FestRouteImport.update({
+  id: '/fest',
+  path: '/fest',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GuestRoute = GuestRouteImport.update({
@@ -55,6 +68,11 @@ const HelpRoute = HelpRouteImport.update({
 const LookupRoute = LookupRouteImport.update({
   id: '/lookup',
   path: '/lookup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VapRoute = VapRouteImport.update({
+  id: '/vap',
+  path: '/vap',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WallOfFameRoute = WallOfFameRouteImport.update({
@@ -86,11 +104,14 @@ const ApiPublicCronEmailsRoute = ApiPublicCronEmailsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/band': typeof BandRoute
+  '/conference': typeof ConferenceRoute
   '/dj': typeof DjRoute
   '/dj-host': typeof DjHostRoute
+  '/fest': typeof FestRoute
   '/guest': typeof GuestRoute
   '/help': typeof HelpRoute
   '/lookup': typeof LookupRoute
+  '/vap': typeof VapRoute
   '/wall-of-fame': typeof WallOfFameRoute
   '/events/$slug': typeof EventsSlugRoute
   '/r/$token': typeof RTokenRoute
@@ -100,11 +121,14 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/band': typeof BandRoute
+  '/conference': typeof ConferenceRoute
   '/dj': typeof DjRoute
   '/dj-host': typeof DjHostRoute
+  '/fest': typeof FestRoute
   '/guest': typeof GuestRoute
   '/help': typeof HelpRoute
   '/lookup': typeof LookupRoute
+  '/vap': typeof VapRoute
   '/wall-of-fame': typeof WallOfFameRoute
   '/events/$slug': typeof EventsSlugRoute
   '/r/$token': typeof RTokenRoute
@@ -115,11 +139,14 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/band': typeof BandRoute
+  '/conference': typeof ConferenceRoute
   '/dj': typeof DjRoute
   '/dj-host': typeof DjHostRoute
+  '/fest': typeof FestRoute
   '/guest': typeof GuestRoute
   '/help': typeof HelpRoute
   '/lookup': typeof LookupRoute
+  '/vap': typeof VapRoute
   '/wall-of-fame': typeof WallOfFameRoute
   '/events/$slug': typeof EventsSlugRoute
   '/r/$token': typeof RTokenRoute
@@ -131,11 +158,14 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/band'
+    | '/conference'
     | '/dj'
     | '/dj-host'
+    | '/fest'
     | '/guest'
     | '/help'
     | '/lookup'
+    | '/vap'
     | '/wall-of-fame'
     | '/events/$slug'
     | '/r/$token'
@@ -145,11 +175,14 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/band'
+    | '/conference'
     | '/dj'
     | '/dj-host'
+    | '/fest'
     | '/guest'
     | '/help'
     | '/lookup'
+    | '/vap'
     | '/wall-of-fame'
     | '/events/$slug'
     | '/r/$token'
@@ -159,11 +192,14 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/band'
+    | '/conference'
     | '/dj'
     | '/dj-host'
+    | '/fest'
     | '/guest'
     | '/help'
     | '/lookup'
+    | '/vap'
     | '/wall-of-fame'
     | '/events/$slug'
     | '/r/$token'
@@ -174,11 +210,14 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BandRoute: typeof BandRoute
+  ConferenceRoute: typeof ConferenceRoute
   DjRoute: typeof DjRoute
   DjHostRoute: typeof DjHostRoute
+  FestRoute: typeof FestRoute
   GuestRoute: typeof GuestRoute
   HelpRoute: typeof HelpRoute
   LookupRoute: typeof LookupRoute
+  VapRoute: typeof VapRoute
   WallOfFameRoute: typeof WallOfFameRoute
   EventsSlugRoute: typeof EventsSlugRoute
   RTokenRoute: typeof RTokenRoute
@@ -202,6 +241,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BandRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/conference': {
+      id: '/conference'
+      path: '/conference'
+      fullPath: '/conference'
+      preLoaderRoute: typeof ConferenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dj': {
       id: '/dj'
       path: '/dj'
@@ -214,6 +260,13 @@ declare module '@tanstack/react-router' {
       path: '/dj-host'
       fullPath: '/dj-host'
       preLoaderRoute: typeof DjHostRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fest': {
+      id: '/fest'
+      path: '/fest'
+      fullPath: '/fest'
+      preLoaderRoute: typeof FestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/guest': {
@@ -235,6 +288,13 @@ declare module '@tanstack/react-router' {
       path: '/lookup'
       fullPath: '/lookup'
       preLoaderRoute: typeof LookupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vap': {
+      id: '/vap'
+      path: '/vap'
+      fullPath: '/vap'
+      preLoaderRoute: typeof VapRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/wall-of-fame': {
@@ -278,11 +338,14 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BandRoute: BandRoute,
+  ConferenceRoute: ConferenceRoute,
   DjRoute: DjRoute,
   DjHostRoute: DjHostRoute,
+  FestRoute: FestRoute,
   GuestRoute: GuestRoute,
   HelpRoute: HelpRoute,
   LookupRoute: LookupRoute,
+  VapRoute: VapRoute,
   WallOfFameRoute: WallOfFameRoute,
   EventsSlugRoute: EventsSlugRoute,
   RTokenRoute: RTokenRoute,

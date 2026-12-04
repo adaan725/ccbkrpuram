@@ -78,12 +78,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "INARA 2026 — Official Event Archive" },
-      { property: "og:site_name", content: "Cambridge@INARA" },
-      { name: "description", content: "The official INARA 2026 archive from Cambridge College. Explore fest highlights, performances and results." },
+      { title: "Cambridge College KR Puram" },
+      { property: "og:site_name", content: "Cambridge College KR Puram" },
+      { name: "description", content: "Official website of Cambridge College, KR Puram, Bengaluru." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#07071B" },
+      { name: "theme-color", content: "#0F294A" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -120,12 +120,16 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      router.invalidate();
-      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
-    });
-    return () => data.subscription.unsubscribe();
+    try {
+      const { data } = supabase.auth.onAuthStateChange((event) => {
+        if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+        router.invalidate();
+        if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+      });
+      return () => data.subscription.unsubscribe();
+    } catch {
+      return undefined;
+    }
   }, [router, queryClient]);
 
   return (

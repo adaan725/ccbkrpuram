@@ -11,7 +11,7 @@ export function HomepageHeader({ settings }: { settings: FestSettings }) {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-3 px-5">
-        <Link to="/" aria-label="INARA homepage" className="select-none"><FestMark name="INARA 2026" logo={settings.logo_url || logoAsset.url} /></Link>
+        <Link to="/fest" aria-label="INARA homepage" className="select-none"><FestMark name="INARA 2026" logo={settings.logo_url || logoAsset.url} /></Link>
         <nav aria-label="Homepage navigation" className="hidden items-center gap-4 text-xs font-medium lg:flex xl:gap-5">
           <a href="#home" className="text-muted-foreground transition-colors hover:text-primary">Home</a>
           <Link to="/dj" className="text-muted-foreground transition-colors hover:text-primary">DJ Night</Link>
