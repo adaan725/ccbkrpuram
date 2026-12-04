@@ -46,6 +46,15 @@ function isH3SwallowedErrorBody(body: string): boolean {
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    const path = new URL(request.url).pathname.replace(/\/+$/, "");
+    if (
+      path === "/api/public/payment-proof" ||
+      path === "/api/public/student-id" ||
+      path === "/api/public/ticket-pdf"
+    ) {
+      return new Response("INARA 2026 participant services have ended.", { status: 410 });
+    }
+
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);

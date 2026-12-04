@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FestMark } from "@/components/site-chrome";
 import type { FestSettings } from "@/lib/queries";
@@ -21,10 +21,8 @@ export function HomepageHeader({ settings }: { settings: FestSettings }) {
           <a href="#core-committee" className="text-muted-foreground transition-colors hover:text-primary">Core Committee</a>
           <a href="#contact" className="text-muted-foreground transition-colors hover:text-primary">Contact</a>
           <Link to="/wall-of-fame" className="text-muted-foreground transition-colors hover:text-primary font-medium">Wall of Fame</Link>
-          <Link to="/lookup" className="text-muted-foreground transition-colors hover:text-primary font-medium">My registration</Link>
         </nav>
         <div className="flex items-center gap-2">
-          <Button asChild variant="hero" size="sm"><Link to="/events">Register Now <ArrowUpRight className="h-4 w-4" /></Link></Button>
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} aria-controls="homepage-mobile-menu" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</Button>
         </div>
       </div>
@@ -38,8 +36,6 @@ export function HomepageHeader({ settings }: { settings: FestSettings }) {
           <a href="#core-committee" onClick={() => setOpen(false)} className="py-1 text-muted-foreground hover:text-primary">Core Committee</a>
           <a href="#contact" onClick={() => setOpen(false)} className="py-1 text-muted-foreground hover:text-primary">Contact</a>
           <Link to="/wall-of-fame" onClick={() => setOpen(false)} className="py-1 text-muted-foreground hover:text-primary">Wall of Fame 🏆</Link>
-          <Link to="/lookup" onClick={() => setOpen(false)}>My registration</Link>
-          <Button asChild variant="hero"><Link to="/events">Register Now <ArrowUpRight className="h-4 w-4" /></Link></Button>
         </div>
       </nav>}
     </header>
@@ -63,10 +59,8 @@ export function HomepageFooter({ settings }: { settings: FestSettings }) {
             <li><Link to="/dj">DJ Night 🎧</Link></li>
             <li><Link to="/band">Live Band 🎸</Link></li>
             <li><Link to="/guest">Special Guests ✨</Link></li>
-            <li><Link to="/events">All events & registration</Link></li>
+            <li><Link to="/events">Event Archive</Link></li>
             <li><Link to="/wall-of-fame">Wall of Fame 🏆</Link></li>
-            <li><Link to="/lookup">My registration</Link></li>
-            <li><Link to="/help">Rules & help</Link></li>
             <li><a href="#contact">Contact</a></li>
           </ul>
         </div>

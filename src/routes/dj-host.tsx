@@ -10,7 +10,6 @@ import {
   Music,
   Radio,
   Sparkles,
-  Ticket,
 } from "lucide-react";
 import { PublicLayout } from "@/components/site-chrome";
 import { djHostsQuery } from "@/lib/queries";
@@ -227,14 +226,14 @@ function DjHostHubPage() {
 
         {/* Bottom CTA */}
         <div className="mt-16 rounded-2xl border border-border bg-card/60 p-8 text-center">
-          <h3 className="text-2xl font-extrabold text-foreground">Experience INARA 2026 Live</h3>
+          <h3 className="text-2xl font-extrabold text-foreground">Performers at INARA 2026</h3>
           <p className="mt-2 text-sm text-muted-foreground max-w-lg mx-auto">
-            Join the festival, compete across cultural and technical competitions, and celebrate with music.
+            Revisit the performances and stage moments from INARA 2026.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Button asChild size="lg" className="bg-primary text-primary-foreground">
               <Link to="/events">
-                <Ticket className="mr-1.5 h-4 w-4" /> Register For Events
+                Event Archive
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg">

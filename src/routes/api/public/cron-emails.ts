@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
 
 async function handleSheetSync(eventSlug?: string | null) {
   try {
@@ -48,45 +49,24 @@ async function handleSheetSync(eventSlug?: string | null) {
     }
     return Response.json({ ok: true, totalAdded, details });
   } catch (err: any) {
-    return Response.json({ error: String(err?.message ?? err), stack: String(err?.stack ?? "") }, { status: 500 });
+    console.error("Historical sheet sync failed", err);
+    return Response.json({ error: "Historical sheet sync failed" }, { status: 500 });
   }
+}
+
+async function handleRequest({ request }: { request: Request }) {
+  const authResponse = await authenticateCronRequest(request);
+  if (authResponse) return authResponse;
+
+  const { searchParams } = new URL(request.url);
+  if (searchParams.get("action") !== "sync_sheets") {
+    return new Response("Participant email automation has ended.", { status: 410 });
+  }
+  return handleSheetSync(searchParams.get("event"));
 }
 
 export const Route = createFileRoute("/api/public/cron-emails")({
   server: {
-    handlers: {
-      GET: async ({ request }) => {
-        const url = new URL(request.url);
-        if (url.searchParams.get("action") === "sync_sheets") {
-          return await handleSheetSync(url.searchParams.get("event"));
-        }
-
-        const { supabaseAdmin: sb } = await import("@/integrations/supabase/client.server");
-        const { processQueuedEmails, getQueuedEmailsCount } = await import("@/lib/ticket-email.server");
-
-        const countBefore = await getQueuedEmailsCount(sb);
-        if (countBefore === 0) {
-          return Response.json({ ok: true, message: "Queue is empty", pending: 0 });
-        }
-
-        const result = await processQueuedEmails(sb);
-        return Response.json({
-          ok: true,
-          before: countBefore,
-          ...result,
-        });
-      },
-      POST: async ({ request }) => {
-        const url = new URL(request.url);
-        if (url.searchParams.get("action") === "sync_sheets") {
-          return await handleSheetSync();
-        }
-
-        const { supabaseAdmin: sb } = await import("@/integrations/supabase/client.server");
-        const { processQueuedEmails } = await import("@/lib/ticket-email.server");
-        const result = await processQueuedEmails(sb);
-        return Response.json({ ok: true, ...result });
-      },
-    },
+    handlers: { GET: handleRequest, POST: handleRequest },
   },
 });

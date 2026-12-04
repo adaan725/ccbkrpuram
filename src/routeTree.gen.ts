@@ -21,9 +21,6 @@ import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as EventsSlugRouteImport } from './routes/events.$slug'
 import { Route as RTokenRouteImport } from './routes/r.$token'
 import { Route as ApiPublicCronEmailsRouteImport } from './routes/api/public/cron-emails'
-import { Route as ApiPublicPaymentProofRouteImport } from './routes/api/public/payment-proof'
-import { Route as ApiPublicStudentIdRouteImport } from './routes/api/public/student-id'
-import { Route as ApiPublicTicketPdfRouteImport } from './routes/api/public/ticket-pdf'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -85,21 +82,6 @@ const ApiPublicCronEmailsRoute = ApiPublicCronEmailsRouteImport.update({
   path: '/api/public/cron-emails',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicPaymentProofRoute = ApiPublicPaymentProofRouteImport.update({
-  id: '/api/public/payment-proof',
-  path: '/api/public/payment-proof',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicStudentIdRoute = ApiPublicStudentIdRouteImport.update({
-  id: '/api/public/student-id',
-  path: '/api/public/student-id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicTicketPdfRoute = ApiPublicTicketPdfRouteImport.update({
-  id: '/api/public/ticket-pdf',
-  path: '/api/public/ticket-pdf',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -114,9 +96,6 @@ export interface FileRoutesByFullPath {
   '/r/$token': typeof RTokenRoute
   '/events/': typeof EventsIndexRoute
   '/api/public/cron-emails': typeof ApiPublicCronEmailsRoute
-  '/api/public/payment-proof': typeof ApiPublicPaymentProofRoute
-  '/api/public/student-id': typeof ApiPublicStudentIdRoute
-  '/api/public/ticket-pdf': typeof ApiPublicTicketPdfRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -131,9 +110,6 @@ export interface FileRoutesByTo {
   '/r/$token': typeof RTokenRoute
   '/events': typeof EventsIndexRoute
   '/api/public/cron-emails': typeof ApiPublicCronEmailsRoute
-  '/api/public/payment-proof': typeof ApiPublicPaymentProofRoute
-  '/api/public/student-id': typeof ApiPublicStudentIdRoute
-  '/api/public/ticket-pdf': typeof ApiPublicTicketPdfRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -149,9 +125,6 @@ export interface FileRoutesById {
   '/r/$token': typeof RTokenRoute
   '/events/': typeof EventsIndexRoute
   '/api/public/cron-emails': typeof ApiPublicCronEmailsRoute
-  '/api/public/payment-proof': typeof ApiPublicPaymentProofRoute
-  '/api/public/student-id': typeof ApiPublicStudentIdRoute
-  '/api/public/ticket-pdf': typeof ApiPublicTicketPdfRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -168,9 +141,6 @@ export interface FileRouteTypes {
     | '/r/$token'
     | '/events/'
     | '/api/public/cron-emails'
-    | '/api/public/payment-proof'
-    | '/api/public/student-id'
-    | '/api/public/ticket-pdf'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -185,9 +155,6 @@ export interface FileRouteTypes {
     | '/r/$token'
     | '/events'
     | '/api/public/cron-emails'
-    | '/api/public/payment-proof'
-    | '/api/public/student-id'
-    | '/api/public/ticket-pdf'
   id:
     | '__root__'
     | '/'
@@ -202,9 +169,6 @@ export interface FileRouteTypes {
     | '/r/$token'
     | '/events/'
     | '/api/public/cron-emails'
-    | '/api/public/payment-proof'
-    | '/api/public/student-id'
-    | '/api/public/ticket-pdf'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -220,9 +184,6 @@ export interface RootRouteChildren {
   RTokenRoute: typeof RTokenRoute
   EventsIndexRoute: typeof EventsIndexRoute
   ApiPublicCronEmailsRoute: typeof ApiPublicCronEmailsRoute
-  ApiPublicPaymentProofRoute: typeof ApiPublicPaymentProofRoute
-  ApiPublicStudentIdRoute: typeof ApiPublicStudentIdRoute
-  ApiPublicTicketPdfRoute: typeof ApiPublicTicketPdfRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -311,27 +272,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCronEmailsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/payment-proof': {
-      id: '/api/public/payment-proof'
-      path: '/api/public/payment-proof'
-      fullPath: '/api/public/payment-proof'
-      preLoaderRoute: typeof ApiPublicPaymentProofRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/student-id': {
-      id: '/api/public/student-id'
-      path: '/api/public/student-id'
-      fullPath: '/api/public/student-id'
-      preLoaderRoute: typeof ApiPublicStudentIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/ticket-pdf': {
-      id: '/api/public/ticket-pdf'
-      path: '/api/public/ticket-pdf'
-      fullPath: '/api/public/ticket-pdf'
-      preLoaderRoute: typeof ApiPublicTicketPdfRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -348,9 +288,6 @@ const rootRouteChildren: RootRouteChildren = {
   RTokenRoute: RTokenRoute,
   EventsIndexRoute: EventsIndexRoute,
   ApiPublicCronEmailsRoute: ApiPublicCronEmailsRoute,
-  ApiPublicPaymentProofRoute: ApiPublicPaymentProofRoute,
-  ApiPublicStudentIdRoute: ApiPublicStudentIdRoute,
-  ApiPublicTicketPdfRoute: ApiPublicTicketPdfRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
