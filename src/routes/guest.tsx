@@ -9,7 +9,6 @@ import {
   Music,
   Radio,
   Sparkles,
-  Ticket,
 } from "lucide-react";
 import { PublicLayout } from "@/components/site-chrome";
 import { djHostsQuery } from "@/lib/queries";
@@ -52,9 +51,7 @@ function GuestPage() {
     acts.find((a) => a.category.toUpperCase() !== "DJ" && a.category.toUpperCase() !== "BAND");
   const theme = getCategoryTheme(act?.category || "GUEST");
 
-  const eyebrow = act?.inside_eyebrow || "";
   const heading = act?.inside_heading || act?.heading || act?.name || "";
-  const intro = act?.inside_intro || act?.description || "";
   const blocks = act?.story_blocks || [];
 
   if (!act) {
@@ -63,7 +60,7 @@ function GuestPage() {
         <div className="mx-auto max-w-5xl px-4 py-20 text-center">
           <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-muted/40 text-3xl">✨</div>
           <h1 className="home-heading mt-4 text-2xl font-bold">Special Guest</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Details have not been published yet. Please check back soon!</p>
+          <p className="mt-2 text-sm text-muted-foreground">No highlights are available for this page.</p>
           <Button asChild variant="outline" className="mt-6"><Link to="/">Back to Home</Link></Button>
         </div>
       </PublicLayout>
@@ -75,12 +72,10 @@ function GuestPage() {
       <div className="mx-auto max-w-5xl px-4 py-12">
         {/* Native Hero Header Box */}
         <div className="border-b border-border pb-8">
-          {eyebrow && (
-            <p className="home-eyebrow text-purple-400 flex items-center gap-2">
-              <Radio className="h-4 w-4 animate-pulse text-purple-400" />
-              <span>{eyebrow}</span>
-            </p>
-          )}
+          <p className="home-eyebrow text-purple-400 flex items-center gap-2">
+            <Radio className="h-4 w-4 animate-pulse text-purple-400" />
+            <span>Special Guests at INARA 2026</span>
+          </p>
           {heading && (
             <h1 className="home-heading mt-3 text-4xl sm:text-5xl font-extrabold text-foreground flex items-center gap-3 flex-wrap">
               <span>{heading}</span>
@@ -90,11 +85,6 @@ function GuestPage() {
           {act.tagline && (
             <p className="mt-2 font-display text-lg font-bold text-starlight sm:text-xl">
               {act.tagline}
-            </p>
-          )}
-          {intro && (
-            <p className="mt-4 max-w-3xl text-sm sm:text-base leading-relaxed text-muted-foreground whitespace-pre-line">
-              {intro}
             </p>
           )}
 
@@ -152,7 +142,7 @@ function GuestPage() {
           </div>
           <Button asChild size="sm" className="bg-primary text-primary-foreground gap-1.5 text-xs">
             <Link to="/events">
-              <Ticket className="h-3.5 w-3.5" /> Register for INARA Events
+              Event Archive
             </Link>
           </Button>
         </div>
@@ -188,9 +178,8 @@ function GuestPage() {
               <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-purple-500/10 text-purple-400">
                 <Sparkles className="h-7 w-7" />
               </div>
-              <h3 className="mt-4 text-lg font-bold text-foreground">Moments Dropping Soon</h3>
               <p className="mt-2 text-sm text-muted-foreground">
-                Guest introductions, arrival photos, and stage moments will be uploaded here. Stay tuned!
+                No gallery photos are available for this page.
               </p>
             </div>
           ) : (
@@ -233,13 +222,13 @@ function GuestPage() {
 
         {/* Bottom CTA */}
         <div className="mt-16 rounded-2xl border border-purple-500/30 bg-gradient-to-r from-purple-950/30 via-card to-purple-950/20 p-8 text-center">
-          <h3 className="text-2xl font-extrabold text-foreground">Celebrate with Cambridge@INARA 2026</h3>
+          <h3 className="text-2xl font-extrabold text-foreground">Special Guests at INARA 2026</h3>
           <p className="mt-2 text-sm text-muted-foreground max-w-lg mx-auto">
-            Experience star appearances and grand stages at Cambridge@INARA 2026.
+            Revisit guest appearances and stage moments from INARA 2026.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Button asChild size="lg" className="bg-primary text-primary-foreground">
-              <Link to="/events">Explore & Register For Events</Link>
+              <Link to="/events">Event Archive</Link>
             </Button>
             <Button asChild variant="outline" size="lg">
               <Link to="/">Back to Homepage</Link>

@@ -9,6 +9,16 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
+## INARA 2026 archive
+
+The fest concluded on 14 November 2026. Keep the public site read-only. Legacy
+participant links redirect to the archive, and public registration, lookup,
+payment proof, student ID upload and ticket retrieval are retired. The
+registration and payment rules below document the historical workflows and
+still apply to any retained staff tools. Preserve historical Supabase records,
+role checks and administrative exports. Cron sheet sync requires the existing
+Lovable cron bearer secret.
+
 ## Architecture rules
 - Page text and images use a validated field registry and atomic per-page settings updates; layouts and security/payment rules are not editable content.
 - Event removal is reversible soft removal: hide from the public catalogue and block new registrations while preserving historical registrations, tickets and linked sheets.

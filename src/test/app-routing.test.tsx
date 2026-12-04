@@ -4,6 +4,7 @@ import { createRouter, rootRouteId } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
+import server from "@/server";
 
 // Match routes without running loaders or rendering: loaders may need a server or
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
@@ -14,6 +15,17 @@ describe("App routing", () => {
     const matches = router.matchRoutes("/");
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+  });
+});
+
+describe("Retired participant services", () => {
+  it.each([
+    ["POST", "/api/public/payment-proof"],
+    ["POST", "/api/public/student-id"],
+    ["GET", "/api/public/ticket-pdf?token=old-ticket"],
+  ])("returns Gone for %s %s", async (method, path) => {
+    const response = await server.fetch(new Request(`https://ccbkrpuram.in${path}`, { method }), undefined, undefined);
+    expect(response.status).toBe(410);
   });
 });
 

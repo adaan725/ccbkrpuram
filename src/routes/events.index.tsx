@@ -6,7 +6,6 @@ import { festQuery, CATEGORY_LABEL } from "@/lib/queries";
 import { PublicLayout } from "@/components/site-chrome";
 import { EventCard } from "@/components/event-card";
 import { Input } from "@/components/ui/input";
-import { pageText } from "@/lib/page-content";
 import { PageImage } from "@/components/page-image";
 import { cn } from "@/lib/utils";
 
@@ -14,10 +13,10 @@ export const Route = createFileRoute("/events/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(festQuery),
   head: () => ({
     meta: [
-      { title: "Events — Cambridge@INARA" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
-      { name: "description", content: "Browse cultural, art, management, technical and sports events with fees and team sizes." },
-      { property: "og:title", content: "All fest events" },
-      { property: "og:description", content: "Fees, team sizes and rules for every event." },
+      { title: "Event Archive — Cambridge@INARA 2026" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
+      { name: "description", content: "Revisit the cultural, art, management, technical and sports events of INARA 2026." },
+      { property: "og:title", content: "INARA 2026 Event Archive" },
+      { property: "og:description", content: "Explore event descriptions and images from INARA 2026." },
     ],
   }),
   component: Events,
@@ -37,13 +36,15 @@ function Events() {
   return (
     <PublicLayout>
       <div className="mx-auto max-w-6xl px-4 py-12">
-        <PageImage content={data.settings.page_content} page="events" /><h1 className="text-4xl font-bold sm:text-5xl">{pageText(data.settings.page_content, "events", "title", "Events")}</h1>
-        <p className="mt-2 text-muted-foreground">{pageText(data.settings.page_content, "events", "intro", "Choose an event to see the rules and register.")}</p>
+        <PageImage content={data.settings.page_content} page="events" />
+        <h1 className="text-4xl font-bold sm:text-5xl">Event Archive</h1>
+        <p className="mt-2 text-muted-foreground">Look back at the events of INARA 2026, held on 13 and 14 November at Cambridge College.</p>
         <div className="mt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
             {["ALL", ...Object.keys(CATEGORY_LABEL)].map((c) => (
               <button
                 key={c}
+                aria-pressed={cat === c}
                 onClick={() => setCat(c)}
                 className={cn(
                   "shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors",
@@ -56,7 +57,7 @@ function Events() {
           </div>
           <div className="relative md:w-72">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search events" className="pl-9" />
+            <Input aria-label="Search events" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search events" className="pl-9" />
           </div>
         </div>
         {list.length === 0 ? (

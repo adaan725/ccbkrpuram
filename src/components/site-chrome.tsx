@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Sparkles, Mail, Phone, MapPin } from "lucide-react";
 import { festQuery } from "@/lib/queries";
-import { Button } from "@/components/ui/button";
 
 export function FestMark({ name, logo }: { name: string; logo?: string | null | undefined }) {
   if (logo) {
@@ -37,8 +36,8 @@ export function SiteHeader() {
           <Link to="/" className="rounded-md px-3 py-2 text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground" }}>
             Home
           </Link>
-          <Link to="/events" className="hidden rounded-md px-3 py-2 text-muted-foreground hover:text-foreground sm:block" activeProps={{ className: "text-foreground" }}>
-            Events
+          <Link to="/events" className="whitespace-nowrap rounded-md px-2 py-2 text-muted-foreground hover:text-foreground sm:px-3" activeProps={{ className: "text-foreground" }}>
+            Archive
           </Link>
           <Link to="/dj" className="hidden rounded-md px-2.5 py-2 text-muted-foreground hover:text-foreground md:block" activeProps={{ className: "text-foreground font-semibold" }}>
             DJ Night
@@ -52,12 +51,6 @@ export function SiteHeader() {
           <Link to="/wall-of-fame" className="whitespace-nowrap rounded-md px-2.5 py-2 text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-semibold" }}>
             Wall of Fame
           </Link>
-          <Link to="/lookup" className="whitespace-nowrap rounded-md px-2 py-2 text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground" }}>
-            My registration
-          </Link>
-          <Button asChild variant="hero" size="sm" className="ml-1 px-4">
-            <Link to="/events">Register</Link>
-          </Button>
         </nav>
       </div>
     </header>
@@ -82,21 +75,22 @@ export function SiteFooter() {
           </div>
         </div>
         <div>
-          <h3 className="text-sm font-semibold">Participants</h3>
+          <h3 className="text-sm font-semibold">Explore INARA</h3>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
             <li><Link to="/" className="hover:text-foreground">Home</Link></li>
-            <li><Link to="/events" className="hover:text-foreground">All events</Link></li>
+            <li><Link to="/" hash="about" className="hover:text-foreground">About the Fest</Link></li>
+            <li><Link to="/" hash="core-committee" className="hover:text-foreground">Core Committee</Link></li>
+            <li><Link to="/events" className="hover:text-foreground">Event Archive</Link></li>
             <li><Link to="/dj" className="hover:text-foreground">DJ Night 🎧</Link></li>
             <li><Link to="/band" className="hover:text-foreground">Live Band 🎸</Link></li>
             <li><Link to="/guest" className="hover:text-foreground">Special Guests ✨</Link></li>
             <li><Link to="/wall-of-fame" className="hover:text-foreground">Wall of Fame 🏆</Link></li>
-            <li><Link to="/lookup" className="hover:text-foreground">Find my registration</Link></li>
-            <li><Link to="/help" className="hover:text-foreground">Rules & FAQs</Link></li>
+            <li><Link to="/" hash="contact" className="hover:text-foreground">Contact</Link></li>
           </ul>
         </div>
       </div>
       <p className="border-t border-border py-5 text-center text-xs text-muted-foreground">
-        Payments are verified manually by organisers. Tickets are issued only after verification.
+        © 2026 INARA · {s?.college_name ?? "Cambridge College"}
       </p>
     </footer>
   );
