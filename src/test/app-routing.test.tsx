@@ -13,6 +13,8 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { CollegeLayout } from "@/components/college-chrome";
+import { HomepageHeader, HomepageFooter } from "@/components/homepage-chrome";
+import type { FestSettings } from "@/lib/queries";
 import { routeTree } from "@/routeTree.gen";
 import server from "@/server";
 
@@ -99,6 +101,42 @@ describe("Institutional layout and navigation", () => {
       expect(container.querySelector("main")?.children.length).toBe(0);
       unmount();
     }
+  });
+
+  it("renders Fest chrome without emojis and keeps institutional theme classes", async () => {
+    const sampleSettings: FestSettings = {
+      fest_name: "INARA 2026",
+      logo_url: "",
+      tagline: "POWER TO CREATE",
+      college_name: "Cambridge College",
+      organizer: "Student Council",
+      venue: "KR Puram, Bengaluru",
+      contact_email: "inara@ccbkrpuram.in",
+      contact_phone: "+91 00000 00000",
+      page_content: {},
+    };
+    const root = createRootRoute({ component: () => <Outlet /> });
+    const festRoute = createRoute({
+      getParentRoute: () => root,
+      path: "/fest",
+      component: () => (
+        <div className="inara-home">
+          <HomepageHeader settings={sampleSettings} />
+          <HomepageFooter settings={sampleSettings} />
+        </div>
+      ),
+    });
+    const router = createRouter({
+      routeTree: root.addChildren([festRoute]),
+      history: createMemoryHistory({ initialEntries: ["/fest"] }),
+    });
+    await router.load();
+    const { container } = render(<RouterProvider router={router} />);
+
+    expect(screen.getByRole("navigation", { name: "Fest section navigation" })).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/[🎧🎸✨🏆]/u);
+    const festSource = readFileSync("src/routes/fest.tsx", "utf8");
+    expect(festSource).not.toMatch(/bg-gradient-to|backdrop-blur|[🎧🎸✨🏆]/u);
   });
 });
 

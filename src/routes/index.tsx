@@ -10,7 +10,7 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: "Official website of Cambridge College, KR Puram, Bengaluru." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://ccbkrpuram.in/" },
-      { name: "theme-color", content: "#0F294A" },
+      { name: "theme-color", content: "#142B45" },
     ],
     links: [{ rel: "canonical", href: "https://ccbkrpuram.in/" }],
   }),

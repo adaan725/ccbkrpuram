@@ -8,7 +8,7 @@ export const Route = createFileRoute("/vap")({
       { name: "description", content: "Value Added Program at Cambridge College, KR Puram, Bengaluru." },
       { property: "og:title", content: "Value Added Program — Cambridge College KR Puram" },
       { property: "og:type", content: "website" },
-      { name: "theme-color", content: "#0F294A" },
+      { name: "theme-color", content: "#142B45" },
     ],
   }),
   component: VapPage,

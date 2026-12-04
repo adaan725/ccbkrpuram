@@ -5,11 +5,11 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
+  --font-display: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
@@ -35,9 +35,9 @@
   --color-warning-foreground: var(--warning-foreground);
   --color-coral: var(--coral);
   --color-overlay: var(--overlay);
-  --color-ink: var(--inara-midnight);
-  --color-tile: var(--inara-starlight-white);
-  --color-starlight: var(--inara-starlight-white);
+  --color-ink: var(--college-navy);
+  --color-tile: var(--college-surface);
+  --color-starlight: var(--college-navy);
 
   --color-border: var(--border);
   --color-input: var(--input);
@@ -46,7 +46,7 @@
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
+  --chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -59,215 +59,251 @@
   --animate-rise: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-/* Official INARA 2026 cosmic palette, centralized for every surface. */
+/* Cambridge College KR Puram institutional palette across all public surfaces. */
 :root {
-  --inara-midnight: #07071B;
-  --inara-navy: #090832;
-  --inara-elevated: #10143A;
-  --inara-panel: #11183D;
-  --inara-royal-blue: #0A2370;
-  --inara-electric-blue: #0861B3;
-  --inara-neon-cyan: #2DB7EA;
-  --inara-electric-violet: #5232C8;
-  --inara-cosmic-purple: #53066B;
-  --inara-neon-magenta: #C20EAA;
-  --inara-aurora-lavender: #CC71EE;
-  --inara-starlight-white: #EDEEF9;
-  --inara-muted-text: #A7ACCC;
-  --radius: 0.75rem;
+  --college-navy: #142b45;
+  --college-bg: #ffffff;
+  --college-surface: #f5f6f7;
+  --college-text: #252525;
+  --college-muted: #737373;
+  --college-border: #e5e7eb;
+  --radius: 0.25rem;
 
-  /* Dark neon theme: midnight navy page, layered navy panels, neon accents only. */
-  --background: var(--inara-midnight);
-  --foreground: var(--inara-starlight-white);
-  --card: var(--inara-panel);
-  --card-foreground: var(--inara-starlight-white);
-  --popover: var(--inara-elevated);
-  --popover-foreground: var(--inara-starlight-white);
-  --primary: var(--inara-neon-cyan);
-  --primary-foreground: var(--inara-midnight);
-  --secondary: var(--inara-elevated);
-  --secondary-foreground: var(--inara-starlight-white);
-  --muted: var(--inara-navy);
-  --muted-foreground: var(--inara-muted-text);
-  --accent: var(--inara-neon-cyan);
-  --accent-foreground: var(--inara-midnight);
-  --coral: var(--inara-neon-cyan);
-  --overlay: var(--inara-midnight);
-  /* Semantic status exceptions: never used as general theme surfaces. */
-  --destructive: oklch(0.62 0.19 25);
-  --destructive-foreground: var(--inara-starlight-white);
-  --success: oklch(0.70 0.15 155);
-  --success-foreground: var(--inara-midnight);
-  --warning: oklch(0.78 0.14 85);
-  --warning-foreground: var(--inara-midnight);
-  --border: rgba(140, 155, 220, 0.16);
-  --input: rgba(140, 155, 220, 0.28);
-  --ring: var(--inara-neon-cyan);
-  --chart-1: var(--inara-neon-cyan);
-  --chart-2: var(--inara-electric-violet);
-  --chart-3: var(--inara-electric-blue);
-  --chart-4: var(--inara-neon-magenta);
-  --chart-5: var(--inara-aurora-lavender);
-  --sidebar: var(--inara-navy);
-  --sidebar-foreground: var(--inara-starlight-white);
-  --sidebar-primary: var(--inara-neon-cyan);
-  --sidebar-primary-foreground: var(--inara-midnight);
-  --sidebar-accent: var(--inara-elevated);
-  --sidebar-accent-foreground: var(--inara-starlight-white);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--inara-neon-cyan);
-
-  --gradient-cyan-blue: linear-gradient(90deg, var(--inara-neon-cyan), var(--inara-electric-blue));
-  --gradient-blue-violet: linear-gradient(90deg, var(--inara-electric-blue), var(--inara-electric-violet));
-  --gradient-violet-magenta: linear-gradient(90deg, var(--inara-electric-violet), var(--inara-neon-magenta));
-  --gradient-cyan-magenta: linear-gradient(90deg, var(--inara-neon-cyan), var(--inara-neon-magenta));
-  --gradient-spotlight: linear-gradient(90deg, var(--inara-neon-cyan), var(--inara-electric-violet));
-  --gradient-hero-fade: linear-gradient(180deg, color-mix(in oklab, var(--inara-midnight) 55%, transparent) 0%, color-mix(in oklab, var(--inara-midnight) 78%, transparent) 55%, var(--inara-midnight) 100%);
-  --shadow-card: 0 1px 2px rgba(3, 4, 16, 0.5);
-  --home-hero-overlay: linear-gradient(90deg, var(--inara-midnight) 0%, color-mix(in oklab, var(--inara-midnight) 90%, transparent) 32%, color-mix(in oklab, var(--inara-midnight) 25%, transparent) 100%);
-  --home-final-background: linear-gradient(110deg, var(--inara-navy), color-mix(in oklab, var(--inara-cosmic-purple) 28%, var(--inara-midnight)), var(--inara-navy));
+  --background: var(--college-bg);
+  --foreground: var(--college-text);
+  --card: var(--college-bg);
+  --card-foreground: var(--college-text);
+  --popover: var(--college-bg);
+  --popover-foreground: var(--college-text);
+  --primary: var(--college-navy);
+  --primary-foreground: #ffffff;
+  --secondary: var(--college-surface);
+  --secondary-foreground: var(--college-text);
+  --muted: var(--college-surface);
+  --muted-foreground: var(--college-muted);
+  --accent: var(--college-surface);
+  --accent-foreground: var(--college-navy);
+  --coral: var(--college-navy);
+  --overlay: var(--college-bg);
+  --destructive: oklch(0.55 0.2 25);
+  --destructive-foreground: #ffffff;
+  --success: oklch(0.55 0.14 155);
+  --success-foreground: #ffffff;
+  --warning: oklch(0.68 0.14 85);
+  --warning-foreground: #252525;
+  --border: var(--college-border);
+  --input: var(--college-border);
+  --ring: var(--college-navy);
+  --chart-1: var(--college-navy);
+  --chart-2: #334e68;
+  --chart-3: #486581;
+  --chart-4: #627d98;
+  --chart-5: #829ab1;
+  --sidebar: var(--college-surface);
+  --sidebar-foreground: var(--college-text);
+  --sidebar-primary: var(--college-navy);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--college-bg);
+  --sidebar-accent-foreground: var(--college-navy);
+  --sidebar-border: var(--college-border);
+  --sidebar-ring: var(--college-navy);
+  --shadow-card: none;
 }
 
-/* Institutional college shell is isolated in light mode from the dark INARA fest pages. */
-html:has(.college-shell) {
-  color-scheme: light;
-}
-html:has(.college-shell) body {
-  background-color: #ffffff;
-  color: #0f172a;
-}
-.college-shell {
-  background-color: #ffffff;
-  color: #0f172a;
-}
-.college-shell h1,
-.college-shell h2,
-.college-shell h3,
-.college-shell .font-display {
-  font-family: var(--font-sans);
-  letter-spacing: -0.015em;
-}
 .college-shell a:focus-visible,
-.college-shell button:focus-visible {
-  outline: 2px solid #0f294a;
+.college-shell button:focus-visible,
+.inara-home a:focus-visible,
+.inara-home button:focus-visible {
+  outline: 2px solid var(--college-navy);
   outline-offset: 2px;
 }
 
-/* Homepage presentation is isolated from registration and staff surfaces. */
-html:has(.inara-home) { scroll-behavior: smooth; scroll-padding-top: 100px; }
-.inara-home { position: relative; isolation: isolate; letter-spacing: 0; }
-.inara-home h1, .inara-home h2, .inara-home h3 { letter-spacing: 0; }
-.inara-home a:focus-visible { outline: 2px solid var(--ring); outline-offset: 5px; }
-.home-container { max-width: 72rem; margin-inline: auto; padding-inline: 1.25rem; }
-.home-section { padding-block: 5rem; }
-.home-heading { font-size: 2.25rem; font-weight: 700; line-height: 1.2; }
-.home-eyebrow { font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0; }
-.home-hero > .mx-auto { padding-block: 2rem; }
-.home-hero-overlay { background: var(--home-hero-overlay); }
-/* Uploaded INARA cosmic artwork fixed behind every homepage section. */
-.inara-page-bg { position: fixed; inset: 0; z-index: -10; overflow: hidden; }
-.inara-page-bg img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
-.inara-page-bg::after { content: ""; position: absolute; inset: 0; background: color-mix(in oklab, var(--inara-midnight) 80%, transparent); }
-@media (max-width: 639px) {
-  .inara-page-bg img { object-position: 28% center; }
-  .inara-page-bg::after { background: color-mix(in oklab, var(--inara-midnight) 84%, transparent); }
+/* Fest page layout aligns with the institutional container and spacing system. */
+html:has(.inara-home) {
+  scroll-behavior: smooth;
+  scroll-padding-top: 124px;
 }
-.home-final { background: var(--home-final-background); }
-.committee-crop .reactEasyCrop_CropArea { color: var(--overlay); border-color: var(--primary); }
-.home-cyan .home-category-icon { color: var(--inara-neon-cyan); }
-.home-lavender .home-category-icon { color: var(--inara-aurora-lavender); }
-.home-magenta .home-category-icon { color: var(--inara-neon-magenta); }
-.inara-home .group.rounded-xl { border-radius: 0.5rem; }
-@media (max-width: 639px) {
-  .home-section { padding-block: 3.5rem; }
-  .home-heading { font-size: 1.875rem; }
-  .home-hero > .mx-auto { padding-block: 1.5rem; }
-  .home-hero img[alt="Official INARA 2026 logo"] { width: 4rem; height: 4rem; }
-  .home-hero h1 { font-size: 2.625rem; }
-  .home-hero-overlay { background: color-mix(in oklab, var(--inara-midnight) 82%, transparent); }
+.inara-home {
+  position: relative;
+  isolation: isolate;
+}
+.home-container {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+@media (min-width: 640px) {
+  .home-container {
+    padding-inline: 2rem;
+  }
+}
+.home-section {
+  padding-block: 3.5rem;
+}
+@media (min-width: 640px) {
+  .home-section {
+    padding-block: 4rem;
+  }
+}
+.home-heading {
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--college-navy);
+}
+@media (min-width: 640px) {
+  .home-heading {
+    font-size: 1.875rem;
+  }
+}
+.home-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--college-navy);
+}
+.committee-crop .reactEasyCrop_CropArea {
+  color: var(--overlay);
+  border-color: var(--primary);
 }
 @media (prefers-reduced-motion: reduce) {
-  html:has(.inara-home) { scroll-behavior: auto; }
+  html:has(.inara-home) {
+    scroll-behavior: auto;
+  }
 }
 
 @layer base {
   * {
     border-color: var(--color-border);
   }
-  html { color-scheme: dark; }
+  html {
+    color-scheme: light;
+  }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3, .font-display {
-    font-family: var(--font-display);
-    letter-spacing: -0.02em;
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-sans);
+    letter-spacing: -0.015em;
   }
   select {
-    color-scheme: dark;
-    background-color: var(--inara-panel);
-    color: var(--inara-starlight-white);
+    color-scheme: light;
+    background-color: var(--college-bg);
+    color: var(--college-text);
   }
   select option {
-    background-color: var(--inara-navy);
-    color: var(--inara-starlight-white);
+    background-color: var(--college-bg);
+    color: var(--college-text);
   }
 }
 
 @utility text-spotlight {
-  background-image: var(--gradient-spotlight);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--college-navy);
 }
 @utility bg-spotlight {
   background-color: var(--primary);
 }
 @utility bg-hero-fade {
-  background-image: var(--gradient-hero-fade);
+  background-color: var(--college-bg);
 }
 @utility shadow-card {
   box-shadow: var(--shadow-card);
 }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Scanner verification tick: circle pops in, check stroke draws itself. */
 @keyframes tick-pop {
-  0% { transform: scale(0.5); opacity: 0; }
-  60% { transform: scale(1.1); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 @keyframes tick-draw {
-  from { stroke-dashoffset: 48; }
-  to { stroke-dashoffset: 0; }
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 @keyframes tick-fade {
-  from { opacity: 1; }
-  to { opacity: 0; }
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
-.tick-pop { animation: tick-pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both, tick-fade 0.4s ease-in 2.2s forwards; }
+.tick-pop {
+  animation:
+    tick-pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    tick-fade 0.4s ease-in 2.2s forwards;
+}
 .tick-draw {
   stroke-dasharray: 48;
   stroke-dashoffset: 48;
   animation: tick-draw 0.35s ease-out 0.18s forwards;
 }
-.tick-label { animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s both, tick-fade 0.4s ease-in 2.2s forwards; }
+.tick-label {
+  animation:
+    rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s both,
+    tick-fade 0.4s ease-in 2.2s forwards;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-rise { animation: none; }
-  .tick-pop, .tick-label { animation: none; opacity: 0; }
-  .tick-draw { stroke-dashoffset: 0; animation: none; }
+  .animate-rise {
+    animation: none;
+  }
+  .tick-pop,
+  .tick-label {
+    animation: none;
+    opacity: 0;
+  }
+  .tick-draw {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
 }
 
 @media print {
-  html { color-scheme: light; }
-  body { background: white !important; color: black !important; }
-  .no-print { display: none !important; }
-  .print-ticket { box-shadow: none !important; border: 1px solid #000 !important; }
+  html {
+    color-scheme: light;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-ticket {
+    box-shadow: none !important;
+    border: 1px solid #000 !important;
+  }
 }

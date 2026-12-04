@@ -12,36 +12,33 @@ export function CollegeHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-t-[3px] border-t-[#0F294A] border-b border-b-slate-200 bg-white">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-t-[3px] border-t-[#142B45] border-b border-b-[#E5E7EB] bg-[#FFFFFF]">
+      <div className="mx-auto flex h-[76px] max-w-[1200px] items-center justify-between gap-8 px-5 sm:px-8">
         <Link
           to="/"
           onClick={() => setMobileMenuOpen(false)}
-          className="group flex shrink-0 items-center gap-3.5 text-left"
+          className="flex shrink-0 flex-col text-left transition-opacity hover:opacity-90"
         >
-          <span
-            aria-hidden="true"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-[#0F294A] text-sm font-bold tracking-wider text-white transition-colors group-hover:bg-[#173A66]"
-          >
-            CC
+          <span className="text-[18px] font-semibold leading-snug tracking-[-0.02em] text-[#142B45] sm:text-[20px]">
+            Cambridge College
           </span>
-          <span className="flex flex-col">
-            <span className="text-base font-semibold tracking-tight text-[#0F294A] sm:text-lg">
-              Cambridge College
-            </span>
-            <span className="text-xs font-medium tracking-wide text-slate-600">KR Puram</span>
+          <span className="mt-0.5 text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-[#737373]">
+            KR Puram
           </span>
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex lg:gap-2">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-8 md:flex">
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.to}
               to={item.to}
-              className="relative rounded-sm px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-[#0F294A]"
-              activeProps={{
+              className="border-b-2 py-2 text-[14px] leading-none tracking-[0.005em] transition-colors duration-150"
+              inactiveProps={{
                 className:
-                  "relative rounded-sm px-3.5 py-2 text-sm font-semibold text-[#0F294A] after:absolute after:inset-x-3.5 after:bottom-0 after:h-0.5 after:bg-[#0F294A]",
+                  "border-transparent font-medium text-[#252525] hover:border-[#142B45]/40 hover:text-[#142B45]",
+              }}
+              activeProps={{
+                className: "border-[#142B45] font-semibold text-[#142B45]",
               }}
             >
               {item.label}
@@ -51,13 +48,13 @@ export function CollegeHeader() {
 
         <button
           type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-sm border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 hover:text-[#0F294A] md:hidden"
+          className="-mr-2 inline-flex h-10 w-10 items-center justify-center text-[#252525] transition-colors hover:text-[#142B45] md:hidden"
           aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={mobileMenuOpen}
           aria-controls="college-mobile-nav"
           onClick={() => setMobileMenuOpen((prev) => !prev)}
         >
-          {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {mobileMenuOpen ? <X className="h-5 w-5 stroke-[1.75]" /> : <Menu className="h-5 w-5 stroke-[1.75]" />}
         </button>
       </div>
 
@@ -65,18 +62,20 @@ export function CollegeHeader() {
         <nav
           id="college-mobile-nav"
           aria-label="Mobile navigation"
-          className="border-t border-slate-200 bg-white px-4 py-3 md:hidden"
+          className="border-t border-[#E5E7EB] bg-[#FFFFFF] md:hidden"
         >
-          <div className="mx-auto flex max-w-7xl flex-col gap-1">
+          <div className="mx-auto flex max-w-[1200px] flex-col divide-y divide-[#E5E7EB]">
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-sm px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-[#0F294A]"
+                className="block px-5 py-3.5 text-[15px] transition-colors sm:px-8"
+                inactiveProps={{
+                  className: "font-medium text-[#252525] hover:bg-[#F5F6F7] hover:text-[#142B45]",
+                }}
                 activeProps={{
-                  className:
-                    "rounded-sm border-l-2 border-[#0F294A] bg-slate-50 px-3 py-2.5 text-sm font-semibold text-[#0F294A]",
+                  className: "bg-[#F5F6F7] font-semibold text-[#142B45]",
                 }}
               >
                 {item.label}
@@ -91,9 +90,9 @@ export function CollegeHeader() {
 
 export function CollegeLayout({ children }: { children?: ReactNode }) {
   return (
-    <div className="college-shell flex min-h-screen flex-col bg-white text-slate-900">
+    <div className="college-shell flex min-h-screen flex-col bg-[#FFFFFF] text-[#252525]">
       <CollegeHeader />
-      <main className="flex-1 bg-white">{children}</main>
+      <main className="mx-auto w-full max-w-[1200px] flex-1 px-5 py-12 sm:px-8 sm:py-16">{children}</main>
     </div>
   );
 }
