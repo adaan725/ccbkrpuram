@@ -17,6 +17,7 @@ import { Route as DjHostRouteImport } from './routes/dj-host'
 import { Route as FestRouteImport } from './routes/fest'
 import { Route as GuestRouteImport } from './routes/guest'
 import { Route as HelpRouteImport } from './routes/help'
+import { Route as JournalNewsletterRouteImport } from './routes/journal-newsletter'
 import { Route as LookupRouteImport } from './routes/lookup'
 import { Route as VapRouteImport } from './routes/vap'
 import { Route as WallOfFameRouteImport } from './routes/wall-of-fame'
@@ -65,6 +66,11 @@ const HelpRoute = HelpRouteImport.update({
   path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JournalNewsletterRoute = JournalNewsletterRouteImport.update({
+  id: '/journal-newsletter',
+  path: '/journal-newsletter',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LookupRoute = LookupRouteImport.update({
   id: '/lookup',
   path: '/lookup',
@@ -110,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/fest': typeof FestRoute
   '/guest': typeof GuestRoute
   '/help': typeof HelpRoute
+  '/journal-newsletter': typeof JournalNewsletterRoute
   '/lookup': typeof LookupRoute
   '/vap': typeof VapRoute
   '/wall-of-fame': typeof WallOfFameRoute
@@ -127,6 +134,7 @@ export interface FileRoutesByTo {
   '/fest': typeof FestRoute
   '/guest': typeof GuestRoute
   '/help': typeof HelpRoute
+  '/journal-newsletter': typeof JournalNewsletterRoute
   '/lookup': typeof LookupRoute
   '/vap': typeof VapRoute
   '/wall-of-fame': typeof WallOfFameRoute
@@ -145,6 +153,7 @@ export interface FileRoutesById {
   '/fest': typeof FestRoute
   '/guest': typeof GuestRoute
   '/help': typeof HelpRoute
+  '/journal-newsletter': typeof JournalNewsletterRoute
   '/lookup': typeof LookupRoute
   '/vap': typeof VapRoute
   '/wall-of-fame': typeof WallOfFameRoute
@@ -164,6 +173,7 @@ export interface FileRouteTypes {
     | '/fest'
     | '/guest'
     | '/help'
+    | '/journal-newsletter'
     | '/lookup'
     | '/vap'
     | '/wall-of-fame'
@@ -181,6 +191,7 @@ export interface FileRouteTypes {
     | '/fest'
     | '/guest'
     | '/help'
+    | '/journal-newsletter'
     | '/lookup'
     | '/vap'
     | '/wall-of-fame'
@@ -198,6 +209,7 @@ export interface FileRouteTypes {
     | '/fest'
     | '/guest'
     | '/help'
+    | '/journal-newsletter'
     | '/lookup'
     | '/vap'
     | '/wall-of-fame'
@@ -216,6 +228,7 @@ export interface RootRouteChildren {
   FestRoute: typeof FestRoute
   GuestRoute: typeof GuestRoute
   HelpRoute: typeof HelpRoute
+  JournalNewsletterRoute: typeof JournalNewsletterRoute
   LookupRoute: typeof LookupRoute
   VapRoute: typeof VapRoute
   WallOfFameRoute: typeof WallOfFameRoute
@@ -283,6 +296,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/journal-newsletter': {
+      id: '/journal-newsletter'
+      path: '/journal-newsletter'
+      fullPath: '/journal-newsletter'
+      preLoaderRoute: typeof JournalNewsletterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lookup': {
       id: '/lookup'
       path: '/lookup'
@@ -344,6 +364,7 @@ const rootRouteChildren: RootRouteChildren = {
   FestRoute: FestRoute,
   GuestRoute: GuestRoute,
   HelpRoute: HelpRoute,
+  JournalNewsletterRoute: JournalNewsletterRoute,
   LookupRoute: LookupRoute,
   VapRoute: VapRoute,
   WallOfFameRoute: WallOfFameRoute,

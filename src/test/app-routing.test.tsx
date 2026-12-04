@@ -15,10 +15,12 @@ import { describe, expect, it } from "vitest";
 import { CollegeLayout } from "@/components/college-chrome";
 import { HomepageHeader, HomepageFooter } from "@/components/homepage-chrome";
 import type { FestSettings } from "@/lib/queries";
+import { Route as JournalNewsletterRoute } from "@/routes/journal-newsletter";
 import { routeTree } from "@/routeTree.gen";
 import server from "@/server";
 
 function createTestRouter(initialPath: string) {
+  const JournalComponent = JournalNewsletterRoute.options.component!;
   const root = createRootRoute({ component: () => <Outlet /> });
   const home = createRoute({ getParentRoute: () => root, path: "/", component: () => <CollegeLayout /> });
   const conference = createRoute({
@@ -32,9 +34,14 @@ function createTestRouter(initialPath: string) {
     path: "/fest",
     component: () => <div data-testid="fest-page">INARA 2026</div>,
   });
+  const journalNewsletter = createRoute({
+    getParentRoute: () => root,
+    path: "/journal-newsletter",
+    component: () => <JournalComponent />,
+  });
 
   return createRouter({
-    routeTree: root.addChildren([home, conference, vap, fest]),
+    routeTree: root.addChildren([home, conference, vap, fest, journalNewsletter]),
     history: createMemoryHistory({ initialEntries: [initialPath] }),
   });
 }
@@ -42,20 +49,28 @@ function createTestRouter(initialPath: string) {
 // Match routes without running loaders or rendering: loaders may need a server or
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
 describe("App routing", () => {
-  it.each(["/", "/conference", "/vap", "/fest", "/events", "/wall-of-fame", "/dj", "/band", "/guest"])(
-    "matches a page for %s instead of falling back to not found",
-    (path) => {
-      const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+  it.each([
+    "/",
+    "/conference",
+    "/vap",
+    "/fest",
+    "/journal-newsletter",
+    "/events",
+    "/wall-of-fame",
+    "/dj",
+    "/band",
+    "/guest",
+  ])("matches a page for %s instead of falling back to not found", (path) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
-      const matches = router.matchRoutes(path);
+    const matches = router.matchRoutes(path);
 
-      expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
-    },
-  );
+    expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+  });
 });
 
 describe("Institutional layout and navigation", () => {
-  it("renders Cambridge College KR Puram branding, exact three nav items, mobile menu, and blank main area", async () => {
+  it("renders Cambridge College KR Puram branding, exact four nav items, mobile menu, and blank main area", async () => {
     const router = createTestRouter("/");
     await router.load();
     const { container } = render(<RouterProvider router={router} />);
@@ -69,8 +84,14 @@ describe("Institutional layout and navigation", () => {
       "International Conference",
       "Value Added Program",
       "Fest",
+      "Journal & Newsletter",
     ]);
-    expect(desktopLinks.map((a) => a.getAttribute("href"))).toEqual(["/conference", "/vap", "/fest"]);
+    expect(desktopLinks.map((a) => a.getAttribute("href"))).toEqual([
+      "/conference",
+      "/vap",
+      "/fest",
+      "/journal-newsletter",
+    ]);
 
     const toggle = screen.getByRole("button", { name: "Open navigation menu" });
     fireEvent.click(toggle);
@@ -80,8 +101,14 @@ describe("Institutional layout and navigation", () => {
       "International Conference",
       "Value Added Program",
       "Fest",
+      "Journal & Newsletter",
     ]);
-    expect(mobileLinks.map((a) => a.getAttribute("href"))).toEqual(["/conference", "/vap", "/fest"]);
+    expect(mobileLinks.map((a) => a.getAttribute("href"))).toEqual([
+      "/conference",
+      "/vap",
+      "/fest",
+      "/journal-newsletter",
+    ]);
 
     const main = container.querySelector("main");
     expect(main).not.toBeNull();
@@ -100,6 +127,52 @@ describe("Institutional layout and navigation", () => {
       expect(container.querySelector("main")?.textContent?.trim()).toBe("");
       expect(container.querySelector("main")?.children.length).toBe(0);
       unmount();
+    }
+  });
+
+  it("renders Journal & Newsletter secondary navigation, info links, and newsletter sections", async () => {
+    const router = createTestRouter("/journal-newsletter");
+    await router.load();
+    const { container } = render(<RouterProvider router={router} />);
+
+    const secondaryNav = screen.getByRole("navigation", { name: "Journal navigation" });
+    const secondaryLinks = Array.from(secondaryNav.querySelectorAll("a"));
+    expect(secondaryLinks.map((a) => a.textContent?.trim())).toEqual([
+      "Home",
+      "About",
+      "Current Issue",
+      "Archives",
+      "Submit Article",
+      "Publisher",
+      "Contact",
+      "Gallery",
+    ]);
+
+    const journalInfoNav = screen.getByRole("navigation", { name: "Journal information navigation" });
+    const infoLinks = Array.from(journalInfoNav.querySelectorAll("a"));
+    expect(infoLinks.map((a) => a.textContent?.trim())).toEqual([
+      "Editorial Advisory Board",
+      "Aim & Scope",
+      "Author Guidelines",
+      "Ethics Policy",
+    ]);
+    expect(infoLinks.map((a) => a.getAttribute("href"))).toEqual([
+      "#editorial-advisory-board",
+      "#aim-and-scope",
+      "#author-guidelines",
+      "#ethics-policy",
+    ]);
+
+    for (const id of [
+      "editorial-advisory-board",
+      "aim-and-scope",
+      "author-guidelines",
+      "ethics-policy",
+      "latest-newsletter",
+      "previous-newsletter-archives",
+      "newsletter-publications",
+    ]) {
+      expect(container.querySelector(`#${id}`)).not.toBeNull();
     }
   });
 
@@ -162,6 +235,7 @@ describe("Organiser area stays hidden from students", () => {
     "src/routes/conference.tsx",
     "src/routes/vap.tsx",
     "src/routes/fest.tsx",
+    "src/routes/journal-newsletter.tsx",
   ];
   const organiserPath = /"(?:\/(?:admin-login|admin|auth|scan|organisers))(?:\/|"|$)/;
 

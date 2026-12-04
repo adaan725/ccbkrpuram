@@ -6,6 +6,7 @@ const NAV_ITEMS = [
   { label: "International Conference", to: "/conference" },
   { label: "Value Added Program", to: "/vap" },
   { label: "Fest", to: "/fest" },
+  { label: "Journal & Newsletter", to: "/journal-newsletter" },
 ] as const;
 
 export function CollegeHeader() {
@@ -27,12 +28,12 @@ export function CollegeHeader() {
           </span>
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden items-center gap-8 md:flex">
+        <nav aria-label="Primary navigation" className="hidden items-center md:flex md:gap-5 lg:gap-8">
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.to}
               to={item.to}
-              className="border-b-2 py-2 text-[14px] leading-none tracking-[0.005em] transition-colors duration-150"
+              className="whitespace-nowrap border-b-2 py-2 text-[14px] leading-none tracking-[0.005em] transition-colors duration-150"
               inactiveProps={{
                 className:
                   "border-transparent font-medium text-[#252525] hover:border-[#142B45]/40 hover:text-[#142B45]",
