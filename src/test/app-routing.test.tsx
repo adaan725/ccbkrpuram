@@ -15,33 +15,17 @@ import { describe, expect, it } from "vitest";
 import { CollegeLayout } from "@/components/college-chrome";
 import { HomepageHeader, HomepageFooter } from "@/components/homepage-chrome";
 import type { FestSettings } from "@/lib/queries";
-import { Route as JournalNewsletterRoute } from "@/routes/journal-newsletter";
 import { routeTree } from "@/routeTree.gen";
 import server from "@/server";
+import { sectionNames, institutionalSections, detectAttachmentType } from "@/lib/institutional-sections";
 
 function createTestRouter(initialPath: string) {
-  const JournalComponent = JournalNewsletterRoute.options.component!;
   const root = createRootRoute({ component: () => <Outlet /> });
-  const home = createRoute({ getParentRoute: () => root, path: "/", component: () => <CollegeLayout /> });
-  const conference = createRoute({
-    getParentRoute: () => root,
-    path: "/conference",
-    component: () => <CollegeLayout />,
-  });
-  const vap = createRoute({ getParentRoute: () => root, path: "/vap", component: () => <CollegeLayout /> });
-  const fest = createRoute({
-    getParentRoute: () => root,
-    path: "/fest",
-    component: () => <div data-testid="fest-page">INARA 2026</div>,
-  });
-  const journalNewsletter = createRoute({
-    getParentRoute: () => root,
-    path: "/journal-newsletter",
-    component: () => <JournalComponent />,
-  });
-
+  const paths = ["/", ...sectionNames.map((section) => `/${section}`)];
   return createRouter({
-    routeTree: root.addChildren([home, conference, vap, fest, journalNewsletter]),
+    routeTree: root.addChildren(paths.map((path) =>
+      createRoute({ getParentRoute: () => root, path, component: () => <CollegeLayout /> }),
+    )),
     history: createMemoryHistory({ initialEntries: [initialPath] }),
   });
 }
@@ -70,7 +54,7 @@ describe("App routing", () => {
 });
 
 describe("Institutional layout and navigation", () => {
-  it("renders Cambridge College KR Puram branding, exact four nav items, mobile menu, and blank main area", async () => {
+  it("renders Cambridge College KR Puram branding, the five ordered nav items, mobile menu, and blank main area", async () => {
     const router = createTestRouter("/");
     await router.load();
     const { container } = render(<RouterProvider router={router} />);
@@ -82,15 +66,17 @@ describe("Institutional layout and navigation", () => {
     const desktopLinks = Array.from(desktopNav.querySelectorAll("a"));
     expect(desktopLinks.map((a) => a.textContent?.trim())).toEqual([
       "International Conference",
-      "Value Added Program",
+      "Journal",
+      "Newsletter",
+      "Value Added Courses",
       "Fest",
-      "Journal & Newsletter",
     ]);
     expect(desktopLinks.map((a) => a.getAttribute("href"))).toEqual([
-      "/conference",
-      "/vap",
+      "/international-conference",
+      "/journal",
+      "/newsletter",
+      "/value-added-courses",
       "/fest",
-      "/journal-newsletter",
     ]);
 
     const toggle = screen.getByRole("button", { name: "Open navigation menu" });
@@ -99,81 +85,23 @@ describe("Institutional layout and navigation", () => {
     const mobileLinks = Array.from(mobileNav.querySelectorAll("a"));
     expect(mobileLinks.map((a) => a.textContent?.trim())).toEqual([
       "International Conference",
-      "Value Added Program",
+      "Journal",
+      "Newsletter",
+      "Value Added Courses",
       "Fest",
-      "Journal & Newsletter",
     ]);
     expect(mobileLinks.map((a) => a.getAttribute("href"))).toEqual([
-      "/conference",
-      "/vap",
+      "/international-conference",
+      "/journal",
+      "/newsletter",
+      "/value-added-courses",
       "/fest",
-      "/journal-newsletter",
     ]);
 
     const main = container.querySelector("main");
     expect(main).not.toBeNull();
     expect(main?.textContent?.trim()).toBe("");
     expect(main?.children.length).toBe(0);
-  });
-
-  it("renders blank content area with CollegeLayout on /conference and /vap", async () => {
-    for (const path of ["/conference", "/vap"]) {
-      const router = createTestRouter(path);
-      await router.load();
-      const { container, unmount } = render(<RouterProvider router={router} />);
-
-      expect(container.querySelector(".college-shell")).not.toBeNull();
-      expect(screen.getByRole("navigation", { name: "Primary navigation" })).toBeInTheDocument();
-      expect(container.querySelector("main")?.textContent?.trim()).toBe("");
-      expect(container.querySelector("main")?.children.length).toBe(0);
-      unmount();
-    }
-  });
-
-  it("renders Journal & Newsletter secondary navigation, info links, and newsletter sections", async () => {
-    const router = createTestRouter("/journal-newsletter");
-    await router.load();
-    const { container } = render(<RouterProvider router={router} />);
-
-    const secondaryNav = screen.getByRole("navigation", { name: "Journal navigation" });
-    const secondaryLinks = Array.from(secondaryNav.querySelectorAll("a"));
-    expect(secondaryLinks.map((a) => a.textContent?.trim())).toEqual([
-      "Home",
-      "About",
-      "Current Issue",
-      "Archives",
-      "Submit Article",
-      "Publisher",
-      "Contact",
-      "Gallery",
-    ]);
-
-    const journalInfoNav = screen.getByRole("navigation", { name: "Journal information navigation" });
-    const infoLinks = Array.from(journalInfoNav.querySelectorAll("a"));
-    expect(infoLinks.map((a) => a.textContent?.trim())).toEqual([
-      "Editorial Advisory Board",
-      "Aim & Scope",
-      "Author Guidelines",
-      "Ethics Policy",
-    ]);
-    expect(infoLinks.map((a) => a.getAttribute("href"))).toEqual([
-      "#editorial-advisory-board",
-      "#aim-and-scope",
-      "#author-guidelines",
-      "#ethics-policy",
-    ]);
-
-    for (const id of [
-      "editorial-advisory-board",
-      "aim-and-scope",
-      "author-guidelines",
-      "ethics-policy",
-      "latest-newsletter",
-      "previous-newsletter-archives",
-      "newsletter-publications",
-    ]) {
-      expect(container.querySelector(`#${id}`)).not.toBeNull();
-    }
   });
 
   it("renders Fest chrome without emojis and keeps institutional theme classes", async () => {
@@ -221,6 +149,23 @@ describe("Retired participant services", () => {
   ])("returns Gone for %s %s", async (method, path) => {
     const response = await server.fetch(new Request(`https://ccbkrpuram.in${path}`, { method }), undefined, undefined);
     expect(response.status).toBe(410);
+  });
+});
+
+describe("Institutional sections", () => {
+  it("has independent, directly accessible routes in the navigation order", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(sectionNames).toEqual(["international-conference", "journal", "newsletter", "value-added-courses", "fest"]);
+    for (const section of sectionNames) {
+      expect(router.matchRoutes(`/${section}`).at(-1)?.routeId).toBe(`/${section}`);
+    }
+    expect(institutionalSections.journal.topics).not.toContain("Latest Edition");
+  });
+
+  it("rejects an HTML payload even when it is presented as an attachment", () => {
+    const encode = (value: string) => new TextEncoder().encode(value);
+    expect(detectAttachmentType(encode("<html>"))).toBeUndefined();
+    expect(detectAttachmentType(encode("%PDF-1.7"))).toBe("application/pdf");
   });
 });
 

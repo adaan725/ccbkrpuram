@@ -2,12 +2,12 @@ import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 
-const NAV_ITEMS = [
-  { label: "International Conference", to: "/conference" },
-  { label: "Value Added Program", to: "/vap" },
-  { label: "Fest", to: "/fest" },
-  { label: "Journal & Newsletter", to: "/journal-newsletter" },
-] as const;
+import { institutionalSections, sectionNames } from "@/lib/institutional-sections";
+
+const NAV_ITEMS = sectionNames.map((section) => ({
+  label: institutionalSections[section].title,
+  to: `/${section}` as const,
+}));
 
 export function CollegeHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -28,7 +28,7 @@ export function CollegeHeader() {
           </span>
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden items-center md:flex md:gap-5 lg:gap-8">
+        <nav aria-label="Primary navigation" className="hidden items-center lg:flex lg:gap-6 xl:gap-8">
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.to}
@@ -49,7 +49,7 @@ export function CollegeHeader() {
 
         <button
           type="button"
-          className="-mr-2 inline-flex h-10 w-10 items-center justify-center text-[#252525] transition-colors hover:text-[#142B45] md:hidden"
+          className="-mr-2 inline-flex h-10 w-10 items-center justify-center text-[#252525] transition-colors hover:text-[#142B45] lg:hidden"
           aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={mobileMenuOpen}
           aria-controls="college-mobile-nav"
@@ -63,7 +63,7 @@ export function CollegeHeader() {
         <nav
           id="college-mobile-nav"
           aria-label="Mobile navigation"
-          className="border-t border-[#E5E7EB] bg-[#FFFFFF] md:hidden"
+          className="border-t border-[#E5E7EB] bg-[#FFFFFF] lg:hidden"
         >
           <div className="mx-auto flex max-w-[1200px] flex-col divide-y divide-[#E5E7EB]">
             {NAV_ITEMS.map((item) => (

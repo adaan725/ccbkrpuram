@@ -59,7 +59,7 @@ export const deleteRegistration = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-async function requireRole(supabase: SupabaseClient, userId: string, roles: Role[]) {
+export async function requireRole(supabase: SupabaseClient, userId: string, roles: Role[]) {
   for (const r of roles) {
     const { data } = await supabase.rpc("has_role", { _user_id: userId, _role: r });
     if (data) {

@@ -1,19 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { CollegeLayout } from "@/components/college-chrome";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/conference")({
-  head: () => ({
-    meta: [
-      { title: "International Conference — Cambridge College KR Puram" },
-      { name: "description", content: "International Conference at Cambridge College, KR Puram, Bengaluru." },
-      { property: "og:title", content: "International Conference — Cambridge College KR Puram" },
-      { property: "og:type", content: "website" },
-      { name: "theme-color", content: "#142B45" },
-    ],
-  }),
-  component: ConferencePage,
+  beforeLoad: () => {
+    throw redirect({ to: "/international-conference", replace: true, statusCode: 308 });
+  },
 });
-
-function ConferencePage() {
-  return <CollegeLayout />;
-}

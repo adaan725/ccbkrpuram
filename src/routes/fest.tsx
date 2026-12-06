@@ -17,11 +17,14 @@ import pageBg from "@/assets/inara-background.png.asset.json";
 import logoAsset from "@/assets/inara_logo.png.asset.json";
 import { pageText } from "@/lib/page-content";
 import { festQuery, djHostsQuery } from "@/lib/queries";
+import { InstitutionalArchive, institutionalContentQuery } from "@/components/institutional-page";
 import { CollegeHeader } from "@/components/college-chrome";
 import { HomepageHeader, HomepageFooter } from "@/components/homepage-chrome";
 import { committeeQuery } from "@/lib/committee-query";
 import { CommitteePhoto } from "@/components/committee-photo";
 import { Button } from "@/components/ui/button";
+
+const archiveQuery = institutionalContentQuery("fest");
 
 export const Route = createFileRoute("/fest")({
   loader: async ({ context }) => {
@@ -29,6 +32,7 @@ export const Route = createFileRoute("/fest")({
       context.queryClient.ensureQueryData(festQuery),
       context.queryClient.ensureQueryData(committeeQuery),
       context.queryClient.ensureQueryData(djHostsQuery),
+      context.queryClient.ensureQueryData(archiveQuery),
     ]);
     return { image: pageText(fest.settings.page_content, "home", "background", pageBg.url) };
   },
@@ -67,6 +71,7 @@ function FestHome() {
   const text = (key: string, fallback: string) => pageText(s.page_content, "home", key, fallback);
   const { data: committee } = useSuspenseQuery(committeeQuery);
   const { data: djHosts } = useSuspenseQuery(djHostsQuery);
+  const { data: archive } = useSuspenseQuery(archiveQuery);
 
   const djActs = djHosts.filter((h) => h.category.toUpperCase() === "DJ");
   const bandActs = djHosts.filter((h) => h.category.toUpperCase() === "BAND" || h.category.toUpperCase().includes("BAND"));
@@ -434,6 +439,12 @@ function FestHome() {
                 View Wall of Fame <ArrowUpRight className="h-4 w-4" />
               </Link>
             </Button>
+          </div>
+        </section>
+        <section className="home-section border-t border-[#E5E7EB]">
+          <div className="home-container">
+            <h2 className="home-heading">Fest archive</h2>
+            <InstitutionalArchive section="fest" {...archive} />
           </div>
         </section>
       </main>

@@ -1,3 +1,4 @@
+import { InstitutionalNav } from "@/components/institutional-nav";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Sparkles, Mail, Phone, MapPin } from "lucide-react";
@@ -53,6 +54,7 @@ export function SiteHeader() {
           </Link>
         </nav>
       </div>
+      <InstitutionalNav />
     </header>
   );
 }
