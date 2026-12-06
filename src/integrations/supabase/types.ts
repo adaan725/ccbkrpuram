@@ -14,6 +14,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      institutional_content: {
+        Row: {
+          id: string
+          section: string
+          draft: Json
+          published: Json | null
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          section: string
+          draft: Json
+          published?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          draft?: Json
+          published?: Json | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       audit_logs: {
         Row: {
           action: string

@@ -10,21 +10,33 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BandRouteImport } from './routes/band'
 import { Route as DjRouteImport } from './routes/dj'
 import { Route as DjHostRouteImport } from './routes/dj-host'
+import { Route as FestRouteImport } from './routes/fest'
 import { Route as GuestRouteImport } from './routes/guest'
 import { Route as HelpRouteImport } from './routes/help'
+import { Route as InternationalConferenceRouteImport } from './routes/international-conference'
+import { Route as JournalRouteImport } from './routes/journal'
 import { Route as LookupRouteImport } from './routes/lookup'
+import { Route as NewsletterRouteImport } from './routes/newsletter'
+import { Route as ValueAddedCoursesRouteImport } from './routes/value-added-courses'
 import { Route as WallOfFameRouteImport } from './routes/wall-of-fame'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as EventsSlugRouteImport } from './routes/events.$slug'
 import { Route as RTokenRouteImport } from './routes/r.$token'
 import { Route as ApiPublicCronEmailsRouteImport } from './routes/api/public/cron-emails'
+import { Route as ApiInstitutionalFileIdIndexRouteImport } from './routes/api/institutional-file.$id.$index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BandRoute = BandRouteImport.update({
@@ -42,6 +54,11 @@ const DjHostRoute = DjHostRouteImport.update({
   path: '/dj-host',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FestRoute = FestRouteImport.update({
+  id: '/fest',
+  path: '/fest',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuestRoute = GuestRouteImport.update({
   id: '/guest',
   path: '/guest',
@@ -52,9 +69,29 @@ const HelpRoute = HelpRouteImport.update({
   path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InternationalConferenceRoute = InternationalConferenceRouteImport.update({
+  id: '/international-conference',
+  path: '/international-conference',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JournalRoute = JournalRouteImport.update({
+  id: '/journal',
+  path: '/journal',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LookupRoute = LookupRouteImport.update({
   id: '/lookup',
   path: '/lookup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsletterRoute = NewsletterRouteImport.update({
+  id: '/newsletter',
+  path: '/newsletter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ValueAddedCoursesRoute = ValueAddedCoursesRouteImport.update({
+  id: '/value-added-courses',
+  path: '/value-added-courses',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WallOfFameRoute = WallOfFameRouteImport.update({
@@ -82,108 +119,163 @@ const ApiPublicCronEmailsRoute = ApiPublicCronEmailsRouteImport.update({
   path: '/api/public/cron-emails',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiInstitutionalFileIdIndexRoute =
+  ApiInstitutionalFileIdIndexRouteImport.update({
+    id: '/api/institutional-file/$id/$index',
+    path: '/api/institutional-file/$id/$index',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/band': typeof BandRoute
   '/dj': typeof DjRoute
   '/dj-host': typeof DjHostRoute
+  '/fest': typeof FestRoute
   '/guest': typeof GuestRoute
   '/help': typeof HelpRoute
+  '/international-conference': typeof InternationalConferenceRoute
+  '/journal': typeof JournalRoute
   '/lookup': typeof LookupRoute
+  '/newsletter': typeof NewsletterRoute
+  '/value-added-courses': typeof ValueAddedCoursesRoute
   '/wall-of-fame': typeof WallOfFameRoute
   '/events/$slug': typeof EventsSlugRoute
   '/r/$token': typeof RTokenRoute
   '/events/': typeof EventsIndexRoute
   '/api/public/cron-emails': typeof ApiPublicCronEmailsRoute
+  '/api/institutional-file/$id/$index': typeof ApiInstitutionalFileIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/band': typeof BandRoute
   '/dj': typeof DjRoute
   '/dj-host': typeof DjHostRoute
+  '/fest': typeof FestRoute
   '/guest': typeof GuestRoute
   '/help': typeof HelpRoute
+  '/international-conference': typeof InternationalConferenceRoute
+  '/journal': typeof JournalRoute
   '/lookup': typeof LookupRoute
+  '/newsletter': typeof NewsletterRoute
+  '/value-added-courses': typeof ValueAddedCoursesRoute
   '/wall-of-fame': typeof WallOfFameRoute
   '/events/$slug': typeof EventsSlugRoute
   '/r/$token': typeof RTokenRoute
   '/events': typeof EventsIndexRoute
   '/api/public/cron-emails': typeof ApiPublicCronEmailsRoute
+  '/api/institutional-file/$id/$index': typeof ApiInstitutionalFileIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/band': typeof BandRoute
   '/dj': typeof DjRoute
   '/dj-host': typeof DjHostRoute
+  '/fest': typeof FestRoute
   '/guest': typeof GuestRoute
   '/help': typeof HelpRoute
+  '/international-conference': typeof InternationalConferenceRoute
+  '/journal': typeof JournalRoute
   '/lookup': typeof LookupRoute
+  '/newsletter': typeof NewsletterRoute
+  '/value-added-courses': typeof ValueAddedCoursesRoute
   '/wall-of-fame': typeof WallOfFameRoute
   '/events/$slug': typeof EventsSlugRoute
   '/r/$token': typeof RTokenRoute
   '/events/': typeof EventsIndexRoute
   '/api/public/cron-emails': typeof ApiPublicCronEmailsRoute
+  '/api/institutional-file/$id/$index': typeof ApiInstitutionalFileIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/band'
     | '/dj'
     | '/dj-host'
+    | '/fest'
     | '/guest'
     | '/help'
+    | '/international-conference'
+    | '/journal'
     | '/lookup'
+    | '/newsletter'
+    | '/value-added-courses'
     | '/wall-of-fame'
     | '/events/$slug'
     | '/r/$token'
     | '/events/'
     | '/api/public/cron-emails'
+    | '/api/institutional-file/$id/$index'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/band'
     | '/dj'
     | '/dj-host'
+    | '/fest'
     | '/guest'
     | '/help'
+    | '/international-conference'
+    | '/journal'
     | '/lookup'
+    | '/newsletter'
+    | '/value-added-courses'
     | '/wall-of-fame'
     | '/events/$slug'
     | '/r/$token'
     | '/events'
     | '/api/public/cron-emails'
+    | '/api/institutional-file/$id/$index'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/band'
     | '/dj'
     | '/dj-host'
+    | '/fest'
     | '/guest'
     | '/help'
+    | '/international-conference'
+    | '/journal'
     | '/lookup'
+    | '/newsletter'
+    | '/value-added-courses'
     | '/wall-of-fame'
     | '/events/$slug'
     | '/r/$token'
     | '/events/'
     | '/api/public/cron-emails'
+    | '/api/institutional-file/$id/$index'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   BandRoute: typeof BandRoute
   DjRoute: typeof DjRoute
   DjHostRoute: typeof DjHostRoute
+  FestRoute: typeof FestRoute
   GuestRoute: typeof GuestRoute
   HelpRoute: typeof HelpRoute
+  InternationalConferenceRoute: typeof InternationalConferenceRoute
+  JournalRoute: typeof JournalRoute
   LookupRoute: typeof LookupRoute
+  NewsletterRoute: typeof NewsletterRoute
+  ValueAddedCoursesRoute: typeof ValueAddedCoursesRoute
   WallOfFameRoute: typeof WallOfFameRoute
   EventsSlugRoute: typeof EventsSlugRoute
   RTokenRoute: typeof RTokenRoute
   EventsIndexRoute: typeof EventsIndexRoute
   ApiPublicCronEmailsRoute: typeof ApiPublicCronEmailsRoute
+  ApiInstitutionalFileIdIndexRoute: typeof ApiInstitutionalFileIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -193,6 +285,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/band': {
@@ -216,6 +315,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DjHostRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/fest': {
+      id: '/fest'
+      path: '/fest'
+      fullPath: '/fest'
+      preLoaderRoute: typeof FestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guest': {
       id: '/guest'
       path: '/guest'
@@ -230,11 +336,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/international-conference': {
+      id: '/international-conference'
+      path: '/international-conference'
+      fullPath: '/international-conference'
+      preLoaderRoute: typeof InternationalConferenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/journal': {
+      id: '/journal'
+      path: '/journal'
+      fullPath: '/journal'
+      preLoaderRoute: typeof JournalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lookup': {
       id: '/lookup'
       path: '/lookup'
       fullPath: '/lookup'
       preLoaderRoute: typeof LookupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/newsletter': {
+      id: '/newsletter'
+      path: '/newsletter'
+      fullPath: '/newsletter'
+      preLoaderRoute: typeof NewsletterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/value-added-courses': {
+      id: '/value-added-courses'
+      path: '/value-added-courses'
+      fullPath: '/value-added-courses'
+      preLoaderRoute: typeof ValueAddedCoursesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/wall-of-fame': {
@@ -272,22 +406,36 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCronEmailsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/institutional-file/$id/$index': {
+      id: '/api/institutional-file/$id/$index'
+      path: '/api/institutional-file/$id/$index'
+      fullPath: '/api/institutional-file/$id/$index'
+      preLoaderRoute: typeof ApiInstitutionalFileIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   BandRoute: BandRoute,
   DjRoute: DjRoute,
   DjHostRoute: DjHostRoute,
+  FestRoute: FestRoute,
   GuestRoute: GuestRoute,
   HelpRoute: HelpRoute,
+  InternationalConferenceRoute: InternationalConferenceRoute,
+  JournalRoute: JournalRoute,
   LookupRoute: LookupRoute,
+  NewsletterRoute: NewsletterRoute,
+  ValueAddedCoursesRoute: ValueAddedCoursesRoute,
   WallOfFameRoute: WallOfFameRoute,
   EventsSlugRoute: EventsSlugRoute,
   RTokenRoute: RTokenRoute,
   EventsIndexRoute: EventsIndexRoute,
   ApiPublicCronEmailsRoute: ApiPublicCronEmailsRoute,
+  ApiInstitutionalFileIdIndexRoute: ApiInstitutionalFileIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

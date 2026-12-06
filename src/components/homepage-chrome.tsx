@@ -1,3 +1,4 @@
+import { InstitutionalNav } from "@/components/institutional-nav";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
@@ -38,6 +39,7 @@ export function HomepageHeader({ settings }: { settings: FestSettings }) {
           <Link to="/wall-of-fame" onClick={() => setOpen(false)} className="py-1 text-muted-foreground hover:text-primary">Wall of Fame 🏆</Link>
         </div>
       </nav>}
+      <InstitutionalNav />
     </header>
   );
 }

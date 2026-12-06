@@ -1,5 +1,19 @@
 # College Fest Registration & QR Ticketing — Setup
 
+## Institutional sections
+
+Apply only `drizzle/migrations/0018_institutional_content.sql` to the existing
+Supabase project before deploying this version. This additive migration creates
+a private attachment bucket and a new editorial table. It leaves existing data
+and roles intact. The application uses the same Supabase environment variables
+and credentials as before.
+
+Administrators can open `/admin` directly with their existing staff ID or
+email and password. Each entry has a draft and a separate published snapshot.
+Use Preview and Save draft to prepare an entry, Publish to replace the public
+snapshot, and Unpublish to remove that snapshot while retaining the draft.
+Only the published snapshot and its attachments are available publicly.
+
 ## Stack
 TanStack Start (React 19 + TypeScript, SSR) · Tailwind v4 · Lovable Cloud (Postgres, Auth, private Storage) · `qrcode` (generation) · `html5-qrcode` (camera scanning).
 > The brief suggested Next.js; this project's platform uses TanStack Start, which provides the same server-function / API-route model.
