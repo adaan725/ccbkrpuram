@@ -1,7 +1,25 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
-import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
+
+const safeAttachSupabaseAuth = createMiddleware({ type: "function" }).client(async ({ next }) => {
+  const serverUrl = typeof process !== "undefined" ? process.env["SUPABASE_URL"] : undefined;
+  const serverKey = typeof process !== "undefined" ? process.env["SUPABASE_PUBLISHABLE_KEY"] : undefined;
+  const hasSupabaseEnv =
+    Boolean(import.meta.env["VITE_SUPABASE_URL"] || serverUrl) &&
+    Boolean(import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || serverKey);
+
+  if (!hasSupabaseEnv) {
+    return next();
+  }
+
+  const { supabase } = await import("@/integrations/supabase/client");
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  return next({
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+});
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -26,6 +44,6 @@ const csrfMiddleware = createCsrfMiddleware({
 });
 
 export const startInstance = createStart(() => ({
-  functionMiddleware: [attachSupabaseAuth],
+  functionMiddleware: [safeAttachSupabaseAuth],
   requestMiddleware: [errorMiddleware, csrfMiddleware],
 }));

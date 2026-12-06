@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BandRouteImport } from './routes/band'
+import { Route as ConferenceRouteImport } from './routes/conference'
 import { Route as DjRouteImport } from './routes/dj'
 import { Route as DjHostRouteImport } from './routes/dj-host'
 import { Route as FestRouteImport } from './routes/fest'
@@ -19,9 +20,11 @@ import { Route as GuestRouteImport } from './routes/guest'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as InternationalConferenceRouteImport } from './routes/international-conference'
 import { Route as JournalRouteImport } from './routes/journal'
+import { Route as JournalNewsletterRouteImport } from './routes/journal-newsletter'
 import { Route as LookupRouteImport } from './routes/lookup'
 import { Route as NewsletterRouteImport } from './routes/newsletter'
 import { Route as ValueAddedCoursesRouteImport } from './routes/value-added-courses'
+import { Route as VapRouteImport } from './routes/vap'
 import { Route as WallOfFameRouteImport } from './routes/wall-of-fame'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as EventsSlugRouteImport } from './routes/events.$slug'
@@ -42,6 +45,11 @@ const AdminRoute = AdminRouteImport.update({
 const BandRoute = BandRouteImport.update({
   id: '/band',
   path: '/band',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConferenceRoute = ConferenceRouteImport.update({
+  id: '/conference',
+  path: '/conference',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DjRoute = DjRouteImport.update({
@@ -79,6 +87,11 @@ const JournalRoute = JournalRouteImport.update({
   path: '/journal',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JournalNewsletterRoute = JournalNewsletterRouteImport.update({
+  id: '/journal-newsletter',
+  path: '/journal-newsletter',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LookupRoute = LookupRouteImport.update({
   id: '/lookup',
   path: '/lookup',
@@ -92,6 +105,11 @@ const NewsletterRoute = NewsletterRouteImport.update({
 const ValueAddedCoursesRoute = ValueAddedCoursesRouteImport.update({
   id: '/value-added-courses',
   path: '/value-added-courses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VapRoute = VapRouteImport.update({
+  id: '/vap',
+  path: '/vap',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WallOfFameRoute = WallOfFameRouteImport.update({
@@ -130,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/band': typeof BandRoute
+  '/conference': typeof ConferenceRoute
   '/dj': typeof DjRoute
   '/dj-host': typeof DjHostRoute
   '/fest': typeof FestRoute
@@ -137,9 +156,11 @@ export interface FileRoutesByFullPath {
   '/help': typeof HelpRoute
   '/international-conference': typeof InternationalConferenceRoute
   '/journal': typeof JournalRoute
+  '/journal-newsletter': typeof JournalNewsletterRoute
   '/lookup': typeof LookupRoute
   '/newsletter': typeof NewsletterRoute
   '/value-added-courses': typeof ValueAddedCoursesRoute
+  '/vap': typeof VapRoute
   '/wall-of-fame': typeof WallOfFameRoute
   '/events/$slug': typeof EventsSlugRoute
   '/r/$token': typeof RTokenRoute
@@ -151,6 +172,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/band': typeof BandRoute
+  '/conference': typeof ConferenceRoute
   '/dj': typeof DjRoute
   '/dj-host': typeof DjHostRoute
   '/fest': typeof FestRoute
@@ -158,9 +180,11 @@ export interface FileRoutesByTo {
   '/help': typeof HelpRoute
   '/international-conference': typeof InternationalConferenceRoute
   '/journal': typeof JournalRoute
+  '/journal-newsletter': typeof JournalNewsletterRoute
   '/lookup': typeof LookupRoute
   '/newsletter': typeof NewsletterRoute
   '/value-added-courses': typeof ValueAddedCoursesRoute
+  '/vap': typeof VapRoute
   '/wall-of-fame': typeof WallOfFameRoute
   '/events/$slug': typeof EventsSlugRoute
   '/r/$token': typeof RTokenRoute
@@ -173,6 +197,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/band': typeof BandRoute
+  '/conference': typeof ConferenceRoute
   '/dj': typeof DjRoute
   '/dj-host': typeof DjHostRoute
   '/fest': typeof FestRoute
@@ -180,9 +205,11 @@ export interface FileRoutesById {
   '/help': typeof HelpRoute
   '/international-conference': typeof InternationalConferenceRoute
   '/journal': typeof JournalRoute
+  '/journal-newsletter': typeof JournalNewsletterRoute
   '/lookup': typeof LookupRoute
   '/newsletter': typeof NewsletterRoute
   '/value-added-courses': typeof ValueAddedCoursesRoute
+  '/vap': typeof VapRoute
   '/wall-of-fame': typeof WallOfFameRoute
   '/events/$slug': typeof EventsSlugRoute
   '/r/$token': typeof RTokenRoute
@@ -196,6 +223,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/band'
+    | '/conference'
     | '/dj'
     | '/dj-host'
     | '/fest'
@@ -203,9 +231,11 @@ export interface FileRouteTypes {
     | '/help'
     | '/international-conference'
     | '/journal'
+    | '/journal-newsletter'
     | '/lookup'
     | '/newsletter'
     | '/value-added-courses'
+    | '/vap'
     | '/wall-of-fame'
     | '/events/$slug'
     | '/r/$token'
@@ -217,6 +247,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/band'
+    | '/conference'
     | '/dj'
     | '/dj-host'
     | '/fest'
@@ -224,9 +255,11 @@ export interface FileRouteTypes {
     | '/help'
     | '/international-conference'
     | '/journal'
+    | '/journal-newsletter'
     | '/lookup'
     | '/newsletter'
     | '/value-added-courses'
+    | '/vap'
     | '/wall-of-fame'
     | '/events/$slug'
     | '/r/$token'
@@ -238,6 +271,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/band'
+    | '/conference'
     | '/dj'
     | '/dj-host'
     | '/fest'
@@ -245,9 +279,11 @@ export interface FileRouteTypes {
     | '/help'
     | '/international-conference'
     | '/journal'
+    | '/journal-newsletter'
     | '/lookup'
     | '/newsletter'
     | '/value-added-courses'
+    | '/vap'
     | '/wall-of-fame'
     | '/events/$slug'
     | '/r/$token'
@@ -260,6 +296,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   BandRoute: typeof BandRoute
+  ConferenceRoute: typeof ConferenceRoute
   DjRoute: typeof DjRoute
   DjHostRoute: typeof DjHostRoute
   FestRoute: typeof FestRoute
@@ -267,9 +304,11 @@ export interface RootRouteChildren {
   HelpRoute: typeof HelpRoute
   InternationalConferenceRoute: typeof InternationalConferenceRoute
   JournalRoute: typeof JournalRoute
+  JournalNewsletterRoute: typeof JournalNewsletterRoute
   LookupRoute: typeof LookupRoute
   NewsletterRoute: typeof NewsletterRoute
   ValueAddedCoursesRoute: typeof ValueAddedCoursesRoute
+  VapRoute: typeof VapRoute
   WallOfFameRoute: typeof WallOfFameRoute
   EventsSlugRoute: typeof EventsSlugRoute
   RTokenRoute: typeof RTokenRoute
@@ -299,6 +338,13 @@ declare module '@tanstack/react-router' {
       path: '/band'
       fullPath: '/band'
       preLoaderRoute: typeof BandRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conference': {
+      id: '/conference'
+      path: '/conference'
+      fullPath: '/conference'
+      preLoaderRoute: typeof ConferenceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dj': {
@@ -350,6 +396,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JournalRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/journal-newsletter': {
+      id: '/journal-newsletter'
+      path: '/journal-newsletter'
+      fullPath: '/journal-newsletter'
+      preLoaderRoute: typeof JournalNewsletterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lookup': {
       id: '/lookup'
       path: '/lookup'
@@ -369,6 +422,13 @@ declare module '@tanstack/react-router' {
       path: '/value-added-courses'
       fullPath: '/value-added-courses'
       preLoaderRoute: typeof ValueAddedCoursesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vap': {
+      id: '/vap'
+      path: '/vap'
+      fullPath: '/vap'
+      preLoaderRoute: typeof VapRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/wall-of-fame': {
@@ -420,6 +480,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   BandRoute: BandRoute,
+  ConferenceRoute: ConferenceRoute,
   DjRoute: DjRoute,
   DjHostRoute: DjHostRoute,
   FestRoute: FestRoute,
@@ -427,9 +488,11 @@ const rootRouteChildren: RootRouteChildren = {
   HelpRoute: HelpRoute,
   InternationalConferenceRoute: InternationalConferenceRoute,
   JournalRoute: JournalRoute,
+  JournalNewsletterRoute: JournalNewsletterRoute,
   LookupRoute: LookupRoute,
   NewsletterRoute: NewsletterRoute,
   ValueAddedCoursesRoute: ValueAddedCoursesRoute,
+  VapRoute: VapRoute,
   WallOfFameRoute: WallOfFameRoute,
   EventsSlugRoute: EventsSlugRoute,
   RTokenRoute: RTokenRoute,

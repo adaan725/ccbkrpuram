@@ -55,7 +55,7 @@ function BandPage() {
           <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-muted/40 text-3xl">🎸</div>
           <h1 className="home-heading mt-4 text-2xl font-bold">Live Band</h1>
           <p className="mt-2 text-sm text-muted-foreground">No highlights are available for this page.</p>
-          <Button asChild variant="outline" className="mt-6"><Link to="/">Back to Home</Link></Button>
+          <Button asChild variant="outline" className="mt-6"><Link to="/fest">Back to Home</Link></Button>
         </div>
       </PublicLayout>
     );
@@ -225,7 +225,7 @@ function BandPage() {
               <Link to="/events">Event Archive</Link>
             </Button>
             <Button asChild variant="outline" size="lg">
-              <Link to="/">Back to Homepage</Link>
+              <Link to="/fest">Back to Homepage</Link>
             </Button>
           </div>
         </div>
